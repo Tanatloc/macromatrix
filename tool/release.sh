@@ -8,7 +8,8 @@ cd "$(dirname "$0")/.."
 v=$(grep '^version:' pubspec.yaml | sed 's/version: //; s/+.*//')
 flutter build apk --release --dart-define-from-file=supabase.json
 cp build/app/outputs/flutter-apk/app-release.apk "/tmp/MacroMatrix-$v-universal.apk"
-flutter build apk --release --split-per-abi --target-platform android-arm64,android-arm --dart-define-from-file=supabase.json
+# Zonder +1000/+2000 per ABI: alle APK's en de Play-bundel delen dezelfde versiecode, zodat je tussen GitHub en Play kan wisselen.
+flutter build apk --release --split-per-abi --target-platform android-arm64,android-arm -P force-version-code-ignoring-abi=true --dart-define-from-file=supabase.json
 cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "/tmp/MacroMatrix-$v-arm64-v8a.apk"
 cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk "/tmp/MacroMatrix-$v-armeabi-v7a.apk"
 # Ook onder een vaste naam: de website linkt naar releases/latest/download/MacroMatrix.apk
