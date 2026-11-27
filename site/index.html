@@ -3,12 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MacroMatrix · Know what you eat, better together</title>
-<meta name="description" content="Free food diary with all 69 nutrients, a product scanner for additives and allergens, photo logging and friends to keep you going. Open source, no ads, and your data stays in the EU and is never sold.">
-<meta name="theme-color" content="#F4F3EF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0D0F11" media="(prefers-color-scheme: dark)">
-<meta property="og:title" content="MacroMatrix · Know what you eat, better together">
-<meta property="og:description" content="Every vitamin and mineral, a scanner for additives and allergens, and friends to keep you going. Free, with an optional Supporter subscription for a few extras. Open source, no ads, and your data is never sold.">
+<title>MacroMatrix · Know what you eat. Keep it to yourself.</title>
+<meta name="description" content="A free food diary with all 69 nutrients from official European food tables. No account needed, no ads, no tracking. Keep your data on your phone, on your own server, or in our EU cloud. Open source.">
+<meta name="theme-color" content="#050506">
+<meta property="og:title" content="MacroMatrix · Know what you eat. Keep it to yourself.">
+<meta property="og:description" content="Every vitamin and mineral you eat, without an account, ads or trackers. Keep your data on your phone, on your own server, or in our EU cloud. Free and open source.">
 <link rel="canonical" href="https://macromatrix.eu/">
 <meta property="og:image" content="https://macromatrix.eu/assets/img/og.png">
 <meta property="og:type" content="website">
@@ -23,21 +22,18 @@
 <header class="site-header">
   <div class="wrap">
     <a class="logo" href="/" aria-label="MacroMatrix, home">
-      <span class="logo-mark"><svg viewBox="152 152 720 720" aria-hidden="true"><circle cx="512" cy="512" r="330" fill="none" stroke="#25292E" stroke-width="56"/><g transform="rotate(-90 512 512)" fill="none" stroke-width="56" stroke-linecap="round"><circle cx="512" cy="512" r="330" stroke="#8FA3FF" stroke-dasharray="622.0 2073.5" stroke-dashoffset="-0.0"/><circle cx="512" cy="512" r="330" stroke="#E3A956" stroke-dasharray="622.0 2073.5" stroke-dashoffset="-705.0"/><circle cx="512" cy="512" r="330" stroke="#E08BAA" stroke-dasharray="414.7 2073.5" stroke-dashoffset="-1409.9"/></g><path fill="#ECEDEF" d="M312.5 618.0V405.0H365.0L423.8 570.0L482.6 405.0H535.1V618.0H496.1V471.0L442.4 617.7H405.2L351.5 471.0V618.0ZM560.9 618.0 618.5 536.4 563.0 457.8H604.7L641.3 512.4L677.3 457.8H719.6L664.4 536.7L721.7 618.0H680.0L641.9 560.4L603.5 618.0Z"/></svg></span>
+      <span class="logo-mark"><svg viewBox="152 152 720 720" aria-hidden="true"><defs><radialGradient id="bg" cx="50%" cy="0%" r="110%"><stop offset="0" stop-color="#1b1c22"/><stop offset=".55" stop-color="#0b0c0f"/><stop offset="1" stop-color="#050506"/></radialGradient><linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient><filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="22"/></filter></defs><circle cx="512" cy="512" r="330" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="48"/><g transform="rotate(-90 512 512)" fill="none" stroke-width="48" stroke-linecap="round"><circle cx="512" cy="512" r="330" stroke="#FF3B4F" stroke-opacity=".7" stroke-dasharray="622.0 2073.5" stroke-dashoffset="-0.0" filter="url(#blur)"/><circle cx="512" cy="512" r="330" stroke="#FF3B4F" stroke-opacity="1.0" stroke-dasharray="622.0 2073.5" stroke-dashoffset="-0.0"/><circle cx="512" cy="512" r="330" stroke="#fff" stroke-opacity="0.55" stroke-dasharray="622.0 2073.5" stroke-dashoffset="-705.0"/><circle cx="512" cy="512" r="330" stroke="#fff" stroke-opacity="0.9" stroke-dasharray="580.6 2073.5" stroke-dashoffset="-1409.9"/></g><path fill="#F5F5F7" d="M312.5 618.0V405.0H365.0L423.8 570.0L482.6 405.0H535.1V618.0H496.1V471.0L442.4 617.7H405.2L351.5 471.0V618.0ZM560.9 618.0 618.5 536.4 563.0 457.8H604.7L641.3 512.4L677.3 457.8H719.6L664.4 536.7L721.7 618.0H680.0L641.9 560.4L603.5 618.0Z"/></svg></span>
       MacroMatrix
     </a>
     <nav class="nav" aria-label="Main menu">
-      <a href="#track">Track</a>
-      <a href="#scan">Scan</a>
-      <a href="#friends">Friends</a>
-      <a href="#more">More</a>
-      <a href="#pricing">Free &amp; Supporter</a>
-      <!--dl--><a href="#download">Download</a><!--/dl-->
+      <a href="#your-data">Your data</a>
+      <a href="#track">Features</a>
+      <a href="#host">Host it yourself</a>
+      <a href="#data">Sources</a>
       <a href="#faq">FAQ</a>
     </nav>
     <div class="header-cta">
-      <a class="login" href="/app/?start=login">Log in</a>
-      <a class="btn btn-primary btn-small" href="/app/?start=register">Free account</a>
+      <a class="btn btn-primary btn-small" href="/app/">Open the app</a>
     </div>
   </div>
 </header>
@@ -46,172 +42,128 @@
   <section class="hero">
     <div class="wrap">
       <div>
-        <span class="eyebrow">Food diary for Android and the web</span>
-        <h1>Know what you eat.<br><span class="grad">Better together.</span></h1>
-        <p class="lead">See every vitamin and mineral you get, scan products for additives and allergens, and keep each other going with friends. Free, with an optional Supporter subscription for a few extras. Open source, no ads, and your data is never sold.</p>
+        <span class="eyebrow">Food diary · Android, web and your own server</span>
+        <h1>Know what you eat.<br><span class="dim">Keep it to yourself.</span></h1>
+        <p class="lead">See every vitamin and mineral in what you eat, from official European food tables. No account, no ads and no trackers. Your diary stays on your phone, unless you choose to sync it.</p>
         <div class="ctas">
           <!--dl--><a class="btn btn-primary" href="#download"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download for Android</a><!--/dl-->
-          <a class="btn btn-ghost" href="/app/">Open in browser</a>
+          <a class="btn" href="/app/">Open in your browser</a>
         </div>
-        <ul class="pills" aria-label="Highlights">
-          <li><span class="dot" style="background:var(--ok)"></span>Free, no paywall</li>
-          <li><span class="dot" style="background:var(--protein)"></span>Open source</li>
-          <li><span class="dot" style="background:var(--carbs)"></span>No ads</li>
-          <li><span class="dot" style="background:var(--fat)"></span>Your data is never sold</li>
+        <ul class="tags" aria-label="Highlights">
+          <li class="on">No account needed</li>
+          <li>No ads or trackers</li>
+          <li>Open source</li>
+          <li>Works offline</li>
         </ul>
-        <p class="note">Works in your browser and on Android. Your data is stored in the EU.</p>
       </div>
       <div class="phones" aria-hidden="true">
-        <div class="phone back"><img src="/assets/img/levels-dark.webp" width="824" height="1800" alt=""></div>
-        <div class="phone front"><img src="/assets/img/today.webp" width="824" height="1800" alt="" fetchpriority="high"></div>
+        <div class="phone back"><img src="/assets/img/welcome.webp" width="824" height="1784" alt=""></div>
+        <div class="phone front"><img src="/assets/img/today.webp" width="824" height="1784" alt="" fetchpriority="high"></div>
       </div>
     </div>
   </section>
 
   <div class="stats">
     <div class="wrap">
-      <div class="stat"><span class="num">69</span><span>nutrients tracked every day</span></div>
-      <div class="stat"><span class="num">38,007</span><span>foods and dishes from 11 official databases</span></div>
-      <div class="stat"><span class="num">3M+</span><span>branded products to scan</span></div>
-      <div class="stat"><span class="num">727</span><span>additives with an EFSA risk level</span></div>
+      <div class="stat"><span class="eyebrow">Nutrients</span><b>69</b><span>tracked every day</span></div>
+      <div class="stat"><span class="eyebrow">Foods</span><b>38,007</b><span>from 11 official food tables, built in</span></div>
+      <div class="stat"><span class="eyebrow">Trackers</span><b>0</b><span>no ads, no analytics, no cookies</span></div>
+      <div class="stat"><span class="eyebrow">Accounts</span><b>0</b><span>needed to start</span></div>
     </div>
   </div>
 
-  <section class="block trio-block">
+  <section class="block" id="your-data">
     <div class="wrap">
       <div class="section-head">
-        <span class="eyebrow">What's in it</span>
-        <h2>A diary, a scanner and a friends tab</h2>
-        <p>Each part works on its own. Plenty of people only use the diary, and the friends tab stays off until you open it.</p>
+        <span class="eyebrow accent">Your data, your choice</span>
+        <h2>Three ways to keep your diary</h2>
+        <p>What you eat and weigh says a lot about you. So you decide where it lives. Start on your phone, and move to your own server or our cloud later if you want to sync. What you logged comes along.</p>
       </div>
-      <div class="trio">
-        <a class="trio-card" href="#track">
-          <span class="trio-icon" style="--c:var(--protein)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8h-8z"/></svg></span>
-          <h3>Track every nutrient</h3>
-          <p>Energy, macros and all vitamins, minerals, fatty acids and amino acids, against EFSA targets.</p>
-          <span class="more">More about the diary →</span>
-        </a>
-        <a class="trio-card" href="#scan">
-          <span class="trio-icon" style="--c:var(--carbs)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg></span>
-          <h3>Scan before you buy</h3>
-          <p>A product score, additives with their risk, your allergens, where it comes from, and better choices.</p>
-          <span class="more">More about the scanner →</span>
-        </a>
-        <a class="trio-card" href="#friends">
-          <span class="trio-icon" style="--c:var(--fat)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 5.5 2 5.5 5"/></svg></span>
-          <h3>Friends, if you want them</h3>
-          <p>Add friends, compare weekly scores, level up, collect badges and challenge each other to battles.</p>
-          <span class="more">More about friends →</span>
-        </a>
+      <div class="choices">
+        <div class="choice pick">
+          <span class="flag">Default</span>
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span>
+          <h3>On this device</h3>
+          <p class="sub">No account</p>
+          <p>Everything stays on your phone or in your browser. Nothing is sent anywhere: not to us, and not to anyone else.</p>
+          <ul class="ticks">
+            <li>Start in seconds, no email address</li>
+            <li>Works fully offline</li>
+            <li>Back up to a file whenever you like</li>
+          </ul>
+        </div>
+        <div class="choice">
+          <span class="flag plain">Docker</span>
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></span>
+          <h3>Your own server</h3>
+          <p class="sub">Sync, on hardware you own</p>
+          <p>Run MacroMatrix on a home server, a NAS or a Raspberry Pi with one command. Your phone and computer sync with it, and we never see a thing.</p>
+          <ul class="ticks">
+            <li>Sync between all your devices</li>
+            <li>Accounts for your household</li>
+            <li>No email, no cloud, no us</li>
+          </ul>
+        </div>
+        <div class="choice">
+          <span class="flag plain">EU</span>
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 9.2 4.5 4.5 0 0 0 7 18z"/></svg></span>
+          <h3>MacroMatrix cloud</h3>
+          <p class="sub">Sync, without a server</p>
+          <p>A free account with your data stored in the EU, and a few extras that need a server, like logging with a photo.</p>
+          <ul class="ticks">
+            <li>Sync and nightly encrypted backups</li>
+            <li>Photo logging, label scans and a weekly coach</li>
+            <li>Branded products, if you turn it on</li>
+          </ul>
+        </div>
       </div>
+
+      <div class="compare-wrap">
+        <table class="compare">
+          <thead><tr><th>What you get</th><th>On this device</th><th>Your own server</th><th>MacroMatrix cloud</th></tr></thead>
+          <tbody>
+            <tr><td>Diary, 69 nutrients, dashboard and reports</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td></tr>
+            <tr><td>38,007 basic foods, recipes, meal planner</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td></tr>
+            <tr><td>Sync between devices</td><td class="n">No</td><td class="y">Yes</td><td class="y">Yes</td></tr>
+            <tr><td>Branded products and barcodes (Open Food Facts)</td><td class="n">No</td><td class="n">No</td><td class="o">If you turn it on</td></tr>
+            <tr><td>Photo logging, label scans, weekly coach (AI)</td><td class="n">No</td><td class="n">No</td><td class="y">Yes</td></tr>
+            <tr><td>Who can see your diary</td><td>Only you</td><td>You and whoever runs the server</td><td>You (stored in the EU)</td></tr>
+            <tr><td>Contact with macromatrix.eu</td><td>None<sup>*</sup></td><td>None</td><td>Yes</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="legend"><sup>*</sup> The Android app never contacts us on this device. The web version is loaded from macromatrix.eu, but what you log stays in your browser.</p>
     </div>
   </section>
 
-  <!-- Sociaal: eigen donkere band, met kaarten in de stijl van de app -->
-  <section class="social" id="friends">
+  <section class="block band" id="track">
     <div class="wrap">
       <div class="section-head">
-        <span class="eyebrow">Friends</span>
-        <h2>A weekly score you can compare with friends</h2>
-        <p>Add friends with a code, see who eats the most complete this week, and challenge each other. You only share your name, level, badges and weekly score. Never your diary or your weight.</p>
-      </div>
-
-      <div class="social-grid">
-        <div class="mock leaderboard" aria-label="Example weekly leaderboard">
-          <div class="mock-head"><b>This week</b><span>Nutrient Score</span></div>
-          <img class="lb-shot" src="/assets/img/friends.webp" width="1020" height="936" loading="lazy" alt="The weekly leaderboard in the app: Alex, Noor, Sam, Lotte, Mila and Jens with their level, title, badges and week score">
-          <div class="rivalry">
-            <span class="eyebrow">Rivalry</span>
-            <div class="riv-row"><span>You vs Sam</span><b><i class="w">3</i> – <i class="l">1</i></b></div>
-            <div class="riv-row"><span>You vs Noor</span><b><i class="w">2</i> – <i class="l">2</i></b></div>
-            <p class="mock-note" style="margin-top:10px">Every friend keeps a running score of your battles. Who wins the most?</p>
-          </div>
-        </div>
-
-        <div class="mock battle" aria-label="Example battle">
-          <div class="mock-head"><b>Battle</b><span>2 days left</span></div>
-          <div class="vs">
-            <div class="side">
-              <img class="av-img big" src="/assets/img/avatar-alex-sm.webp" width="118" height="110" alt="">
-              <b>You</b>
-              <span class="pts">561</span>
-            </div>
-            <span class="vs-x">VS</span>
-            <div class="side">
-              <img class="av-img big" src="/assets/img/avatar-noor.webp" width="142" height="110" alt="">
-              <b>Noor</b>
-              <span class="pts">441</span>
-            </div>
-          </div>
-          <div class="tug" style="background:#E3A857"><span style="width:56%;background:#5BC4B4"></span></div>
-          <p class="mock-note">Points are the sum of your daily Nutrient Scores this week. Win battles for battle badges and a rivalry record per friend.</p>
-        </div>
-
-        <div class="mock level" aria-label="Example level">
-          <div class="lvl-top">
-            <img class="av-img xl" src="/assets/img/avatar-alex.webp" width="204" height="180" alt="">
-            <div>
-              <b class="lvl-title">Level 49</b>
-              <span class="lvl-sub" style="color:#8C7BF5">Micro hunter</span>
-            </div>
-          </div>
-          <div class="xp"><span style="width:46%;background:#5B3FDB"></span></div>
-          <p class="mock-note">Earn XP for every day you log on time, with a bonus for a good score and for your streak. Every 25 levels you earn a star.</p>
-        </div>
-
-        <div class="mock badges" aria-label="Example badges">
-          <div class="mock-head"><b>Badges</b><span>40 / 85 tiers</span></div>
-          <div class="badge-row">
-            <span class="bdg" style="--c:#FF8A00"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 3 4 5 4 9a4 4 0 0 1-8 0c0-2 1-3 1-3s0 2 2 2c0-3-1-5 1-8z"/></svg><small>Streak</small></span>
-            <span class="bdg" style="--c:#3D5BD9"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 10h12v4H6zM3 8h2v8H3zM19 8h2v8h-2z"/></svg><small>Protein</small></span>
-            <span class="bdg" style="--c:#1C7357"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg><small>Perfect week</small></span>
-            <span class="bdg" style="--c:#B8741A"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 6h3v12H4zM9 6h1v12H9zM12 6h3v12h-3zM17 6h1v12h-1zM20 6h1v12h-1z"/></svg><small>Scanner</small></span>
-            <span class="bdg" style="--c:#A9466B"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l5 5 5-5 3 3-5 5 5 5-3 3-5-5-5 5-3-3 5-5-5-5z"/></svg><small>Battles</small></span>
-          </div>
-          <p class="mock-note">Badges grow through five tiers. Pick your best three for your profile, and earn titles your friends can see.</p>
-        </div>
-      </div>
-
-      <ul class="social-list">
-        <li><b>Friend codes</b> Add someone with their code. Nobody can find you without it.</li>
-        <li><b>Weekly leaderboard</b> Who has the highest average Nutrient Score this week?</li>
-        <li><b>Battles &amp; rivalry</b> Challenge a friend for the week. On Android you get a notification when someone challenges you.</li>
-        <li><b>Challenges</b> Set a goal together, like 30 days of 30 g fiber, and see who keeps it up.</li>
-        <li><b>Block and report</b> Block someone, or report spam and abuse. Nobody is told who blocked or reported them.</li>
-        <li><b>What friends see</b> Friends never see your diary, your weight or your email address.</li>
-      </ul>
-      <p style="margin-top:28px"><a class="btn btn-light" href="/app/?start=register">Start and invite a friend</a></p>
-    </div>
-  </section>
-
-  <section class="block" id="track">
-    <div class="wrap">
-      <div class="section-head">
-        <span class="eyebrow">Track</span>
-        <h2>The diary</h2>
-        <p>Calories are in there, and so are vitamin D, iodine, omega-3 and the essential amino acids, each with its own target.</p>
+        <span class="eyebrow">The diary</span>
+        <h2>Every nutrient, not just calories</h2>
+        <p>Calories are in there, and so are vitamin D, iodine, omega-3 and the essential amino acids, each with its own target from EFSA. All of it is calculated on your device.</p>
       </div>
 
       <div class="feature">
-        <div class="shot"><div class="phone"><img src="/assets/img/today.webp" width="824" height="1800" loading="lazy" alt="The Today screen: energy, protein, carbs and fat against your goals, a fiber challenge, the streak and breakfast"></div></div>
+        <div class="shot"><div class="phone"><img src="/assets/img/today.webp" width="824" height="1784" loading="lazy" alt="The Today screen: 968 of 1,750 kcal, with protein, carbs and fat against their goals, and breakfast and lunch below"></div></div>
         <div>
           <span class="eyebrow">Today</span>
-          <h3>The Today screen</h3>
-          <p>Your energy, protein, carbs and fat against your goals, with your exercise included. Your meals, a running challenge, and your streak right next to the title.</p>
+          <h3>Your day at a glance</h3>
+          <p>Energy, protein, carbs and fat against your goals, with your exercise included. Your meals below, and your streak at the top.</p>
           <ul class="ticks">
-            <li>"What should I still eat?": foods that fill today's biggest gaps, or the ones with the least sugar or carbs</li>
-            <li>Absorption tips, like vitamin C with plant iron or no coffee with an iron-rich meal</li>
-            <li>A celebration at every streak milestone: 7, 30, 100 days and more</li>
+            <li><b>What should I still eat?</b> Foods that fill today's biggest gaps, or the ones with the least sugar or carbs</li>
+            <li>Absorption tips, like vitamin C with plant iron</li>
+            <li>A note per day, fasting, water and exercise</li>
           </ul>
         </div>
       </div>
 
       <div class="feature flip">
-        <div class="shot"><div class="phone"><img src="/assets/img/dashboard.webp" width="824" height="1800" loading="lazy" alt="The Dashboard for one day: a Nutrient score of 91, balances, how processed the food was and the first nutrient bars"></div></div>
+        <div class="shot"><div class="phone"><img src="/assets/img/dashboard.webp" width="824" height="1784" loading="lazy" alt="The Dashboard: a Nutrient score of 88, with 15 nutrients on target and 10 short, and the vitamins one by one"></div></div>
         <div>
           <span class="eyebrow">Dashboard</span>
           <h3>All 69 nutrients, with a score for the day</h3>
-          <p>From vitamin D and iodine to omega-3 and the essential amino acids. Every bar shows your target and turns red above the safe upper limit.</p>
+          <p>From vitamin D and iodine to omega-3 and the essential amino acids. Every bar shows your target, and warns you above the safe upper limit.</p>
           <ul class="ticks">
             <li>A Nutrient Score for your day, week and month</li>
             <li>The balances experts look at: omega-6 to omega-3, and potassium to salt</li>
@@ -221,56 +173,46 @@
       </div>
 
       <div class="feature">
-        <div class="shot"><div class="phone"><img src="/assets/img/week.webp" width="824" height="1800" loading="lazy" alt="The week view: average Nutrient score, full days logged and energy per day against your goal"></div></div>
+        <div class="shot"><div class="phone"><img src="/assets/img/week.webp" width="824" height="1784" loading="lazy" alt="The week view: an average Nutrient score of 97, 4 full days, and energy per day against a goal of 1,750 kcal"></div></div>
         <div>
           <span class="eyebrow">Week and month</span>
           <h3>Patterns instead of single days</h3>
-          <p>One day low in vitamin C is not a problem. The week and month views show what you miss over time.</p>
+          <p>One day low in vitamin C is not a problem. The week and month views show what you keep missing.</p>
           <ul class="ticks">
             <li>Energy per day against your goal, at a glance</li>
-            <li>A weekly report, and a monthly and yearly recap of your food</li>
-            <li>Share your recap, a streak or your badges as an image</li>
-            <li>Which nutrients you reach day by day</li>
+            <li>A weekly report, a monthly recap and your year in review</li>
+            <li>Your weight trend, smoothed so one salty dinner doesn't count</li>
           </ul>
         </div>
       </div>
 
       <div class="feature flip">
-        <div class="shot"><div class="phone"><img src="/assets/img/search.webp" width="824" height="1800" loading="lazy" alt="Searching for salmon with results from Danish, French and British food tables"></div></div>
+        <div class="shot"><div class="phone"><img src="/assets/img/search.webp" width="824" height="1784" loading="lazy" alt="Searching for salmon, with results from the French, British and Norwegian food tables"></div></div>
         <div>
           <span class="eyebrow">Logging</span>
-          <h3>Four ways to log</h3>
-          <p>Search, scan a barcode, snap a photo of your plate or just say it: "two eggs and a slice of bread". Every result shows what it adds to today's gaps.</p>
+          <h3>Fast to log, even offline</h3>
+          <p>All 38,007 foods are built into the app, so searching works without internet and nobody sees what you look up. Every result shows what it adds to today's gaps.</p>
           <ul class="ticks">
-            <li>Photo logging: AI describes what is on your plate. It can get things wrong, so you check it before anything is added. 3 photos a day are free.</li>
-            <li>Favourites at the top, "same as yesterday" in one tap, or copy a whole day to any other day</li>
-            <li>Suggestions for what you usually eat at this time of day</li>
-            <li>Recipes, saved meals and daily supplements</li>
+            <li>Quick log: type "two eggs and a slice of bread" and it's in</li>
+            <li>Favourites, "same as yesterday" and copying a whole day</li>
+            <li>Recipes, saved meals, your own products and daily supplements</li>
+            <li>Import your history from Cronometer or MyFitnessPal</li>
           </ul>
         </div>
       </div>
-    </div>
-  </section>
 
-  <section class="block scan-block" id="scan">
-    <div class="wrap">
-      <div class="section-head">
-        <span class="eyebrow">Scan</span>
-        <h2>Scan a product before you buy it</h2>
-        <p>Scan a product in the shop and see in seconds whether it is a good choice for you.</p>
-      </div>
-      <div class="scan-grid">
-        <div class="shot"><div class="phone"><img src="/assets/img/scan.webp" width="824" height="1800" loading="lazy" alt="Scan result for Frosties: score 45 out of 100, Nutri-Score D, ultra-processed, brand from the EU"></div></div>
-        <div class="scan-points">
-          <div class="pt"><span class="pt-dot" style="background:#E03131"></span><div><b>A product score from 0 to 100</b><p>Based on the Nutri-Score, the additives and whether it is organic.</p></div></div>
-          <div class="pt"><span class="pt-dot" style="background:#F08C00"></span><div><b>Every additive with its risk</b><p>From no known risk to high risk, based on EFSA assessments. Tap one for a plain explanation.</p></div></div>
-          <div class="pt"><span class="pt-dot" style="background:var(--fat)"></span><div><b>Your allergies</b><p>A clear warning when a product contains something you react to, like peanuts.</p></div></div>
-          <div class="pt"><span class="pt-dot" style="background:#1D4ED8"></span><div><b>Made in the EU or the US?</b><p>Where it was made, where the ingredients come from, or at least where the brand is based.</p></div></div>
-          <div class="pt"><span class="pt-dot" style="background:#1E9E5A"></span><div><b>Better choices</b><p>A low score? You get two or three similar products that score better, like whole-grain flakes instead of frosted cereal.</p></div></div>
-          <div class="pt"><span class="pt-dot" style="background:var(--protein)"></span><div><b>Unknown barcode? Scan the label</b><p>Take a photo of the nutrition table and AI fills in the values. Check them, because it can misread a blurry label. Then, if you like, share the product with Open Food Facts so the next person finds it. 1 label a day is free.</p></div></div>
-          <div class="pt"><span class="pt-dot" style="background:var(--ink-3)"></span><div><b>Works without internet</b><p>Products you scanned before still show up when the shop has no signal.</p></div></div>
+      <div class="feature">
+        <div class="shot"><div class="phone"><img src="/assets/img/planner.webp" width="824" height="1784" loading="lazy" alt="Plan my week: a proposal for 7 days at 100% of the energy goal, with extra attention for zinc"></div></div>
+        <div>
+          <span class="eyebrow">Planner</span>
+          <h3>A week menu around what you miss</h3>
+          <p>The planner builds a week from what you usually eat, with a few everyday foods for the nutrients you are often low in. It runs on your phone, not on an AI server.</p>
+          <ul class="ticks">
+            <li>Swap or remove anything, then put it in your diary in one tap</li>
+            <li>A shopping list from your plan</li>
+            <li>Leaves out what you don't eat or are allergic to</li>
+          </ul>
         </div>
-        <div class="shot"><div class="phone"><img src="/assets/img/better-choices.webp" width="824" height="1800" loading="lazy" alt="Better choices for Frosties: whole-grain breakfast cereals and a granola that each score 90"></div></div>
       </div>
     </div>
   </section>
@@ -284,138 +226,133 @@
       <dl class="plain-list">
         <div><dt>Health Connect</dt><dd>Steps, workouts and weight from your watch or scale come in by themselves on Android.</dd></div>
         <div><dt>Home screen widget</dt><dd>Calories left and your streak, with a button to log something straight away.</dd></div>
-        <div><dt>Week menu and shopping list</dt><dd>The planner can fill a week of meals around the nutrients you usually fall short on, and put the ingredients on your shopping list.</dd></div>
-        <div><dt>Supplements</dt><dd>Add them once and tick them off each day. They count towards your nutrients.</dd></div>
+        <div><dt>Supplements</dt><dd>Add them once and tick them off each day. They count towards your nutrients, with a warning when you go over a safe upper limit.</dd></div>
         <div><dt>Your own targets</dt><dd>EFSA values to start with. Change any target you like, and use a different macro split per weekday.</dd></div>
         <div><dt>Preferences and allergies</dt><dd>Vegetarian, carnivore, lactose-free, and your allergies. Suggestions leave out what you don't eat.</dd></div>
         <div><dt>Body and goals</dt><dd>Weight, blood pressure, glucose and more, plus a calculator for how much you can eat to reach a goal weight.</dd></div>
-        <div><dt>Reminders</dt><dd>One in the evening if you haven't logged yet, and a warning when your streak is about to break.</dd></div>
-        <div><dt>Backup and export</dt><dd>A full backup you can restore later, your diary as a spreadsheet, or import your history.</dd></div>
-        <div><dt>Light or dark, English or Dutch</dt><dd>Pick a theme and a language. The app keeps working offline.</dd></div>
+        <div><dt>Streaks and challenges</dt><dd>Set yourself a goal, like 30 days of 30 g fibre, and collect badges along the way. Just for you.</dd></div>
+        <div><dt>Reminders</dt><dd>One in the evening if you haven't logged yet. They are scheduled on your phone itself.</dd></div>
+        <div><dt>Backup and export</dt><dd>A full backup file you can restore anywhere, or your diary as a spreadsheet.</dd></div>
+        <div><dt>English or Dutch</dt><dd>Dark by default, light if you prefer. The app keeps working offline.</dd></div>
       </dl>
     </div>
   </section>
 
-  <section class="block" id="pricing" style="padding-top:0">
+  <section class="block band" id="host">
+    <div class="wrap">
+      <div class="host">
+        <div>
+          <div class="section-head" style="margin-bottom:30px">
+            <span class="eyebrow">Host it yourself</span>
+            <h2>Your own MacroMatrix server</h2>
+            <p>Sync your phone and computer through a server you own. The web app comes with it, so you can also log from any browser at home.</p>
+          </div>
+          <ol class="steps">
+            <li><b>Get a computer that stays on</b>A home server, a NAS with Docker, a Raspberry Pi 4 or 5, or a small VPS.</li>
+            <li><b>Start it with one command</b>Docker builds the app and the server together. Then open the address in your browser.</li>
+            <li><b>Connect your phone</b>In the app, choose "Your own server", type the same address and create your account.</li>
+          </ol>
+        </div>
+        <div>
+          <pre class="code" aria-label="Commands to start your own server"><span class="code-head" aria-hidden="true"><i></i><i></i><i></i></span><span class="c"># on your server</span>
+<span class="p">$ </span>git clone https://github.com/Tanatloc/macromatrix
+<span class="p">$ </span>cd macromatrix
+<span class="p">$ </span>docker compose up -d
+
+<span class="c"># then open http://&lt;your server&gt;:8790</span></pre>
+          <ul class="ticks" style="margin-top:22px">
+            <li>No email needed: a forgotten password is reset with one command on the server</li>
+            <li>HTTPS for outside your home is built in (Caddy and Let's Encrypt), or use a VPN</li>
+            <li>Nightly backups of the database in your data folder</li>
+            <li>Close sign-ups once your household is in</li>
+          </ul>
+          <p style="margin:22px 0 0"><a class="btn" href="https://github.com/Tanatloc/macromatrix#host-it-yourself">Read the setup guide</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="cloud">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">MacroMatrix cloud</span>
+        <h2>For when you want the extras</h2>
+        <p>Some things need a server with more muscle than a phone. They only exist in the MacroMatrix cloud, and only work when you use them.</p>
+      </div>
+      <div class="feature" style="padding-top:0">
+        <div class="shot"><div class="phone"><img src="/assets/img/scan.webp" width="824" height="1784" loading="lazy" alt="Scan result for a chocolate spread: a product score of 30 out of 100, allergens, made in the EU, Nutri-Score E and processing group 3"></div></div>
+        <div>
+          <span class="eyebrow">Optional</span>
+          <h3>Scan products, snap your plate</h3>
+          <p>With branded products turned on, a barcode shows a product score, additives with their risk, your allergens and where it comes from. Only the barcode or search term goes to Open Food Facts, never your account.</p>
+          <ul class="ticks">
+            <li><b>Photo logging:</b> AI describes what's on your plate, you check it. The photo is not kept. 3 a day are free.</li>
+            <li><b>Label scan:</b> a photo of the nutrition table fills in an unknown product. 1 a day is free.</li>
+            <li><b>Weekly coach:</b> a short summary of your week with tips, twice a week for free.</li>
+            <li><b>Sync and backups:</b> encrypted every night, kept for 30 days, stored in the EU.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block tight" id="pricing">
     <div class="wrap">
       <div class="section-head">
         <span class="eyebrow">Free &amp; Supporter</span>
         <h2>Free to use. No paywall.</h2>
-        <p>The diary, the scanner, friends and backups are free, and they stay free. Supporter adds a few extras nobody needs. Mostly it helps pay for the servers.</p>
+        <p>The app is free on your device, on your own server and in the cloud. Supporter is an optional cloud subscription that helps pay for the servers and the AI.</p>
       </div>
       <div class="plans">
         <div class="plan">
-          <div class="plan-head"><h3>Free, forever</h3><span class="plan-price"><span class="num">€0</span></span></div>
-          <ul class="ticks plan-list">
-            <li>Your diary with all 69 nutrients, your targets and the Nutrient Score</li>
-            <li>Search, barcode scanner, product score, additives and allergens</li>
-            <li>Quick log by typing or with your voice</li>
-            <li>Photo logging: 3 photos a day</li>
-            <li>Label scan for unknown barcodes: 1 a day</li>
-            <li>Recipes, your own foods and supplements</li>
-            <li>Sync between all your devices</li>
-            <li>Friends, battles, challenges, levels, badges and titles</li>
-            <li>Trends, weekly reports, monthly recaps, your year in review and share cards</li>
-            <li>Weekly coach: a short summary of your week with tips, 2 a week (from 14 November)</li>
+          <div class="plan-head"><h3>Free, forever</h3><span class="plan-price"><b>€0</b></span></div>
+          <ul class="ticks">
+            <li>The diary with all 69 nutrients, your targets and the Nutrient Score</li>
+            <li>Search, quick log, recipes, your own foods and supplements</li>
+            <li>Trends, weekly reports, recaps and your year in review</li>
             <li>Meal planner, week menu and shopping list</li>
-            <li>Health Connect, widget and reminders</li>
-            <li>Export and full backups of all your data</li>
+            <li>Health Connect, widget, reminders, export and backups</li>
+            <li>Your own server, with as many accounts as you like</li>
+            <li>In the cloud: sync, 3 photos and 1 label scan a day, the coach twice a week</li>
           </ul>
         </div>
-        <div class="plan plan-pro">
-          <div class="plan-head"><h3>Supporter</h3><span class="soon">Coming soon</span></div>
-          <p class="plan-price"><span class="nw"><span class="num">€3.99</span> / month</span> <span class="or">or</span> <span class="nw"><span class="num">€29.99</span> / year</span></p>
-          <p class="plan-duo"><b>Duo:</b> <span class="nw">€4.99 / month</span> or <span class="nw">€39.99 / year</span> for you and one friend you choose.</p>
-          <ul class="ticks plan-list">
-            <li>Avatar frames your friends can see</li>
-            <li>Extra colours and backgrounds</li>
-            <li>Supporter badges and titles</li>
-            <li>More AI scans: 50 photos and 30 label scans a day</li>
-            <li>The weekly coach now, and up to 3 times a day</li>
+        <div class="plan pick">
+          <div class="plan-head"><h3>Supporter</h3><span class="flag" style="position:static">Coming soon</span></div>
+          <p class="plan-price"><span class="nw"><b>€3.99</b> / month</span> or <span class="nw"><b>€29.99</b> / year</span></p>
+          <ul class="ticks">
+            <li>More AI: 50 photos and 30 label scans a day</li>
+            <li>The weekly coach any day, up to 3 times</li>
             <li>Recipe import from a link or a photo of a cookbook page</li>
-            <li>An extended year recap: month by month, your top 10 and records</li>
-            <li>Early access to new features</li>
-            <li>Vote on what we build next</li>
+            <li>Extra colours, backgrounds and supporter badges</li>
+            <li>An extended year recap, early access, and a vote on what we build next</li>
           </ul>
-          <p class="plan-why"><b>Why Supporter exists.</b> Reading photos and labels runs AI on servers, and servers cost money. Supporter covers that and keeps the app online, without ads.</p>
-          <p class="plan-note">Including VAT, cancel any time. You'll be able to subscribe through Google Play once MacroMatrix is in the Play Store.</p>
+          <p class="plan-why"><b>Why it exists.</b> Reading photos and labels runs AI on servers, and servers cost money. Supporter pays for that, without ads.</p>
+          <p class="plan-note">Including VAT, cancel any time. Through Google Play, once MacroMatrix is in the Play Store. Only in the cloud: on your device or your own server there is nothing to pay for.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="block" id="how" style="background:var(--surface-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
-    <div class="wrap">
-      <div class="section-head">
-        <span class="eyebrow">How it works</span>
-        <h2>Getting started</h2>
-        <p>With a free account your data is backed up and synced to all your devices. Want to try it first? Choose "Use without an account". Your data then stays on that phone or in that browser, and you can still make an account later without losing what you logged.</p>
-      </div>
-      <div class="steps">
-        <div class="step"><span class="n">1</span><h3>Create an account</h3><p>With your email address and a password. You confirm it with a 6-digit code we email you. Or skip this for now and start without one.</p></div>
-        <div class="step"><span class="n">2</span><h3>Tell us about yourself</h3><p>Age, height, weight, how active you are, your goal and any allergies. We calculate your targets from that.</p></div>
-        <div class="step"><span class="n">3</span><h3>Log, scan and invite</h3><p>Log your first meal, scan something in your kitchen and share your friend code.</p></div>
-      </div>
-      <p style="margin-top:28px"><a class="btn btn-primary" href="/app/?start=register">Create a free account</a> <a class="btn btn-ghost" href="/app/">Try it without an account</a></p>
-    </div>
-  </section>
-
-  <section class="block" id="data">
-    <div class="wrap">
-      <div class="section-head">
-        <span class="eyebrow">Data</span>
-        <h2>Where the numbers come from</h2>
-        <p>Basic foods come from official food composition tables. European sources come first in search results.</p>
-      </div>
-      <div class="split">
-        <div class="sources">
-          <div class="source"><span class="badge">FR</span><div><b>ANSES-CIQUAL 2025</b><small>France · Licence Ouverte 2.0</small></div><span class="num">3,465</span></div>
-          <div class="source"><span class="badge">UK</span><div><b>McCance &amp; Widdowson's CoFID</b><small>United Kingdom · Open Government Licence</small></div><span class="num">2,853</span></div>
-          <div class="source"><span class="badge">SE</span><div><b>Livsmedelsverket</b><small>Sweden · CC BY 4.0</small></div><span class="num">2,606</span></div>
-          <div class="source"><span class="badge">NO</span><div><b>Matvaretabellen</b><small>Norway · NLOD</small></div><span class="num">2,118</span></div>
-          <div class="source"><span class="badge">DK</span><div><b>Frida</b><small>Denmark · CC BY 4.0</small></div><span class="num">1,390</span></div>
-          <div class="source"><span class="badge">DE</span><div><b>Bundeslebensmittelschlüssel (BLS) 4.0</b><small>Germany · Max Rubner-Institut · CC BY 4.0</small></div><span class="num">7,140</span></div>
-          <div class="source"><span class="badge">FI</span><div><b>Fineli</b><small>Finland · THL · CC BY 4.0</small></div><span class="num">4,232</span></div>
-          <div class="source"><span class="badge">NL</span><div><b>NEVO</b><small>Netherlands · RIVM · version 2025/9.0</small></div><span class="num">2,328</span></div>
-          <div class="source"><span class="badge">US</span><div><b>USDA FoodData Central</b><small>United States · basic foods and FNDDS dishes · public domain</small></div><span class="num">11,875</span></div>
-          <div class="source"><span class="badge">OFF</span><div><b>Open Food Facts</b><small>Branded products, barcodes and additives · ODbL</small></div><span class="num">online</span></div>
-          <div class="source"><span class="badge">US</span><div><b>USDA Branded Foods</b><small>Barcodes Open Food Facts does not know · public domain</small></div><span class="num">online</span></div>
-        </div>
-        <div class="aside">
-          <p><b style="color:var(--ink)">Filled in, carefully.</b> If a value is missing in one database, we take it from the same food in the others, adjusted for its water and fat content and for cooking losses. Such an estimate gets a <span class="estimate">≈</span> and you always see where it came from. Hundreds of errors in the source tables have been checked and corrected.</p>
-          <p><b style="color:var(--ink)">Branded products with micronutrients.</b> A label rarely lists vitamins. If a branded product is linked to a basic food, we fill in the missing values from it.</p>
-          <p><b style="color:var(--ink)">EFSA reference values</b> for healthy adults, with the safe upper limit. Essential amino acids according to the WHO. This is not medical advice.</p>
-        </div>
-        <p class="credits" style="font-size:13px;line-height:1.5;color:var(--ink-3);margin-top:20px">Values were converted, combined and in places estimated or corrected by MacroMatrix. ANSES 2025, Ciqual French food composition table (Licence Ouverte 2.0). Contains public sector information licensed under the Open Government Licence v3.0 (CoFID 2021). Livsmedelsverket, Livsmedelsdatabasen, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Contains data under the Norwegian licence for Open Government data (NLOD) made available by Mattilsynet. The Danish Food Composition Database (fcdb.fooddata.dk), version 6.1, National Food Institute, Technical University of Denmark, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0, Karlsruhe, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Fineli, Finnish Institute for Health and Welfare (THL), release 20, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Based on data from NEVO online version 2025/9.0, RIVM, Bilthoven and other data sources. USDA FoodData Central (SR Legacy, Foundation Foods, FNDDS 2021–2023). Open Food Facts under the Open Database License; the additive list derived from it is also available under the ODbL.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="block" id="privacy" style="padding-top:0">
+  <section class="block band" id="privacy">
     <div class="wrap">
       <div class="section-head">
         <span class="eyebrow">Privacy</span>
-        <h2>What happens to your data</h2>
-        <p>What you eat and weigh is personal. No ads, no tracking, and your data is never sold or used for anything other than running the app.</p>
+        <h2>No ads. No trackers. Nothing to sell.</h2>
+        <p>MacroMatrix is paid for by supporters, not by your data. There is nothing in the app or on this website that follows you around.</p>
       </div>
       <div class="cards">
-        <div class="card"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><h3>Stored in the EU</h3><p>Your account and data are stored inside the EU, on Cloudflare's servers. The emails with your code are sent through Cloudflare too, with the French service Brevo as a backup.</p></div>
-        <div class="card"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><h3>Only you see your diary</h3><p>Friends only see your name, level, badges and weekly score. Nobody else can access your data.</p></div>
-        <div class="card"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l16 16M10.6 6.1A9 9 0 0 1 21 12s-1 2-3 3.8M6.4 6.5C4.3 8 3 12 3 12s3.5 6 9 6c1.4 0 2.6-.3 3.7-.8"/></svg></span><h3>No ads, no tracking</h3><p>No advertising, no tracking cookies and no analytics, on the website or in the app. We never sell or rent out your data.</p></div>
+        <div class="card"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l16 16M10.6 6.1A9 9 0 0 1 21 12s-1 2-3 3.8M6.4 6.5C4.3 8 3 12 3 12s3.5 6 9 6c1.4 0 2.6-.3 3.7-.8"/></svg></span><h3>Nothing watches you</h3><p>No advertising, no analytics, no tracking cookies and no third-party scripts, in the app or on this site.</p></div>
+        <div class="card"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><h3>Only you see your diary</h3><p>No friends lists, no public profiles, no feed. There is nothing to share with anyone, unless you send a picture of your recap yourself.</p></div>
+        <div class="card"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></span><h3>Gone when you say so</h3><p>Delete your cloud account with one button, and everything goes right away; backups follow within 30 days. On your device, uninstalling is enough.</p></div>
       </div>
-      <dl class="plain-list" style="margin-top:28px">
-        <div><dt>Photos are not stored</dt><dd>Meal and label photos are read by AI on our server and then thrown away, unless you choose to share a label with Open Food Facts. We only keep a count of how many you used that day, for a week at most.</dd></div>
-        <div><dt>Backed up every night</dt><dd>With an account, your data is copied every night into an encrypted backup in the EU. Once a month we check that a backup can really be restored. Backups are kept for 30 days.</dd></div>
-        <div><dt>Delete at any time</dt><dd>One button in the settings deletes your account and all your data for good. Backups are gone within 30 days.</dd></div>
-      </dl>
       <div class="oss">
         <div>
-          <b>Open source</b>
-          <p>All of the app's code is public under the AGPL licence. You don't have to take our word for any of the above: you can read what the app does with your data.</p>
+          <b>Open source, so you can check</b>
+          <p>All of the app's and the server's code is public under the AGPL licence. You don't have to take our word for any of this: you can read what the app does with your data, or run it yourself.</p>
         </div>
-        <a class="btn btn-ghost" href="https://github.com/Tanatloc/macromatrix">Source on GitHub</a>
+        <a class="btn" href="https://github.com/Tanatloc/macromatrix">Source on GitHub</a>
       </div>
-      <p style="margin-top:20px;color:var(--ink-2)">Read the full <a href="/privacy/">privacy policy</a> and the <a href="/terms/">terms</a>.</p>
+      <p style="margin-top:20px;color:var(--ink-3);font-size:15px">Read the full <a href="/privacy/">privacy policy</a> and the <a href="/terms/">terms</a>.</p>
     </div>
   </section>
 
@@ -425,7 +362,7 @@
       <div class="section-head">
         <span class="eyebrow">Download</span>
         <h2>Get MacroMatrix on your phone</h2>
-        <p>The Android app adds the barcode scanner, a home screen widget, reminders and Health Connect. It is free and <a href="https://github.com/Tanatloc/macromatrix">open source</a>.</p>
+        <p>The Android app adds a home screen widget, reminders, Health Connect and the barcode scanner. It is free and <a href="https://github.com/Tanatloc/macromatrix">open source</a>.</p>
       </div>
       <div class="download">
         <div class="dl-card">
@@ -440,42 +377,72 @@
           </details>
           <details class="more">
             <summary>Installed MacroMatrix before October 2026?</summary>
-            <p class="small">Since version 1.18.1 the app has a new name inside Android, so the new version installs next to the old one instead of replacing it. With an account: log in on the new app and everything comes along, then remove the old app. Without an account: in the old app go to Settings and tap "Export everything (backup)", then in the new app tap "Restore from backup". Using Obtainium? Remove the old MacroMatrix there and add it again.</p>
+            <p class="small">Since version 1.18.1 the app has a new name inside Android, so the new version installs next to the old one instead of replacing it. With an account: log in on the new app and everything comes along, then remove the old app. Without an account: in the old app go to Settings and tap "Export everything (backup)", then in the new app tap "Restore from backup".</p>
           </details>
         </div>
         <div class="dl-card">
           <h3>Browser</h3>
-          <p>On a computer or iPhone, use the web version. You don't need an account: choose "Use without an account" and start logging. It also works offline after your first visit.</p>
+          <p>On a computer or an iPhone, use the web version. Choose "Use without an account" and start logging: your diary is kept in that browser only. It also works offline after your first visit.</p>
           <div class="ctas">
-            <a class="btn btn-ghost" href="/app/">Open the web app</a>
+            <a class="btn" href="/app/">Open the web app</a>
           </div>
-          <p class="small">Play Store: coming soon.</p>
+          <p class="small" style="margin-top:16px">Play Store: coming soon.</p>
         </div>
       </div>
     </div>
   </section>
   <!--/dl-->
 
-  <section class="block" id="faq" style="padding-top:0">
+  <section class="block band" id="data">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Sources</span>
+        <h2>Where the numbers come from</h2>
+        <p>Basic foods come from official food composition tables, built into the app. European sources come first in search results.</p>
+      </div>
+      <div class="split">
+        <div class="sources">
+          <div class="source"><span class="badge">FR</span><div><b>ANSES-CIQUAL 2025</b><small>France · Licence Ouverte 2.0</small></div><span class="num">3,465</span></div>
+          <div class="source"><span class="badge">UK</span><div><b>McCance &amp; Widdowson's CoFID</b><small>United Kingdom · Open Government Licence</small></div><span class="num">2,853</span></div>
+          <div class="source"><span class="badge">SE</span><div><b>Livsmedelsverket</b><small>Sweden · CC BY 4.0</small></div><span class="num">2,606</span></div>
+          <div class="source"><span class="badge">NO</span><div><b>Matvaretabellen</b><small>Norway · NLOD</small></div><span class="num">2,118</span></div>
+          <div class="source"><span class="badge">DK</span><div><b>Frida</b><small>Denmark · CC BY 4.0</small></div><span class="num">1,390</span></div>
+          <div class="source"><span class="badge">DE</span><div><b>Bundeslebensmittelschlüssel (BLS) 4.0</b><small>Germany · Max Rubner-Institut · CC BY 4.0</small></div><span class="num">7,140</span></div>
+          <div class="source"><span class="badge">FI</span><div><b>Fineli</b><small>Finland · THL · CC BY 4.0</small></div><span class="num">4,232</span></div>
+          <div class="source"><span class="badge">NL</span><div><b>NEVO</b><small>Netherlands · RIVM · version 2025/9.0</small></div><span class="num">2,328</span></div>
+          <div class="source"><span class="badge">US</span><div><b>USDA FoodData Central</b><small>United States · basic foods and FNDDS dishes · public domain</small></div><span class="num">11,875</span></div>
+          <div class="source"><span class="badge">OFF</span><div><b>Open Food Facts</b><small>Branded products and additives, in the cloud if you turn it on · ODbL</small></div><span class="num">online</span></div>
+          <div class="source"><span class="badge">US</span><div><b>USDA Branded Foods</b><small>Barcodes Open Food Facts does not know · public domain</small></div><span class="num">online</span></div>
+        </div>
+        <div class="aside">
+          <p><b>Filled in, carefully.</b> If a value is missing in one table, we take it from the same food in the others, adjusted for its water and fat content and for cooking losses. Such an estimate gets a <span class="estimate">≈</span> and you always see where it came from. Hundreds of errors in the source tables have been checked and corrected.</p>
+          <p><b>EFSA reference values</b> for healthy adults, with the safe upper limit. Essential amino acids according to the WHO.</p>
+          <p><b>Not medical advice.</b> If you are pregnant, breastfeeding or have a medical condition, talk to your doctor or dietitian.</p>
+        </div>
+        <p class="credits">Values were converted, combined and in places estimated or corrected by MacroMatrix. ANSES 2025, Ciqual French food composition table (Licence Ouverte 2.0). Contains public sector information licensed under the Open Government Licence v3.0 (CoFID 2021). Livsmedelsverket, Livsmedelsdatabasen, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Contains data under the Norwegian licence for Open Government data (NLOD) made available by Mattilsynet. The Danish Food Composition Database (fcdb.fooddata.dk), version 6.1, National Food Institute, Technical University of Denmark, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0, Karlsruhe, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Fineli, Finnish Institute for Health and Welfare (THL), release 20, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Based on data from NEVO online version 2025/9.0, RIVM, Bilthoven and other data sources. USDA FoodData Central (SR Legacy, Foundation Foods, FNDDS 2021–2023). Open Food Facts under the Open Database License; the additive list derived from it is also available under the ODbL.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="faq">
     <div class="wrap">
       <div class="section-head">
         <span class="eyebrow">FAQ</span>
         <h2>Frequently asked questions</h2>
       </div>
       <div class="faq">
-        <details><summary>Is the app free?</summary><p>Yes, and there is no paywall. An account is free too, and optional. Supporter is an optional subscription (€3.99 a month or €29.99 a year) with a few extras like avatar frames, colours and more AI scans per day. It helps pay for the AI and the servers. It is coming soon through Google Play.</p></details>
-        <details><summary>What is Duo?</summary><p>Duo is Supporter for two: €4.99 a month or €39.99 a year. You pay, and you pick one of your friends in the app who gets all the Supporter extras too, for as long as your Duo runs. You can switch to another friend once every 30 days. Your friend can leave the Duo at any time.</p></details>
-        <details><summary>Are there ads? Do you sell my data?</summary><p>No and no. There are no ads, no tracking cookies and no analytics. Your data is stored in the EU and is never sold or used for anything other than running the app. See the <a href="/privacy/">privacy policy</a>.</p></details>
-        <details><summary>Is MacroMatrix open source?</summary><p>Yes. The code is public under the AGPL licence on <a href="https://github.com/Tanatloc/macromatrix">GitHub</a>.</p></details>
-        <details><summary>Can I use it without an account?</summary><p>Yes, in the Android app and in the browser. Choose "Use without an account" on the start screen. Everything then stays on that device only, or in that browser if you use the web version. Clearing your browsing data or using a private window wipes it. Without an account there is no sync, no friends or battles, and no logging with a photo. You can create an account later in Settings and what you logged comes along.</p></details>
-        <details><summary>What do my friends see?</summary><p>Your chosen name, your avatar or photo, your level, title and showcase badges, your average Nutrient Score per week and how many days you logged. In a battle they also see your points for that week, and in a challenge whether you made each day. If you are a supporter, they see your Supporter badge and avatar frame. Never your diary, your weight or your email address.</p></details>
-        <details><summary>How do battles work?</summary><p>You challenge a friend for a week. Every day you log, your Nutrient Score for that day adds to your points. Whoever has the most points on Sunday wins. Wins count towards your battle badges and your rivalry record with that friend.</p></details>
+        <details><summary>Do I need an account?</summary><p>No. Choose "Use without an account" and everything stays on that phone, or in that browser if you use the web version. You only need an account to sync between devices: on your own server or in the MacroMatrix cloud. What you logged comes along when you switch.</p></details>
+        <details><summary>Is the app free?</summary><p>Yes, and there is no paywall. On your device and on your own server there is nothing to pay for at all. In the cloud, Supporter (€3.99 a month or €29.99 a year) is an optional subscription with more AI scans and a few extras. It is coming soon through Google Play.</p></details>
+        <details><summary>Does MacroMatrix contact anyone when I don't use the cloud?</summary><p>No. On your device, the Android app makes no connections at all: the food tables are built in, and branded products, AI and update checks only exist in the cloud. With your own server, the app only talks to your server. You can check this in the source code.</p></details>
+        <details><summary>What do I need to host it myself?</summary><p>A computer that stays on with Docker installed: a home server, a NAS, a Raspberry Pi 4 or 5 or a small VPS. One command starts the server and the web app together. The <a href="https://github.com/Tanatloc/macromatrix#host-it-yourself">setup guide</a> explains HTTPS, backups and updates.</p></details>
+        <details><summary>Why can't I scan branded products on my device?</summary><p>Branded products come from Open Food Facts, an online database with millions of products. Looking one up means sending the barcode over the internet, so it only exists in the cloud, and only when you turn it on in the settings. On your device you can still save your own products with their barcode.</p></details>
+        <details><summary>Are there ads? Do you sell my data?</summary><p>No and no. There are no ads, no tracking cookies and no analytics. Data in the cloud is stored in the EU and is never sold or used for anything other than running the app. See the <a href="/privacy/">privacy policy</a>.</p></details>
+        <details><summary>Is MacroMatrix open source?</summary><p>Yes. The app and the server are public under the AGPL licence on <a href="https://github.com/Tanatloc/macromatrix">GitHub</a>.</p></details>
         <details><summary>How is the product score calculated?</summary><p>60% comes from the Nutri-Score, 30% from the additives (based on EFSA assessments) and 10% from whether the product is organic. A product with a high-risk additive scores 49 at most.</p></details>
-        <details><summary>Which devices does it work on?</summary><p>In any modern browser, on your computer and on your phone.<!--dl--> The Android app (barcode scanner, widget, Health Connect) can be <a href="#download">downloaded here</a>; the Play Store is coming soon.<!--/dl--></p></details>
-        <details><summary>Does it work without internet?</summary><p>Yes. Everything is also stored on your device, including products you scanned before. With an account, what you log offline is sent once you are back online.</p></details>
+        <details><summary>Which devices does it work on?</summary><p>In any modern browser, on your computer and on your phone.<!--dl--> The Android app (widget, Health Connect, barcode scanner) can be <a href="#download">downloaded here</a>; the Play Store is coming soon.<!--/dl--></p></details>
         <details><summary>How accurate are the nutrition values?</summary><p>Basic foods come from official food composition tables. Branded products come from Open Food Facts, which is filled in by its users, and USDA; check the label if in doubt. Estimated values are always marked with ≈.</p></details>
         <details><summary>Is this medical advice?</summary><p>No. The targets are general EFSA reference values for healthy adults. If you are pregnant, breastfeeding or have a medical condition, talk to your doctor or dietitian.</p></details>
-        <details><summary>How do I delete my account?</summary><p>In the app: Profile → Settings → Delete account, or see <a href="/delete-account/">this page</a>. Your account and all your data are deleted right away.</p></details>
+        <details><summary>How do I delete my data?</summary><p>On your device: uninstall the app, or clear the site data in your browser. In the cloud: Profile → Settings → Delete account, or see <a href="/delete-account/">this page</a>. On your own server: ask whoever runs it, or remove your account there.</p></details>
         <details><summary>How do I contact you?</summary><p>Email <a href="mailto:support@macromatrix.eu">support@macromatrix.eu</a> for help, or <a href="mailto:privacy@macromatrix.eu">privacy@macromatrix.eu</a> for questions about your data.</p></details>
       </div>
     </div>
@@ -483,11 +450,12 @@
 
   <section class="final">
     <div class="wrap">
-      <h2>Try it for a week</h2>
-      <p>Log what you eat for seven days. By then you'll see which nutrients you keep missing. It costs nothing, and you can delete everything with one button.</p>
+      <span class="eyebrow">Try it for a week</span>
+      <h2>Your food. Your numbers.<br>Nobody else's business.</h2>
+      <p>Log what you eat for seven days, and you'll see which nutrients you keep missing. No account, no email address, nothing to cancel.</p>
       <div class="ctas">
-        <a class="btn btn-primary" href="/app/?start=register">Create a free account</a>
-        <a class="btn btn-ghost" href="/app/?start=login">Log in</a>
+        <!--dl--><a class="btn btn-primary" href="#download">Get the Android app</a><!--/dl-->
+        <a class="btn" href="/app/">Open in your browser</a>
       </div>
     </div>
   </section>
@@ -495,7 +463,7 @@
 
 <footer class="site-footer">
   <div class="wrap">
-    <a class="logo" href="/"><span class="logo-mark"><svg viewBox="152 152 720 720" aria-hidden="true"><circle cx="512" cy="512" r="330" fill="none" stroke="#25292E" stroke-width="56"/><g transform="rotate(-90 512 512)" fill="none" stroke-width="56" stroke-linecap="round"><circle cx="512" cy="512" r="330" stroke="#8FA3FF" stroke-dasharray="622.0 2073.5" stroke-dashoffset="-0.0"/><circle cx="512" cy="512" r="330" stroke="#E3A956" stroke-dasharray="622.0 2073.5" stroke-dashoffset="-705.0"/><circle cx="512" cy="512" r="330" stroke="#E08BAA" stroke-dasharray="414.7 2073.5" stroke-dashoffset="-1409.9"/></g><path fill="#ECEDEF" d="M312.5 618.0V405.0H365.0L423.8 570.0L482.6 405.0H535.1V618.0H496.1V471.0L442.4 617.7H405.2L351.5 471.0V618.0ZM560.9 618.0 618.5 536.4 563.0 457.8H604.7L641.3 512.4L677.3 457.8H719.6L664.4 536.7L721.7 618.0H680.0L641.9 560.4L603.5 618.0Z"/></svg></span>MacroMatrix</a>
+    <a class="logo" href="/"><span class="logo-mark"><svg viewBox="152 152 720 720" aria-hidden="true"><defs><radialGradient id="bg" cx="50%" cy="0%" r="110%"><stop offset="0" stop-color="#1b1c22"/><stop offset=".55" stop-color="#0b0c0f"/><stop offset="1" stop-color="#050506"/></radialGradient><linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient><filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="22"/></filter></defs><circle cx="512" cy="512" r="330" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="48"/><g transform="rotate(-90 512 512)" fill="none" stroke-width="48" stroke-linecap="round"><circle cx="512" cy="512" r="330" stroke="#FF3B4F" stroke-opacity=".7" stroke-dasharray="622.0 2073.5" stroke-dashoffset="-0.0" filter="url(#blur)"/><circle cx="512" cy="512" r="330" stroke="#FF3B4F" stroke-opacity="1.0" stroke-dasharray="622.0 2073.5" stroke-dashoffset="-0.0"/><circle cx="512" cy="512" r="330" stroke="#fff" stroke-opacity="0.55" stroke-dasharray="622.0 2073.5" stroke-dashoffset="-705.0"/><circle cx="512" cy="512" r="330" stroke="#fff" stroke-opacity="0.9" stroke-dasharray="580.6 2073.5" stroke-dashoffset="-1409.9"/></g><path fill="#F5F5F7" d="M312.5 618.0V405.0H365.0L423.8 570.0L482.6 405.0H535.1V618.0H496.1V471.0L442.4 617.7H405.2L351.5 471.0V618.0ZM560.9 618.0 618.5 536.4 563.0 457.8H604.7L641.3 512.4L677.3 457.8H719.6L664.4 536.7L721.7 618.0H680.0L641.9 560.4L603.5 618.0Z"/></svg></span>MacroMatrix</a>
     <nav aria-label="Footer">
       <a href="/privacy/">Privacy</a>
       <a href="/terms/">Terms</a>
