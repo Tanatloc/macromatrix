@@ -40,6 +40,11 @@ function plain(html) {
  * existing_account.
  */
 export async function sendMail(env, mail) {
+  // Zelf gehost zonder mailroute: geen mail (registreren vraagt daar geen code, wachtwoord vergeten loopt via de beheerder)
+  if (env.SELF_HOSTED && !env.EMAIL && !env.BREVO_API_KEY) {
+    console.log(`mail ${mail.kind}: overgeslagen (zelf gehost, geen mailroute)`);
+    return 'none';
+  }
   try {
     const route = await deliver(env, mail);
     console.log(`mail ${mail.kind}: ${route}`);

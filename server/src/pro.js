@@ -1,5 +1,5 @@
-// Supporter-status (pro_status) verlengen of stopzetten voor één bron (play, duo, ...). Gedeeld door de Google
-// Play-aankopen (src/internal.js) en Duo (src/rpc/duo.js). Elk in één opdracht, dus veilig bij gelijktijdige wijzigingen.
+// Supporter-status (pro_status) verlengen of stopzetten voor één bron (play, ...). Gebruikt door de Google
+// Play-aankopen (src/internal.js). Elk in één opdracht, dus veilig bij gelijktijdige wijzigingen.
 
 /**
  * Supporter verlengen tot [untilIso] met bron [source], nooit inkorten. Een kortere Supporter met een andere bron (met

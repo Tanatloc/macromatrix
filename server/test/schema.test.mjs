@@ -149,31 +149,18 @@ test('settings (sleutel "key") en notes (sleutel day, zonder deleted) werken ook
 test('account verwijderen ruimt alles van die gebruiker op (ON DELETE CASCADE)', () => {
   const db = freshDb();
   push(db, { id: 'a', updated_at: 1 });
-  db.prepare("INSERT INTO friendships (requester, addressee) VALUES ('u1', 'u2')").run();
-  db.prepare("INSERT INTO weekly_scores (user_id, week, score, days) VALUES ('u1', '2026-10-19', 50, 3)").run();
+  db.prepare("INSERT INTO ai_usage (user_id, kind, day, count) VALUES ('u1', 'voice', '2026-10-25', 1)").run();
   db.prepare('DELETE FROM "user" WHERE id = ?').run('u1');
-  for (const t of ['diary', 'friendships', 'weekly_scores']) assert.equal(db.prepare(`SELECT count(*) n FROM ${t}`).get().n, 0, t);
+  for (const t of ['diary', 'ai_usage']) assert.equal(db.prepare(`SELECT count(*) n FROM ${t}`).get().n, 0, t);
 });
 
 test('omgezette CHECK-regels', () => {
   const db = freshDb();
-  // Week moet een maandag zijn (EXTRACT(isodow) = 1)
-  assert.throws(() => db.prepare("INSERT INTO weekly_scores (user_id, week, score, days) VALUES ('u1', '2026-10-20', 50, 3)").run(), /CHECK/);
   // features.id: alleen a-z, 0-9 en _
   db.prepare("INSERT INTO features (id, title_en, title_nl) VALUES ('training_days', 'a', 'b')").run();
   assert.throws(() => db.prepare("INSERT INTO features (id, title_en, title_nl) VALUES ('Fout-id', 'a', 'b')").run(), /CHECK/);
   // = ANY (ARRAY[...]) -> IN (...)
   assert.throws(() => db.prepare("INSERT INTO ai_usage (user_id, kind, day, count) VALUES ('u1', 'iets', '2026-10-25', 1)").run(), /CHECK/);
   db.prepare("INSERT INTO ai_usage (user_id, kind, day, count) VALUES ('u1', 'voice', '2026-10-25', 1)").run();
-  // boolean -> 0/1
-  assert.throws(() => db.prepare("INSERT INTO friendships (requester, addressee, accepted) VALUES ('u1', 'u2', 2)").run(), /CHECK/);
-  // lengtes (char_length -> length telt tekens, niet bytes)
-  db.prepare("INSERT INTO friend_profiles (user_id, code, name) VALUES ('u1', 'ABCD1234', ?)").run('é'.repeat(40));
-  assert.throws(() => db.prepare("INSERT INTO friend_profiles (user_id, code, name) VALUES ('u2', 'ABCD1235', ?)").run('é'.repeat(41)), /CHECK/);
 });
 
-test('één battle per paar per week, in welke richting ook', () => {
-  const db = freshDb();
-  db.prepare("INSERT INTO battles (id, week, challenger, opponent) VALUES ('b1', '2026-10-19', 'u1', 'u2')").run();
-  assert.throws(() => db.prepare("INSERT INTO battles (id, week, challenger, opponent) VALUES ('b2', '2026-10-19', 'u2', 'u1')").run(), /UNIQUE/);
-});

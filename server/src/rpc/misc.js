@@ -227,48 +227,6 @@ async function roadmap_vote(ctx, p) {
   return mine.results.length ? 'ok' : 'limit';
 }
 
-/** Een nieuw meldingstoken voor dit toestel; alleen de 5 nieuwste per gebruiker blijven. */
-async function notify_register(ctx) {
-  const token = crypto.randomUUID();
-  await ctx.db.batch([
-    ctx.db.prepare('INSERT INTO notify_tokens (token, user_id, created_at) VALUES (?, ?, ?)').bind(token, ctx.uid, ctx.now.toISOString()),
-    ctx.db
-      .prepare(
-        `DELETE FROM notify_tokens WHERE user_id = ? AND token NOT IN (
-           SELECT token FROM notify_tokens WHERE user_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 5)`,
-      )
-      .bind(ctx.uid, ctx.uid),
-  ]);
-  return token;
-}
-
-/** Een eigen meldingstoken weggooien (dat van een ander blijft staan). */
-async function notify_unregister(ctx, p) {
-  await ctx.db.prepare('DELETE FROM notify_tokens WHERE token = ? AND user_id = ?').bind(uuid(p.p_token), ctx.uid).run();
-  return null;
-}
-
-/**
- * Open uitdagingen voor de eigenaar van een meldingstoken, voor de achtergrondtaak zonder sessie: alleen het id van
- * de battle en de naam van wie uitdaagt, van de laatste week, hoogstens 10.
- */
-async function pending_challenges(ctx, p) {
-  const { results } = await ctx.db
-    .prepare(
-      `SELECT b.id, coalesce(f.name, '') AS name
-       FROM notify_tokens t
-       JOIN battles b ON b.opponent = t.user_id
-       LEFT JOIN friend_profiles f ON f.user_id = b.challenger
-       WHERE t.token = ? AND b.accepted = 0 AND b.week >= ?
-       ORDER BY b.created_at DESC
-       LIMIT 10`,
-    )
-    .bind(uuid(p.p_token), utcDay(ctx.now, -7))
-    .all();
-  return results;
-}
-pending_challenges.anon = true;
-
 export default {
   ai_quota,
   ai_quota_use,
@@ -281,7 +239,4 @@ export default {
   my_features,
   roadmap_list,
   roadmap_vote,
-  notify_register,
-  notify_unregister,
-  pending_challenges,
 };

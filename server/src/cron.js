@@ -1,7 +1,6 @@
 // Geplande taken (Cron Triggers): elke nacht opruimen (was pg_cron in Supabase: niet-bevestigde accounts na 30
 // dagen, plus wat Better Auth en de limieten laten liggen) en een back-up; elke maand een hersteltest.
 import { makeBackup, putStream, restoreBackup, verifyRestore } from './backup.js';
-import { syncAllDuos } from './rpc/duo.js';
 import { sendAlert } from './mail.js';
 
 const DAY = 86_400_000;
@@ -20,9 +19,7 @@ export async function cleanup(db, now = new Date()) {
     db.prepare('DELETE FROM login_limits WHERE window_start < ?').bind(now.getTime() - DAY),
   ]);
   const [users, sessions, codes, limits, ips, outbox, logins] = res.map((r) => r.meta?.changes ?? 0);
-  // Duo-partners gelijkzetten met het abonnement van de koper (ook als Google een melding niet stuurde)
-  const duos = await syncAllDuos(db, now);
-  return { users, sessions, codes, limits, ips, outbox, logins, duos };
+  return { users, sessions, codes, limits, ips, outbox, logins };
 }
 
 // ── Back-ups (src/backup.js) ──

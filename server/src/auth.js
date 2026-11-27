@@ -60,6 +60,25 @@ export async function checkSignupLimit(env, ip) {
   }
 }
 
+/**
+ * Zelf gehost (server/selfhost): de webapp draait op hetzelfde adres als de API, maar dat adres kan een naam of een
+ * IP-adres zijn. Vertrouwd: het adres uit MM_URL, EXTRA_ORIGINS, en een Origin die gelijk is aan de Host van het
+ * verzoek zelf (dezelfde server).
+ */
+function selfHostedOrigins(env) {
+  const fixed = [env.BASE_URL, ...(env.EXTRA_ORIGINS ? env.EXTRA_ORIGINS.split(',') : [])].filter(Boolean).map((u) => new URL(u).origin);
+  return (request) => {
+    const origin = request?.headers.get('origin');
+    const host = request?.headers.get('host');
+    if (origin && host) {
+      try {
+        if (new URL(origin).host === host) return [...fixed, origin];
+      } catch {}
+    }
+    return fixed;
+  };
+}
+
 // Eén Better Auth per Worker-instantie (env blijft dezelfde), niet bij elk verzoek opnieuw opbouwen
 const instances = new WeakMap();
 
@@ -75,7 +94,7 @@ function buildAuth(env) {
     basePath: '/auth',
     baseURL: env.BASE_URL,
     secret: env.BETTER_AUTH_SECRET,
-    trustedOrigins: [...WEB_ORIGINS, ...(env.EXTRA_ORIGINS ? env.EXTRA_ORIGINS.split(',') : [])],
+    trustedOrigins: env.SELF_HOSTED ? selfHostedOrigins(env) : [...WEB_ORIGINS, ...(env.EXTRA_ORIGINS ? env.EXTRA_ORIGINS.split(',') : [])],
     user: {
       additionalFields: {
         termsVersion: { type: 'string', required: false },
@@ -85,7 +104,8 @@ function buildAuth(env) {
     session: { expiresIn: 90 * DAY, updateAge: DAY },
     emailAndPassword: {
       enabled: true,
-      requireEmailVerification: true,
+      // Zelf gehost: geen mail, dus geen code; het adres is daar gewoon je inlognaam
+      requireEmailVerification: !env.SELF_HOSTED,
       minPasswordLength: 8,
       maxPasswordLength: 128,
       revokeSessionsOnPasswordReset: true,
@@ -115,7 +135,9 @@ function buildAuth(env) {
           // waarop de voorwaarden aanvaard werden, bepaalt de server, niet de app.
           before: async (user, ctx) => {
             await checkSignupLimit(env, ctx?.request?.headers.get('cf-connecting-ip'));
-            return { data: { ...user, termsAcceptedAt: user.termsVersion ? new Date().toISOString() : null } };
+            // Zelf gehost: geen mail, dus meteen bevestigd (anders ruimt de nachtelijke opruiming het account na 30 dagen op)
+            const verified = env.SELF_HOSTED ? { emailVerified: true } : {};
+            return { data: { ...user, ...verified, termsAcceptedAt: user.termsVersion ? new Date().toISOString() : null } };
           },
         },
       },
@@ -123,6 +145,10 @@ function buildAuth(env) {
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
         const p = ctx.path;
+        // Zelf gehost met MM_SIGNUP=closed: geen nieuwe accounts meer (na het aanmaken van je eigen accounts)
+        if (env.SELF_HOSTED && env.SIGNUP_CLOSED && p === '/sign-up/email') {
+          throw new APIError('FORBIDDEN', { code: 'SIGNUP_CLOSED', message: 'New accounts are turned off on this server.' });
+        }
         const pw = p === '/sign-up/email' || p === '/email-otp/reset-password' ? ctx.body?.password : p === '/change-password' ? ctx.body?.newPassword : undefined;
         // Staging bevat een kopie van echte accounts: daar alleen de adressen uit STAGING_EMAILS en het testdomein
         const email = typeof ctx.body?.email === 'string' ? ctx.body.email.trim().toLowerCase() : null;

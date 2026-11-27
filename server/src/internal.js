@@ -7,7 +7,6 @@ import { WorkerEntrypoint } from 'cloudflare:workers';
 import { createAuth } from './auth.js';
 import { DbError, fromD1 } from './errors.js';
 import { extendPro, endPro } from './pro.js';
-import { syncDuoPartner } from './rpc/duo.js';
 import { callRpc } from './rpc/index.js';
 
 export class Internal extends WorkerEntrypoint {
@@ -58,19 +57,18 @@ export class Internal extends WorkerEntrypoint {
   }
 
   /**
-   * Supporter verlengen tot [untilIso], nooit inkorten (src/pro.js). Een Duo-koper: zijn partner loopt mee.
+   * Supporter verlengen tot [untilIso], nooit inkorten (src/pro.js).
    */
   async grantPro(user, untilIso) {
     await this.env.DB.batch([extendPro(this.env.DB, user, untilIso, 'play')]).catch((e) => {
       throw fromD1(e);
     });
-    await syncDuoPartner(this.env.DB, user);
   }
 
   /**
    * Supporter stopzetten na een einde of terugbetaling: tot nu, of tot de vervaldatum van een ander lopend
    * Play-abonnement van hetzelfde account. Alleen een rij met source 'play'; liep er een langere Supporter met de hand
-   * onder (base_until), dan komt die terug. Een Duo-partner loopt mee.
+   * onder (base_until), dan komt die terug.
    */
   async revokePro(user, exceptToken, nowMs) {
     const nowIso = new Date(nowMs).toISOString();
@@ -81,6 +79,5 @@ export class Internal extends WorkerEntrypoint {
       .first('expiry');
     const floor = other ? new Date(other).toISOString() : nowIso;
     await this.env.DB.batch([endPro(this.env.DB, user, floor, 'play', new Date(nowMs))]);
-    await syncDuoPartner(this.env.DB, user, new Date(nowMs));
   }
 }

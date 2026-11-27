@@ -97,11 +97,6 @@ async function api(request, env, ctx, url) {
     if (client) headers.set('x-client', client);
     return hubFor(env, t.uid).fetch(new Request(request, { headers }));
   }
-  // Niet ingelogd, met een meldingstoken van het toestel (achtergrondtaak zonder sessie)
-  if (path === '/v1/rpc/pending_challenges' && request.method === 'POST') {
-    if (await limited(env.AUTH_LIMIT, ip)) return json({ code: '429', message: 'Too many requests' }, 429);
-    return json(await callRpc('pending_challenges', await body(request), { db: env.DB, env, uid: null }));
-  }
   const s = await session(env, request);
   if (!s) return json({ code: 'PGRST301', message: 'not logged in' }, 401);
   const { uid } = s;

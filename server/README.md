@@ -1,19 +1,20 @@
-# MacroMatrix server (Cloudflare)
+# MacroMatrix server
 
-Worker `macromatrix-api` with D1, replacing the Supabase backend. Work in progress: only the database schema and
-the data import exist so far.
+The sync server: a Cloudflare Worker (`macromatrix-api`) with D1 for the MacroMatrix cloud, and the same code as a
+plain Node process for self-hosting (`selfhost/`, see "Host it yourself" in the main README).
 
-- `migrations/`: D1 schema (SQLite). `0001_init.sql` holds every table from `../supabase/migrations`, the Better Auth
-  core tables and the sync triggers (`server_seq` instead of `server_ts`; older versions ignored; clock capped at
-  now + 5 min; row limits per user).
-- `tool/supabase_to_d1.mjs`: copies all data from Supabase into a D1 and compares it row by row.
+- `src/`: the Worker (Better Auth accounts, sync, live notifications, and the cloud-only extras: AI, Supporter).
+- `migrations/`: database schema (SQLite), applied by wrangler on D1 and by `selfhost/d1.mjs` at start.
+- `selfhost/`: `run.mjs` (Node 22.15+ server with SQLite, WebSockets, the web app and nightly backups), `d1.mjs` (D1 on
+  `node:sqlite`) and `admin.mjs` (list users, reset a password, delete a user). Self-hosted, `SELF_HOSTED=1`: no email,
+  accounts are confirmed at once, and `MM_SIGNUP=closed` closes sign-ups.
 - `tool/d1_check.mjs`: checks the sync triggers on a real D1.
 - `test/`: `npm test` (node:sqlite, Node 22.5 or newer).
 
 ```sh
 npm ci --ignore-scripts
 npx wrangler d1 migrations apply DB --env staging --local
-node tool/supabase_to_d1.mjs all <private dir> --env staging --local
+MM_WEB=../build/web node selfhost/run.mjs     # self-hosted, on http://localhost:8790
 ```
 
 ## Backups and recovery

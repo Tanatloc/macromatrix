@@ -1,0 +1,39 @@
+# MacroMatrix: `docker compose up -d` and open http://<this machine>:8790
+# With HTTPS (for access from outside your home): set MM_DOMAIN in .env and run `docker compose --profile https up -d`
+# Settings: copy .env.example to .env (everything is optional).
+services:
+  macromatrix:
+    build: .
+    image: macromatrix-selfhost
+    container_name: ${MM_CONTAINER:-macromatrix}
+    restart: unless-stopped
+    ports:
+      - "${MM_BIND:-0.0.0.0}:${MM_HOST_PORT:-8790}:8790"
+    environment:
+      - MM_URL=${MM_URL:-}
+      - MM_SIGNUP=${MM_SIGNUP:-open}
+      - MM_TRUST_PROXY=${MM_TRUST_PROXY:-0}
+      - MM_BACKUPS=${MM_BACKUPS:-14}
+      - MM_EXTRA_ORIGINS=${MM_EXTRA_ORIGINS:-}
+    volumes:
+      - ${MM_DATA_DIR:-macromatrix-data}:/data
+
+  caddy:
+    image: caddy:2
+    profiles: ["https"]
+    restart: unless-stopped
+    depends_on: [macromatrix]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - MM_DOMAIN=${MM_DOMAIN:-}  # e.g. mm.example.org, set in .env
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  macromatrix-data:
+  caddy-data:
+  caddy-config:

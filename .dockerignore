@@ -1,0 +1,13 @@
+# Alleen wat de Dockerfile nodig heeft
+*
+!pubspec.yaml
+!pubspec.lock
+!analysis_options.yaml
+!assets/
+!web/
+!lib/
+!server/package.json
+!server/package-lock.json
+!server/src/
+!server/migrations/
+!server/selfhost/

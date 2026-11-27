@@ -1,0 +1,6 @@
+# HTTPS for MacroMatrix, used by `docker compose --profile https up -d`.
+# Caddy gets a free certificate from Let's Encrypt for MM_DOMAIN and renews it by itself.
+{$MM_DOMAIN} {
+	encode gzip
+	reverse_proxy macromatrix:8790
+}

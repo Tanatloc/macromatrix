@@ -117,7 +117,7 @@ test('photo_quota: 3 gratis, 50 als Supporter; een verlopen abonnement telt niet
 
 test('zonder sessie kan geen enkele teller- of Supporter-functie', async () => {
   const db = setup();
-  for (const name of ['ai_quota', 'ai_quota_use', 'photo_quota', 'photo_quota_use', 'ai_report', 'my_pro', 'pro_show_badge', 'pro_set_frame', 'my_features', 'roadmap_list', 'roadmap_vote', 'notify_register', 'notify_unregister']) {
+  for (const name of ['ai_quota', 'ai_quota_use', 'photo_quota', 'photo_quota_use', 'ai_report', 'my_pro', 'pro_show_badge', 'pro_set_frame', 'my_features', 'roadmap_list', 'roadmap_vote']) {
     await fails(rpc(db, null, name, {}), 'PGRST301');
   }
 });
@@ -269,63 +269,4 @@ test('roadmap_list: volgorde op status, alleen stemmen van Supporters tellen, mi
   assert.equal(await rpc(db, 'c', 'roadmap_vote', { p_item: ITEM(1), p_on: false }), 'ok');
   assert.equal((await rpc(db, 'c', 'roadmap_list'))[2].votes, 1);
   assert.equal((await rpc(db, 'a', 'roadmap_list'))[2].mine, true);
-});
-
-// ---- Meldingstokens en open uitdagingen ----
-
-test('notify_register: een nieuw token per toestel, hoogstens 5 per gebruiker', async () => {
-  const db = setup();
-  const tokens = [];
-  for (let i = 0; i < 7; i++) tokens.push(await rpc(db, 'a', 'notify_register', {}, at(`2026-10-25T12:00:0${i}.000Z`)));
-  assert.ok(tokens.every((t) => /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(t)));
-  assert.equal(new Set(tokens).size, 7);
-  const kept = db.raw.prepare("SELECT token FROM notify_tokens WHERE user_id = 'a' ORDER BY created_at").all().map((r) => r.token);
-  assert.deepEqual(kept, tokens.slice(2));
-  // Op hetzelfde moment: de laatst toegevoegde blijven
-  const same = [];
-  for (let i = 0; i < 6; i++) same.push(await rpc(db, 'b', 'notify_register'));
-  assert.deepEqual(db.raw.prepare("SELECT token FROM notify_tokens WHERE user_id = 'b'").all().map((r) => r.token).sort(), same.slice(1).sort());
-  assert.equal(db.raw.prepare("SELECT count(*) AS n FROM notify_tokens WHERE user_id = 'a'").get().n, 5);
-});
-
-test('notify_unregister: alleen je eigen token', async () => {
-  const db = setup();
-  const ta = await rpc(db, 'a', 'notify_register');
-  assert.equal(await rpc(db, 'b', 'notify_unregister', { p_token: ta }), null);
-  assert.equal(db.raw.prepare('SELECT count(*) AS n FROM notify_tokens').get().n, 1);
-  assert.equal(await rpc(db, 'a', 'notify_unregister', { p_token: ta.toUpperCase() }), null);
-  assert.equal(db.raw.prepare('SELECT count(*) AS n FROM notify_tokens').get().n, 0);
-  await fails(rpc(db, 'a', 'notify_unregister', { p_token: 'x' }), '22P02');
-});
-
-test('pending_challenges: zonder sessie, alleen open uitdagingen van de laatste week voor de eigenaar van het token', async () => {
-  const db = setup();
-  addUser(db, 'c');
-  db.raw.prepare("INSERT INTO friend_profiles (user_id, code, name) VALUES ('b', 'BBBB', 'Bea')").run();
-  const battle = db.raw.prepare('INSERT INTO battles (id, week, challenger, opponent, accepted, created_at) VALUES (?, ?, ?, ?, ?, ?)');
-  battle.run('b1', '2026-10-19', 'b', 'a', 0, '2026-10-20T10:00:00.000Z');
-  battle.run('b2', '2026-10-19', 'c', 'a', 0, '2026-10-21T10:00:00.000Z'); // c heeft geen profiel
-  battle.run('b3', '2026-10-12', 'a', 'c', 0, '2026-10-13T10:00:00.000Z'); // a daagt uit: niet voor a
-  battle.run('b4', '2026-10-12', 'b', 'c', 1, '2026-10-13T10:00:00.000Z');
-  battle.run('b5', '2026-10-05', 'b', 'a', 0, '2026-10-06T10:00:00.000Z'); // te oud
-  battle.run('b6', '2026-10-26', 'c', 'b', 0, '2026-10-24T10:00:00.000Z'); // voor b
-  const ta = await rpc(db, 'a', 'notify_register');
-  assert.deepEqual(await rpc(db, null, 'pending_challenges', { p_token: ta }), [{ id: 'b2', name: '' }, { id: 'b1', name: 'Bea' }]);
-  // De grens is vandaag (UTC) min 7 dagen: week 19-10 telt tot en met 26-10
-  assert.deepEqual(await rpc(db, null, 'pending_challenges', { p_token: ta }, at('2026-10-27T00:00:00.000Z')), []);
-  // Een onbekend, ingetrokken of ontbrekend token geeft niets prijs; geen uuid is een fout zoals in Postgres
-  assert.deepEqual(await rpc(db, null, 'pending_challenges', { p_token: '00000000-0000-4000-8000-000000000000' }), []);
-  assert.deepEqual(await rpc(db, null, 'pending_challenges', {}), []);
-  await fails(rpc(db, null, 'pending_challenges', { p_token: "' OR 1=1 --" }), '22P02');
-  await rpc(db, 'a', 'notify_unregister', { p_token: ta });
-  assert.deepEqual(await rpc(db, null, 'pending_challenges', { p_token: ta }), []);
-  // Hoogstens 10, nieuwste eerst
-  const tc = await rpc(db, 'c', 'notify_register');
-  for (let i = 0; i < 12; i++) {
-    addUser(db, `x${i}`);
-    battle.run(`x${i}`, '2026-10-19', `x${i}`, 'c', 0, `2026-10-20T10:00:${String(i).padStart(2, '0')}.000Z`);
-  }
-  const rows = await rpc(db, null, 'pending_challenges', { p_token: tc });
-  assert.equal(rows.length, 10);
-  assert.equal(rows[0].id, 'x11');
 });

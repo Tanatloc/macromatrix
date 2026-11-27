@@ -1,17 +1,6 @@
-// Hulpfuncties die meerdere groepen RPC's gebruiken (vertaald uit Supabase: are_friends, blocked_words,
+// Hulpfuncties die meerdere groepen RPC's gebruiken (vertaald uit Supabase: blocked_words,
 // blocked_stems, text_blocked, pro_active).
 
-/** Zijn a en b vrienden (geaccepteerd)? Zoals are_friends: alleen als de vrager zelf a of b is. */
-export async function areFriends(db, me, a, b) {
-  if (me !== a && me !== b) return false;
-  const r = await db
-    .prepare('SELECT 1 FROM friendships WHERE accepted = 1 AND ((requester = ? AND addressee = ?) OR (requester = ? AND addressee = ?)) LIMIT 1')
-    .bind(a, b, b, a)
-    .first();
-  return r !== null;
-}
-
-/** Heeft deze gebruiker nu een lopend Supporter-abonnement (pro_status.until in de toekomst)? */
 export async function proActive(db, uid, now = new Date()) {
   return (await db.prepare('SELECT 1 FROM pro_status WHERE user_id = ? AND until > ? LIMIT 1').bind(uid, now.toISOString()).first()) !== null;
 }

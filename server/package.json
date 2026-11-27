@@ -10,7 +10,8 @@
     "wrangler": "4.149.0"
   },
   "dependencies": {
+    "bcryptjs": "3.0.3",
     "better-auth": "1.7.7",
-    "bcryptjs": "3.0.3"
+    "ws": "8.21.0"
   }
 }
