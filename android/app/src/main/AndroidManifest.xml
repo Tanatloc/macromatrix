@@ -25,7 +25,10 @@
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"
-        android:fullBackupContent="false">
+        android:fullBackupContent="false"
+        android:usesCleartextTraffic="true">
+        <!-- http toegelaten voor een eigen server op het thuisnetwerk (bv. http://192.168.1.10:8790); de app
+             waarschuwt dan dat het wachtwoord onversleuteld gaat. De cloud is altijd https. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"

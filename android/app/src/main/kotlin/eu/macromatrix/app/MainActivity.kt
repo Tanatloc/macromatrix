@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.speech.RecognizerIntent
+import androidx.core.view.ViewCompat
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -39,6 +40,18 @@ class MainActivity : FlutterFragmentActivity() {
                 result.error("unavailable", "No speech recognition app", null)
             }
         }
+    }
+
+    /** Terug in de app (na spraak, Health Connect, de camera of recente apps): de schermmarges opnieuw doorgeven,
+     *  anders bleef Flutter soms een navigatiebalk van 0 hoog gebruiken en zakte de balk onderaan eronder. */
+    override fun onResume() {
+        super.onResume()
+        window.decorView.post { ViewCompat.requestApplyInsets(window.decorView) }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) window.decorView.post { ViewCompat.requestApplyInsets(window.decorView) }
     }
 
     @Deprecated("Deprecated in Java")
