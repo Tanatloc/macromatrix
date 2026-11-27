@@ -19,3 +19,9 @@
   Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'
 /delete-account/*
   Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'
+
+# De webapp: alleen eigen scripts (Flutter + CanvasKit/sqlite als wasm). Zo kan er geen script van derden
+# meedraaien, ook niet wat Cloudflare zelf in de pagina zou zetten (Web Analytics). Verbindingen naar elke
+# https/http-server blijven toegelaten: een eigen server kan op elk adres staan.
+/app/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https: http: data: blob:; worker-src 'self' blob:; media-src 'self' blob: data:; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; object-src 'none'
