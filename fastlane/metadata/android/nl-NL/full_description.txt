@@ -1,6 +1,12 @@
 De meeste apps tellen calorieën. MacroMatrix toont het hele plaatje: energie, eiwit, koolhydraten en vet, plus elke vitamine, elk mineraal, elk vetzuur en elk essentieel aminozuur. Dat zijn 69 voedingsstoffen, telkens vergeleken met de officiële referentiewaarden van de EFSA.
 
-Gratis en open source, zonder reclame en zonder trackers. Geen account nodig: je dagboek blijft op je gsm en de app werkt offline.
+En je dagboek blijft van jou. Geen account nodig, geen reclame, geen trackers. Op je gsm maakt de app helemaal geen verbindingen.
+
+<b>Jouw gegevens, jouw keuze</b>
+• Op dit toestel (standaard): alles blijft op je gsm en werkt offline
+• Je eigen server: synchroniseer je toestellen via een thuisserver, NAS of Raspberry Pi met Docker. Wij zien niets
+• MacroMatrix-cloud: een gratis account met je gegevens in de EU, plus een paar extra's die een server nodig hebben
+• Begin op je gsm en stap later over: wat je logde, gaat mee
 
 <b>Weet wat je tekortkomt</b>
 • Een Nutrient Score per dag, week en maand
@@ -8,32 +14,29 @@ Gratis en open source, zonder reclame en zonder trackers. Geen account nodig: je
 • Korte lijstjes met echte voedingsmiddelen die de tekorten van vandaag aanvullen
 • Weekrapport met een duidelijk oordeel over zout, vezels, suiker, verzadigd vet en meer
 
-<b>Loggen in een paar seconden</b>
-• Meer dan 38.000 voedingsmiddelen uit officiële voedingstabellen (Europese eerst), plus miljoenen merkproducten
-• Scan een barcode, zeg wat je at, of neem een foto van je maaltijd (3 per dag gratis; je controleert de schatting voor ze bewaard wordt)
-• Recepten, opgeslagen maaltijden, een dag kopiëren, weekmenu met boodschappenlijst
-
-<b>Scan voor je koopt</b>
-• Productscore, Nutri-Score, bewerkingsgraad en additieven met hun risico volgens de EFSA
-• Jouw allergenen en een gezonder alternatief
-• Onbekend product? Scan het etiket (1 per dag gratis) en deel het als je wil met Open Food Facts
-
-<b>Leuker met vrienden (optioneel)</b>
-• Wekelijkse ranglijst, battles, uitdagingen, levels, badges en titels
-• Vrienden zien alleen je naam, avatar, level, badges en weekscore. Nooit je dagboek, gewicht of e-mailadres
-• Blokkeren en melden ingebouwd
+<b>Loggen in een paar seconden, ook offline</b>
+• Meer dan 38.000 voedingsmiddelen uit 11 officiële voedingstabellen (Europese eerst), ingebouwd in de app
+• Snel loggen: typ "twee eieren en een snee brood" en het staat erin
+• Recepten, opgeslagen maaltijden, eigen producten, een dag kopiëren
+• Een weekmenu rond wat je tekortkomt, met boodschappenlijst, berekend op je gsm
 
 <b>Past in je dag</b>
 • Health Connect: stappen, workouts en gewicht van je horloge of slimme weegschaal
-• Widget op je startscherm, herinneringen, back-ups, licht en donker thema
-• Engels en Nederlands. Werkt offline
+• Supplementen, met een waarschuwing boven de veilige bovengrens
+• Widget op je startscherm, herinneringen, reeksen en uitdagingen voor jezelf
+• Back-up naar een bestand, export naar een rekenblad, import uit Cronometer of MyFitnessPal
+• Engels en Nederlands, donker of licht
 
-<b>Gratis, geen reclame, privacy eerst</b>
+<b>Extra's in de MacroMatrix-cloud (optioneel)</b>
+• Merkproducten en barcodes uit Open Food Facts, alleen als je het aanzet: productscore, Nutri-Score, additieven met hun risico volgens de EFSA, jouw allergenen
+• Loggen met een foto (3 per dag gratis), etiket scannen (1 per dag gratis) en een wekelijkse coach, met AI. Foto's worden niet bewaard
+• Synchroniseren en versleutelde nachtelijke back-ups in de EU
+
+<b>Gratis, open, privé</b>
 • Gratis, en open source onder de AGPL: github.com/Tanatloc/macromatrix
 • Geen reclame, geen trackers, geen analytics. Je gegevens worden nooit verkocht
-• Geen account nodig: alles staat op je gsm en werkt offline
-• Wil je synchroniseren tussen toestellen? Een gratis account is optioneel, en je gegevens worden bewaard in de EU
+• Geen vriendenlijsten, geen openbare profielen, geen feed
 
-Supporter is optioneel (in de Google Play-versie): €3,99 per maand of €29,99 per jaar, of Duo voor jou en een vriend aan €4,99 per maand of €39,99 per jaar. Je krijgt extra's zoals avatarranden, meer kleuren, meer foto- en etiketscans per dag, recepten importeren en vroege toegang, en het houdt de servers draaiende zonder reclame.
+Supporter is een optioneel cloudabonnement (in de Google Play-versie): €3,99 per maand of €29,99 per jaar. Je krijgt meer AI-scans per dag, recepten importeren, extra kleuren en vroege toegang, en het houdt de servers draaiende zonder reclame.
 
 MacroMatrix is geen medisch advies.

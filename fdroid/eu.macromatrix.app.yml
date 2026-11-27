@@ -3,11 +3,13 @@ AntiFeatures:
     en-US: The built-in food database includes the Dutch NEVO table (RIVM), which
       may be redistributed unchanged but is not under a free licence.
   NonFreeNet:
-    en-US: The app works offline and without an account. Optional features use online
-      services; syncing your account goes through the MacroMatrix server (Cloudflare),
-      branded products come from Open Food Facts and USDA, and meal photo scans, label
-      scans and voice logging on phones without speech recognition use Cloudflare
-      Workers AI.
+    en-US: The app works offline and without an account, and then makes no network
+      connections. Syncing can go through your own server (self-hosted, AGPL) or the
+      MacroMatrix cloud (Cloudflare). Only in the MacroMatrix cloud, and only if you
+      use them, are there online extras: branded products from Open Food Facts and
+      USDA (off until you turn it on), and meal photo scans, label scans, the weekly
+      coach and voice logging on phones without speech recognition, which use
+      Cloudflare Workers AI.
 Categories:
   - Diet
   - Health Manager

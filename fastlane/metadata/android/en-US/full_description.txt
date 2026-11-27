@@ -1,6 +1,12 @@
 Most apps count calories. MacroMatrix shows the whole picture: energy, protein, carbs and fat, plus every vitamin, mineral, fatty acid and essential amino acid. That is 69 nutrients, each compared with official EFSA reference values.
 
-Free and open source, with no ads and no trackers. No account needed: your diary stays on your phone and the app works offline.
+And it keeps your diary to yourself. No account needed, no ads, no trackers. On your phone, the app makes no connections at all.
+
+<b>Your data, your choice</b>
+• On this device (the default): everything stays on your phone and works offline
+• Your own server: sync your devices through a home server, NAS or Raspberry Pi with Docker. We never see a thing
+• MacroMatrix cloud: a free account with your data stored in the EU, plus a few extras that need a server
+• Start on your phone and switch later: what you logged comes along
 
 <b>Know what you're missing</b>
 • A Nutrient Score for every day, week and month
@@ -8,32 +14,29 @@ Free and open source, with no ads and no trackers. No account needed: your diary
 • Short lists of real foods that fill today's gaps
 • Weekly report with a clear verdict on salt, fibre, sugar, saturated fat and more
 
-<b>Log in seconds</b>
-• 38,000+ foods from official food tables (European first), plus millions of branded products
-• Scan a barcode, say what you ate, or take a photo of your meal (3 a day free; you check the estimate before it is saved)
-• Recipes, saved meals, copy a day, week menu with shopping list
-
-<b>Scan before you buy</b>
-• Product score, Nutri-Score, processing level and additives with their EFSA-based risk
-• Your allergens and a healthier alternative
-• Unknown product? Scan the label (1 a day free) and share it with Open Food Facts if you want
-
-<b>Better with friends (optional)</b>
-• Weekly leaderboard, battles, challenges, levels, badges and titles
-• Friends only see your name, avatar, level, badges and weekly score. Never your diary, weight or email address
-• Block and report built in
+<b>Log in seconds, even offline</b>
+• 38,000+ foods from 11 official food tables (European first), built into the app
+• Quick log: type "two eggs and a slice of bread" and it's in
+• Recipes, saved meals, your own products, copy a day
+• A week menu around the nutrients you miss, with a shopping list, calculated on your phone
 
 <b>Fits your routine</b>
 • Health Connect: steps, workouts and weight from your watch or smart scale
-• Home screen widget, reminders, backups, light and dark theme
-• English and Dutch. Works offline
+• Supplements with a warning above safe upper limits
+• Home screen widget, reminders, streaks and challenges for yourself
+• Backup to a file, export to a spreadsheet, import from Cronometer or MyFitnessPal
+• English and Dutch, dark or light
 
-<b>Free, no ads, privacy first</b>
+<b>Extras in the MacroMatrix cloud (optional)</b>
+• Branded products and barcodes from Open Food Facts, only if you turn it on: product score, Nutri-Score, additives with their EFSA-based risk, your allergens
+• Photo logging (3 a day free), label scan (1 a day free) and a weekly coach, with AI. Photos are not kept
+• Sync and encrypted nightly backups in the EU
+
+<b>Free, open, private</b>
 • Free, and open source under the AGPL: github.com/Tanatloc/macromatrix
 • No ads, no trackers, no analytics. Your data is never sold
-• No account needed: everything is stored on your phone and works offline
-• Want to sync between devices? A free account is optional, and your data is stored in the EU
+• No friends lists, no public profiles, no feed
 
-Supporter is optional (in the Google Play version): €3.99 a month or €29.99 a year, or Duo for you and a friend at €4.99 a month or €39.99 a year. It adds extras such as avatar frames, more colours, more photo and label scans per day, recipe import and early access, and it keeps the servers running without ads.
+Supporter is an optional cloud subscription (in the Google Play version): €3.99 a month or €29.99 a year. It adds more AI scans per day, recipe import, extra colours and early access, and keeps the servers running without ads.
 
 MacroMatrix is not medical advice.
