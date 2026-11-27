@@ -1185,8 +1185,7 @@
     },
     "mvt:04.229": {
       "cholesterol": null,
-      "_waarom": "cholesterol: Mackerel always has cholesterol; 0 is a missing value (vergelijking met andere databanken); fat: Mackerel fat 1.6 is far too low for mackerel (vergelijking met andere databanken)",
-      "fat": null
+      "_waarom": "cholesterol: Mackerel always has cholesterol; 0 is a missing value (vergelijking met andere databanken). Vet 1,6 g klopt wel: makreel van februari–juni is mager (82 kcal, vetzuren samen 2,3 g)"
     },
     "cofid:12-328": {
       "b2": 0.14,
@@ -1414,6 +1413,177 @@
     "frida:38": {
       "molybdenum": null,
       "_waarom": "Rode paprika rauw (Frida): molybdeen 70 µg is het gemiddelde van 2 bepalingen van 10 en ~130 µg (min 10, max 140) en het hoogste van alle groenten in Frida (mediaan 2 µg); gele paprika (zelfde soort, Capsicum annuum) heeft 0,7 µg, groenten in totaaldieetstudies 5-8 µg. Het was de enige molybdeenwaarde voor paprika in alle databanken en werd overal doorgegeven, tot 741 µg in gevriesdroogde paprika"
+    },
+    "fineli:33": {
+      "copper": 0.32,
+      "_waarom": "Melkchocolade: koper 320 mg is µg als mg (andere tabellen 0,42 mg)"
+    },
+    "fineli:30195": {
+      "copper": null,
+      "_waarom": "Koper 3–235 mg: de µg/mg-fout van melkchocolade (fineli:33) doorgerekend in het recept"
+    },
+    "fineli:30665": {
+      "copper": null,
+      "_waarom": "Koper 3–235 mg: de µg/mg-fout van melkchocolade (fineli:33) doorgerekend in het recept"
+    },
+    "fineli:31628": {
+      "copper": null,
+      "_waarom": "Koper 3–235 mg: de µg/mg-fout van melkchocolade (fineli:33) doorgerekend in het recept"
+    },
+    "fineli:31651": {
+      "copper": null,
+      "_waarom": "Koper 3–235 mg: de µg/mg-fout van melkchocolade (fineli:33) doorgerekend in het recept"
+    },
+    "fineli:31653": {
+      "copper": null,
+      "_waarom": "Koper 3–235 mg: de µg/mg-fout van melkchocolade (fineli:33) doorgerekend in het recept"
+    },
+    "fineli:31920": {
+      "copper": null,
+      "_waarom": "Koper 3–235 mg: de µg/mg-fout van melkchocolade (fineli:33) doorgerekend in het recept"
+    },
+    "fineli:31929": {
+      "copper": null,
+      "_waarom": "Koper 3–235 mg: de µg/mg-fout van melkchocolade (fineli:33) doorgerekend in het recept"
+    },
+    "fineli:31930": {
+      "copper": null,
+      "_waarom": "Koper 3–235 mg: de µg/mg-fout van melkchocolade (fineli:33) doorgerekend in het recept"
+    },
+    "fineli:31938": {
+      "copper": null,
+      "_waarom": "Koper 3–235 mg: de µg/mg-fout van melkchocolade (fineli:33) doorgerekend in het recept"
+    },
+    "fineli:31950": {
+      "copper": null,
+      "_waarom": "Koper 3–235 mg: de µg/mg-fout van melkchocolade (fineli:33) doorgerekend in het recept"
+    },
+    "fineli:31972": {
+      "copper": null,
+      "_waarom": "Koper 3–235 mg: de µg/mg-fout van melkchocolade (fineli:33) doorgerekend in het recept"
+    },
+    "fineli:32000": {
+      "copper": null,
+      "_waarom": "Koper 3–235 mg: de µg/mg-fout van melkchocolade (fineli:33) doorgerekend in het recept"
+    },
+    "fineli:32700": {
+      "copper": null,
+      "_waarom": "Koper 3–235 mg: de µg/mg-fout van melkchocolade (fineli:33) doorgerekend in het recept"
+    },
+    "fineli:32733": {
+      "copper": null,
+      "_waarom": "Koper 3–235 mg: de µg/mg-fout van melkchocolade (fineli:33) doorgerekend in het recept"
+    },
+    "fineli:32974": {
+      "copper": null,
+      "_waarom": "Koper 3–235 mg: de µg/mg-fout van melkchocolade (fineli:33) doorgerekend in het recept"
+    },
+    "fineli:32985": {
+      "copper": null,
+      "_waarom": "Koper 3–235 mg: de µg/mg-fout van melkchocolade (fineli:33) doorgerekend in het recept"
+    },
+    "fineli:32997": {
+      "copper": null,
+      "_waarom": "Koper 3–235 mg: de µg/mg-fout van melkchocolade (fineli:33) doorgerekend in het recept"
+    },
+    "fineli:32999": {
+      "copper": null,
+      "_waarom": "Koper 3–235 mg: de µg/mg-fout van melkchocolade (fineli:33) doorgerekend in het recept"
+    },
+    "fineli:33000": {
+      "copper": null,
+      "_waarom": "Koper 3–235 mg: de µg/mg-fout van melkchocolade (fineli:33) doorgerekend in het recept"
+    },
+    "fineli:33158": {
+      "copper": null,
+      "_waarom": "Koper 3–235 mg: de µg/mg-fout van melkchocolade (fineli:33) doorgerekend in het recept"
+    },
+    "fineli:33272": {
+      "copper": null,
+      "_waarom": "Koper 3–235 mg: de µg/mg-fout van melkchocolade (fineli:33) doorgerekend in het recept"
+    },
+    "fineli:33586": {
+      "copper": null,
+      "_waarom": "Koper 3–235 mg: de µg/mg-fout van melkchocolade (fineli:33) doorgerekend in het recept"
+    },
+    "fineli:33598": {
+      "copper": null,
+      "_waarom": "Koper 3–235 mg: de µg/mg-fout van melkchocolade (fineli:33) doorgerekend in het recept"
+    },
+    "fineli:33866": {
+      "copper": null,
+      "_waarom": "Koper 3–235 mg: de µg/mg-fout van melkchocolade (fineli:33) doorgerekend in het recept"
+    },
+    "fineli:33889": {
+      "copper": null,
+      "_waarom": "Koper 3–235 mg: de µg/mg-fout van melkchocolade (fineli:33) doorgerekend in het recept"
+    },
+    "fineli:34992": {
+      "copper": null,
+      "_waarom": "Koper 3–235 mg: de µg/mg-fout van melkchocolade (fineli:33) doorgerekend in het recept"
+    },
+    "fineli:35011": {
+      "copper": null,
+      "_waarom": "Koper 3–235 mg: de µg/mg-fout van melkchocolade (fineli:33) doorgerekend in het recept"
+    },
+    "fineli:664": {
+      "copper": null,
+      "_waarom": "Koper 3–235 mg: de µg/mg-fout van melkchocolade (fineli:33) doorgerekend in het recept"
+    },
+    "frida:340": {
+      "trans": 0.8,
+      "_waarom": "Myseost: 800 g transvet per 100 g is mg als g"
+    },
+    "fineli:863": {
+      "_name": "Oyster, european, weighed with shells",
+      "_waarom": "7,9 kcal en 12 g water: gewogen met de schelp"
+    },
+    "usda_fnd:2346401": {
+      "carbs": 16,
+      "starch": 15,
+      "fiber": 1.5,
+      "_waarom": "Rauwe aardappel: deze vezelmethode telt rauw resistent zetmeel als vezel (20 tabellen: ±16 g koolhydraten, 1,5 g vezel)"
+    },
+    "usda_fnd:2346402": {
+      "carbs": 16,
+      "starch": 15,
+      "fiber": 1.5,
+      "_waarom": "Rauwe aardappel: deze vezelmethode telt rauw resistent zetmeel als vezel (20 tabellen: ±16 g koolhydraten, 1,5 g vezel)"
+    },
+    "usda_fnd:2346403": {
+      "carbs": 16,
+      "starch": 15,
+      "fiber": 1.5,
+      "_waarom": "Rauwe aardappel: deze vezelmethode telt rauw resistent zetmeel als vezel (20 tabellen: ±16 g koolhydraten, 1,5 g vezel)"
+    },
+    "cofid:16-127": {
+      "_name": "Red snapper, flesh only, fried in blended oil",
+      "_waarom": "Zelfde naam als 16-128 (met graat en vel), maar dit is alleen het visvlees (126 vs 64 kcal)"
+    },
+    "bls:T105702": {
+      "b12": null,
+      "_waarom": "Sardine in olie: B12 0,16 µg, andere tabellen ±15 µg"
+    },
+    "mvt:04.384": {
+      "b12": null,
+      "_waarom": "Gebakken haring: B12 0,1 µg, zelfde fout als 04.382 en 04.383"
+    },
+    "ciqual:12035": {
+      "vit_d": null,
+      "_waarom": "Kaas met gewassen korst: vitamine D 15 µg, 100× andere kazen"
+    },
+    "fineli:11178": {
+      "sugars": 0.6,
+      "starch": 41.8,
+      "_waarom": "Witte peper: alle 42,4 g koolhydraten stonden als suiker"
+    },
+    "fineli:5008": {
+      "_name": "Grill sauce, oil-based",
+      "_waarom": "62 g vet: een grillsaus op oliebasis, geen barbecuesaus (±0,5 g vet)"
+    },
+    "ciqual:16404": {
+      "_name": "Butter, 82% fat minimum, unsalted, easy-to-spread",
+      "_waarom": "Naam verminkt in de bron (\"82% fa  minimumt\")"
     }
   }
 }

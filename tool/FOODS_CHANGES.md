@@ -1,3 +1,22 @@
+# foods.db: wijzigingen 2026-10-30 (datacontrole)
+
+Versie `c08376a05fc7` → `34844e5cceeb` (38 007 producten, ongewijzigd aantal; energie nergens veranderd, 2040 producten
+met een andere waarde).
+
+- **Schattingen zonder bron** (nieuwe stap `estimate_sources`, 1852 waarden): geschatte cafeïne op 0 zonder koffie,
+  thee, cacao of cola in de naam (cichorei-oplospoeder had 2044 mg, johannesbroodpoeder 94 mg); geschat lycopeen op 0
+  zonder tomaat of rood fruit (currysaus 21 730 µg, zalmsaus 15 970 µg); een geschatte vitamine A nooit onder retinol +
+  gemeten bètacaroteen / 6, en dan als gemeten (wortelpuree 55 → 1222 µg RE).
+- **Koper in Fineli-chocolade**: melkchocolade 320 → 0,32 mg (µg als mg), 28 recepten ermee (koeken, wafels, repen,
+  ijs, pudding) weggelaten en opnieuw geschat; Zweedse producten die het overnamen zakten mee (Kexchoklad 55,7 → 0,39).
+- **Losse fouten** (`food_fixes.json`): Myseost transvet 800 → 0,8 g; rauwe aardappel USDA vezel 14,9 → 1,5 g en
+  koolhydraten 16 g; sardine in olie B12 en gebakken haring B12 opnieuw geschat; kaas met gewassen korst vitamine D
+  15 µg weg; witte peper suiker 42 → 0,6 g; makreel februari–juni weer 1,6 g vet (was ten onrechte aangevuld tot 20 g).
+- **Namen**: dubbele spaties en regeleinden weg; "Butter, 82% fat minimum", oester "weighed with shells", rode snapper
+  "flesh only", Fineli-barbecuesaus heet "Grill sauce, oil-based".
+- Niet aangepast: NEVO (alleen onveranderd te gebruiken), het water van Fineli-gerechten (energie klopt), BLS-gerookte
+  vis met weinig natrium en de portiegroottes van Fineli (nog na te kijken).
+
 # foods.db: wijzigingen 2026-10-25 (ronde 11: NF-1, NF-2, NF-6, NF-16, NF-17, SP-1, NW-15, en de controle erna)
 
 Gebouwd met `python3 tool/build_foods.py <bronnen> assets/db/foods.db`. Versie `485eba568e4d` → `db1143d85e05`

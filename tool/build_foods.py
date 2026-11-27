@@ -2329,6 +2329,37 @@ def retinol_consistency(rows):
                 n['vit_a'] = n['retinol'] + n.get('beta_carotene', 0) / VIT_A_BC
 
 
+# Lycopeen zit vrijwel alleen in tomaat en rood fruit: een schatting uit een Amerikaans gerecht met tomaat gaf
+# currysaus 21.730 µg en bechamel 3.292 µg
+LYCOPENE_SOURCES = re.compile(
+    r'\b(tomato\w*|ketchup|pizza|lasagn\w*|bolognese|marinara|salsa|chili|chilli|gazpacho|watermelon|guava|papaya|'
+    r'grapefruit|pink|red pepper|paprika|rose ?hip|sea buckthorn|goji|persimmon|minestrone|ratatouille|shakshuka)\b', re.I)
+
+
+def estimate_sources(rows):
+    """Geschatte waarden die niet bij het product kunnen horen: cafeïne zonder koffie, thee, cacao of cola (cichorei
+    kreeg 2.044 mg uit de groepsmediaan "poeder"), lycopeen zonder tomaat of rood fruit, en een geschatte vitamine A
+    onder wat de gemeten bètacaroteen en het retinol al geven (wortelpuree met 7.330 µg bètacaroteen had ±55 µg RE)."""
+    done = 0
+    for r in rows:
+        n, est = r['nut'], r['est']
+        if 'caffeine' in est and n.get('caffeine', 0) > 0 and not CAFFEINE_SOURCES.search(r['name']):
+            n['caffeine'] = 0.0
+            done += 1
+        if 'lycopene' in est and n.get('lycopene', 0) > 0 and not LYCOPENE_SOURCES.search(r['name']):
+            n['lycopene'] = 0.0
+            done += 1
+        if 'vit_a' in est and 'beta_carotene' not in est and n.get('beta_carotene'):
+            floor = n.get('retinol', 0) + n['beta_carotene'] / VIT_A_BC
+            if n.get('vit_a', 0) < floor * 0.98:
+                # Uit gemeten waarden berekend: telt als gemeten (anders gooit sanity_pass het als geschatte
+                # uitschieter weg), zoals vitamine A uit retinol + bètacaroteen hierboven
+                n['vit_a'] = floor
+                est.pop('vit_a', None)
+                done += 1
+    return done
+
+
 # ─────────────────────────── Nauwkeurigheidstest ───────────────────────────
 
 HOLDOUT_KEYS = ['choline', 'b5', 'vit_k', 'iodine', 'selenium', 'vit_d', 'b12', 'manganese', 'copper', 'vit_e', 'b9',
@@ -2441,6 +2472,8 @@ def main(root, target):
                 nut = finish(raw)
             if 'energy' not in nut or not name:
                 continue
+            # Dubbele spaties en regeleinden uit de bron (ciqual:24230 had een \r\n in de naam)
+            name = ' '.join(name.split())
             rows.append({'source': source, 'sid': sid, 'name': name, 'local': local, 'category': category,
                          'nut': nut, 'est': {}, 'portions': portions, 'loq': loq, 'retinol': retinol, 'ne': ne,
                          'unsplit': unsplit, 'nodonor': set(), 'below_loq': below_loq, 'copied': copied})
@@ -2518,6 +2551,7 @@ def main(root, target):
             else:
                 r['est'].pop('vit_a', None)
     retinol_consistency(rows)
+    print(f'geschatte waarden zonder bron rechtgezet: {estimate_sources(rows)}')
     d, p, eo = sanity_pass(rows, labels)
     print(f'opgeschoond: dierlijk vezels/zetmeel {d}, plantaardig onmogelijk {p}, geschatte uitschieters {eo}')
     niacin_ne(rows)

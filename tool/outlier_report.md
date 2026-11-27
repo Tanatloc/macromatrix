@@ -35,7 +35,7 @@ Geschreven door `tool/build_foods.py` (zie `outlier_pass` en `tryptophan_check`)
 | bls:X513063 | Porcini mushrooms stewed | mushroom | tryptophan | 0.247 | 3.8 % van het eiwit | max 2.5 % | weggelaten |
 | bls:X513163 | Porcini mushrooms stewed, in white basic sauce with cream | mushroom | tryptophan | 0.211 | 3.7 % van het eiwit | max 2.5 % | weggelaten |
 | bls:X513263 | Porcini mushrooms fried with tomatoes | mushroom | tryptophan | 0.192 | 3.7 % van het eiwit | max 2.5 % | weggelaten |
-| ciqual:10026 | Mediterranean mussel, raw | shellfish | copper | 1.1 | 0.1126 (soort: mussel) | 16.12 | weggelaten |
+| ciqual:10026 | Mediterranean mussel, raw | shellfish | copper | 1.1 | 0.1126 (soort: mussel) | 9.755 | weggelaten |
 | ciqual:11009 | Yeast, flakes | supplement | b1 | 11.6 | 2.143 (groep) | 2.771 | weggelaten |
 | ciqual:11086 | Spirulina (spirulina sp.), dried or dehydrated | other | beta_carotene | 155000.0 | 592.0 (groep) | 14000.0 | behouden: spirulina is een van de rijkste bronnen van bètacaroteen (in de literatuur 80-200 mg per 100 g droog) |
 | ciqual:11086 | Spirulina (spirulina sp.), dried or dehydrated | other | vit_a | 25830.0 | 98.67 (groep) | 20080.0 | behouden: volgt uit het bètacaroteen van spirulina |
@@ -51,7 +51,7 @@ Geschreven door `tool/build_foods.py` (zie `outlier_pass` en `tryptophan_check`)
 | ciqual:20995 | Gut weed (Ulva sp.), dried or dehydrated | vegetable | magnesium | 2260.0 | 195.0 (groep) | 694.0 | behouden: darmwier (Ulva) gedroogd: zelfde soort als zeesla, hoog magnesium |
 | ciqual:20996 | Carragheen mosses (Chondrus crispus), dried or dehydrated | vegetable | iodine | 31300.0 | 16830.0 (groep) | 8450.0 | weggelaten |
 | ciqual:20998 | North Atlantic rockweed (Ascophyllum nodosum), dried or dehydrated | vegetable | iodine | 68500.0 | 16830.0 (groep) | 8450.0 | weggelaten |
-| ciqual:26113 | Horse mackerel, raw | fish | copper | 0.99 | 0.06955 (soort: mackerel) | 16.12 | weggelaten |
+| ciqual:26113 | Horse mackerel, raw | fish | copper | 0.99 | 0.06955 (soort: mackerel) | 9.755 | weggelaten |
 | ciqual:26128 | Roundnose grenadier, raw | fish | selenium | 356.0 | 36.72 (soort: grenadier) | 208.1 | weggelaten |
 | ciqual:26208 | Anglerfish (Lophius budegassa), raw | fish | selenium | 414.0 | 37.54 (soort: monkfish) | 208.1 | weggelaten |
 | cofid:11-725 | Noodles, rice, fine, dried, boiled in unsalted water | pasta | tryptophan | 0.048 | 2.5 % van het eiwit | max 2.5 % | weggelaten |
@@ -74,27 +74,27 @@ Geschreven door `tool/build_foods.py` (zie `outlier_pass` en `tryptophan_check`)
 | cofid:17-798 | Halva, carrot, homemade | dessert | beta_carotene | 13430.0 | 586.0 (groep) | 14000.0 | weggelaten |
 | cofid:17-808 | Soup, lentil, homemade | soup | manganese | 29.0 | 0.74 (groep) | 28.0 | weggelaten |
 | cofid:17-825 | Instant drinks powder, malted, unfortified | beverage | tryptophan | 0.156 | 2.7 % van het eiwit | max 2.5 % | weggelaten |
-| cofid:19-603 | Liver and bacon, fried, homemade | dish | copper | 10.84 | 0.5002 (groep) | 16.12 | behouden: gerecht met lever: lever is de rijkste bron van koper |
+| cofid:19-603 | Liver and bacon, fried, homemade | dish | copper | 10.84 | 0.5002 (groep) | 9.755 | behouden: gerecht met lever: lever is de rijkste bron van koper |
 | cofid:19-603 | Liver and bacon, fried, homemade | dish | retinol | 15750.0 | 402.0 (groep) | 19980.0 | behouden: gerecht met lever: het vitamine A van lever is bijna allemaal retinol |
 | fineli:11211 | Cheese, feta cheese in brine, made with goat milk, 25% fat | dairy | tryptophan | 0.77 | 4.3 % van het eiwit | max 2.5 % | weggelaten |
-| fineli:14 | Chocolate bar, average | sugar/sweets | copper | 144.0 | 3.233 (groep) | 16.12 | weggelaten |
+| fineli:14 | Chocolate bar, average | sugar/sweets | copper | 144.0 | 1.766 (groep) | 9.755 | weggelaten |
 | fineli:29228 | Cheese, feta cheese in oil, goat milk | dairy | tryptophan | 0.731 | 4.3 % van het eiwit | max 2.5 % | weggelaten |
 | fineli:29410 | Porcini | mushroom | tryptophan | 0.21 | 6.7 % van het eiwit | max 2.5 % | weggelaten |
 | fineli:29411 | Porcini, boiled | mushroom | tryptophan | 0.3231 | 6.7 % van het eiwit | max 2.5 % | weggelaten |
 | fineli:30214 | Water chestnut | vegetable | b6 | 1.8 | 0.2588 (soort: chestnut) | 2.52 | weggelaten |
 | fineli:30312 | Feta cheese and vegetables, pan-fried | dish | tryptophan | 0.1386 | 3.9 % van het eiwit | max 2.5 % | weggelaten |
-| fineli:31254 | Chocolate raisin | sugar/sweets | copper | 134.6 | 3.233 (groep) | 16.12 | weggelaten |
-| fineli:32010 | Ice cream with biscuit and chocolate, cream based | dessert | copper | 33.61 | 1.299 (groep) | 16.12 | weggelaten |
+| fineli:31254 | Chocolate raisin | sugar/sweets | copper | 134.6 | 1.766 (groep) | 9.755 | weggelaten |
+| fineli:32010 | Ice cream with biscuit and chocolate, cream based | dessert | copper | 33.61 | 0.64 (groep) | 9.755 | weggelaten |
 | fineli:3240 | Mushroom, fried | mushroom | tryptophan | 0.1474 | 4.0 % van het eiwit | max 2.5 % | behouden: ook 2.1 % in bls:K750400 |
-| fineli:32530 | Oat and chocolate biscuit, industrial | bakery | copper | 70.59 | 0.77 (groep) | 16.12 | weggelaten |
-| fineli:32542 | Chocolate chip cookie, jyväshyvä suklaapisara, lu | bakery | copper | 16.11 | 0.77 (groep) | 16.12 | weggelaten |
+| fineli:32530 | Oat and chocolate biscuit, industrial | bakery | copper | 70.59 | 0.597 (groep) | 9.755 | weggelaten |
+| fineli:32542 | Chocolate chip cookie, jyväshyvä suklaapisara, lu | bakery | copper | 16.11 | 0.597 (groep) | 9.755 | weggelaten |
 | fineli:3293 | Salad, beetroot, mushrooms and apple | dish | tryptophan | 0.0556 | 3.0 % van het eiwit | max 2.5 % | weggelaten |
-| fineli:32987 | Wafer biscuit, favorini, lidl, average | bakery | copper | 35.32 | 0.77 (groep) | 16.12 | weggelaten |
-| fineli:32993 | Brownie cookie, industrial | bakery | copper | 50.66 | 0.77 (groep) | 16.12 | weggelaten |
+| fineli:32987 | Wafer biscuit, favorini, lidl, average | bakery | copper | 35.32 | 0.597 (groep) | 9.755 | weggelaten |
+| fineli:32993 | Brownie cookie, industrial | bakery | copper | 50.66 | 0.597 (groep) | 9.755 | weggelaten |
 | fineli:33045 | Liver stroganoff | dish | retinol | 9097.0 | 402.0 (groep) | 19980.0 | weggelaten |
 | fineli:33120 | Cheese, feta cheese in oil, 22% fat, cow's milk | dairy | tryptophan | 0.6051 | 4.5 % van het eiwit | max 2.5 % | weggelaten |
 | fineli:3325 | Vegetable hash, mushroom, potato | dish | tryptophan | 0.0538 | 2.7 % van het eiwit | max 2.5 % | weggelaten |
-| fineli:33265 | Nut, cashew nut coated with chocolate | sugar/sweets | copper | 135.7 | 3.233 (groep) | 16.12 | weggelaten |
+| fineli:33265 | Nut, cashew nut coated with chocolate | sugar/sweets | copper | 135.7 | 1.766 (groep) | 9.755 | weggelaten |
 | fineli:3329 | Greek salad, feta cheese salad, oil-based dressing | dish | tryptophan | 0.0974 | 3.7 % van het eiwit | max 2.5 % | weggelaten |
 | fineli:333 | Parsley | herb/spice | tryptophan | 0.056 | 4.1 % van het eiwit | max 2.5 % | behouden: ook 2.2 % in bls:G250100 |
 | fineli:3333 | Greek salad without dressing | dish | tryptophan | 0.1015 | 3.7 % van het eiwit | max 2.5 % | weggelaten |
@@ -121,7 +121,7 @@ Geschreven door `tool/build_foods.py` (zie `outlier_pass` en `tryptophan_check`)
 | fineli:578 | Mayonnaise, 27-33% fat | sauce/condiment | tryptophan | 0.0439 | 2.9 % van het eiwit | max 2.5 % | behouden: ook 2.1 % in cofid:17-809 |
 | fineli:669 | (arc)ice cream, fat-free | dessert | tryptophan | 0.1557 | 2.8 % van het eiwit | max 2.5 % | behouden: ook 2.3 % in bls:S220200 |
 | fineli:690 | Cheese, feta type salad cheese in brine, 18% fat | dairy | tryptophan | 0.637 | 4.5 % van het eiwit | max 2.5 % | weggelaten |
-| fineli:788 | Liver, chicken | offal | copper | 7.47 | 0.3946 (soort: chicken) | 16.12 | weggelaten |
+| fineli:788 | Liver, chicken | offal | copper | 7.47 | 0.3946 (soort: chicken) | 9.755 | weggelaten |
 | fineli:8001 | Lutefish | fish | potassium | 381.1 | 0.0 (soort: lutefisk) | 4174.0 | weggelaten |
 | fineli:832 | Caviar, dark roe of sturgeon | fish | b2 | 9.0 | 0.58 (groep) | 4.16 | weggelaten |
 | fineli:917 | Lemon tea drink powder, sweetened instant tea | beverage | molybdenum | 990.0 | 49.0 (groep) | 521.0 | weggelaten |
@@ -145,7 +145,7 @@ Geschreven door `tool/build_foods.py` (zie `outlier_pass` en `tryptophan_check`)
 | mvt:03.245 | Goose, without skin, roasted | poultry | phosphorus | 2563.0 | 302.8 (soort: goose) | 1321.0 | weggelaten |
 | mvt:03.245 | Goose, without skin, roasted | poultry | potassium | 3653.0 | 510.6 (soort: goose) | 4174.0 | weggelaten |
 | mvt:03.245 | Goose, without skin, roasted | poultry | zinc | 22.6 | 2.649 (soort: goose) | 18.79 | weggelaten |
-| mvt:06.850 | Kale, steamed | vegetable | copper | 1.49 | 0.04151 (soort: kale) | 16.12 | weggelaten |
+| mvt:06.850 | Kale, steamed | vegetable | copper | 1.49 | 0.04151 (soort: kale) | 9.755 | weggelaten |
 | slv:1381 | Lumpfish roe salted | fish | b2 | 4.23 | 0.261 (soort: lumpfish) | 4.16 | weggelaten |
 | slv:1976 | Mineral salt | other | potassium | 13000.0 | 21000.0 (groep) | 4174.0 | weggelaten |
 | slv:4124 | Lamb liver fried w/ salt | offal | b9 | 2080.0 | 323.4 (soort: lamb) | 1925.0 | weggelaten |
