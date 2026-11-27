@@ -1,0 +1,1 @@
+Your data, your choice. MacroMatrix now works fully on your phone without an account, can sync through your own server (Docker), or through the MacroMatrix cloud. Friends, battles, Duo and blood values are gone. Branded products from Open Food Facts are now opt-in. New black look and new icon.

@@ -1,0 +1,1 @@
+Jouw gegevens, jouw keuze. MacroMatrix werkt nu volledig op je toestel zonder account, kan synchroniseren via je eigen server (Docker) of via de MacroMatrix-cloud. Vrienden, battles, Duo en bloedwaarden zijn weg. Merkproducten van Open Food Facts zet je nu zelf aan. Nieuwe zwarte look en nieuw icoon.
