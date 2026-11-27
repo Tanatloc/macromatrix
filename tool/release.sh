@@ -6,6 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 [ -f ~/.config/macromatrix/key.properties ] || { echo "Releasesleutel ontbreekt"; exit 1; }
 v=$(grep '^version:' pubspec.yaml | sed 's/version: //; s/+.*//')
+grep -q "appVersion = '$v'" lib/app_version.dart || { echo "lib/app_version.dart is niet $v: pas die eerst aan"; exit 1; }
 flutter build apk --release --dart-define-from-file=supabase.json
 cp build/app/outputs/flutter-apk/app-release.apk "/tmp/MacroMatrix-$v-universal.apk"
 # Zonder +1000/+2000 per ABI: alle APK's en de Play-bundel delen dezelfde versiecode, zodat je tussen GitHub en Play kan wisselen.
