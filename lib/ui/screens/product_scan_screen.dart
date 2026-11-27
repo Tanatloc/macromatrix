@@ -19,6 +19,7 @@ import 'scan_screen.dart';
 import '../widgets/number_input.dart';
 import '../../nutrition/allergens.dart';
 import 'custom_food_screen.dart';
+import '../../sync/backend.dart';
 
 /// Tabblad Scan: een product scannen en zien wat erin zit (additieven, allergenen, Nutri-Score, bewerkingsgraad
 /// en herkomst), zoals Yuka, maar met de knop om het meteen in je dagboek te zetten.
@@ -101,7 +102,7 @@ class _ProductScanScreenState extends State<ProductScanScreen> {
                                 width: 48,
                                 height: 48,
                                 decoration: BoxDecoration(color: p.brandSoft, borderRadius: BorderRadius.circular(14)),
-                                child: Icon(Icons.qr_code_scanner_rounded, color: p.brand, size: 28),
+                                child: Icon(Icons.qr_code_scanner_rounded, color: p.ink2, size: 28),
                               ),
                               const SizedBox(width: 14),
                               Expanded(
@@ -315,14 +316,7 @@ class _ProductResultScreenState extends State<ProductResultScreen> {
   /// Geen voedingswaarden bij Open Food Facts: zelf invullen als eigen product met deze naam en barcode, daarna
   /// meteen toevoegen.
   Future<void> _enterLabel(ProductInfo info) async {
-    final prefill = Food(
-      ref: '',
-      name: info.name,
-      brand: info.brand,
-      barcode: info.code,
-      source: FoodSource.custom,
-      per100g: const {},
-    );
+    final prefill = Food(ref: '', name: info.name, brand: info.brand, barcode: info.code, source: FoodSource.custom, per100g: const {});
     final food = await Navigator.of(context).push<Food>(MaterialPageRoute(builder: (_) => CustomFoodScreen(prefill: prefill)));
     if (food != null && mounted) await _addToDiary(food);
   }
@@ -360,6 +354,21 @@ class _ProductResultScreenState extends State<ProductResultScreen> {
             );
           }
           final (info, catalog) = snap.data!;
+          // Merkproducten online staan uit: zeggen waarom er niets is, en naar je eigen producten
+          if (info == null && !Backend.onlineProducts) {
+            return _Message(
+              icon: Icons.search_off_rounded,
+              text: Backend.cloud
+                  ? tr(
+                      'Barcode ${widget.code} is not on this device. Turn on "Look up branded products online" in Settings, or add it as your own product.',
+                      'Barcode ${widget.code} staat niet op dit toestel. Zet "Merkproducten online opzoeken" aan in Instellingen, of voeg het toe als eigen product.',
+                    )
+                  : tr(
+                      'Barcode ${widget.code} is not among your products yet. Product checks look up barcodes online, which this privacy mode never does. Add it once as your own product from the packaging.',
+                      'Barcode ${widget.code} staat nog niet bij je producten. Een productcheck zoekt barcodes online op, en dat doet deze privacymodus nooit. Voeg het één keer toe als eigen product met de gegevens van de verpakking.',
+                    ),
+            );
+          }
           if (info == null) {
             return _Message(
               icon: Icons.search_off_rounded,
@@ -367,12 +376,14 @@ class _ProductResultScreenState extends State<ProductResultScreen> {
                 'Barcode ${widget.code} is not in Open Food Facts or the USDA database yet. Scan the nutrition label to add it as your own product.',
                 'Barcode ${widget.code} staat nog niet in Open Food Facts of de USDA-databank. Scan het etiket om het als eigen product toe te voegen.',
               ),
-              action: FilledButton.icon(
-                key: const ValueKey('product-scan-label'),
-                onPressed: _scanLabel,
-                icon: const Icon(Icons.document_scanner_outlined),
-                label: Text(tr('Scan the label', 'Etiket scannen')),
-              ),
+              action: !Backend.cloud
+                  ? null
+                  : FilledButton.icon(
+                      key: const ValueKey('product-scan-label'),
+                      onPressed: _scanLabel,
+                      icon: const Icon(Icons.document_scanner_outlined),
+                      label: Text(tr('Scan the label', 'Etiket scannen')),
+                    ),
             );
           }
           final list = ListView(
@@ -1103,7 +1114,10 @@ class _NutritionCardState extends State<_NutritionCard> {
             tr('Nutrition facts', 'Voedingswaarden'),
             subtitle: _open
                 ? null
-                : tr('${amount(v['energy'], 'kcal', 1)} per 100 g · tap for the full table', '${amount(v['energy'], 'kcal', 1)} per 100 g · tik voor de hele tabel'),
+                : tr(
+                    '${amount(v['energy'], 'kcal', 1)} per 100 g · tap for the full table',
+                    '${amount(v['energy'], 'kcal', 1)} per 100 g · tik voor de hele tabel',
+                  ),
             trailing: Icon(_open ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: p.ink3),
           ),
           if (_open) ...[

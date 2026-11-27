@@ -30,6 +30,7 @@ class Palette extends ThemeExtension<Palette> {
     required this.carbs,
     required this.fat,
     required this.fiber,
+    required this.sky,
     required this.low,
     required this.lowFill,
     required this.lowSoft,
@@ -41,6 +42,8 @@ class Palette extends ThemeExtension<Palette> {
     required this.highSoft,
     required this.track,
     required this.shadow,
+    this.frame,
+    this.fill,
   });
 
   /// Achtergrond, kaarten, licht vlak, verzonken vlak (segmentknoppen), lijnen.
@@ -49,11 +52,15 @@ class Palette extends ThemeExtension<Palette> {
   /// Tekst: hoofdtekst, secundair, bijschrift.
   final Color ink, ink2, ink3;
 
-  /// Merkkleur (petrol) voor snelle positieve acties, links en accenten.
+  /// Merkkleur (koraal) voor snelle positieve acties, links en accenten.
   final Color brand, brandSoft, onBrand;
 
   /// Macro's.
   final Color protein, carbs, fat, fiber;
+
+  /// Grafiekkleur voor reeksen zonder eigen kleur (gewicht, gemiddelden, scores): hemelsblauw uit het grafiekpalet
+  /// van PulseMatrix. Grafieken krijgen nooit de merkkleur (koraal hoort bij de interface).
+  final Color sky;
 
   /// Status: tekst, vulling en zachte achtergrond voor tekort, op doel en te veel.
   final Color low, lowFill, lowSoft, ok, okFill, okSoft, high, highFill, highSoft;
@@ -62,68 +69,78 @@ class Palette extends ThemeExtension<Palette> {
   final Color track;
   final List<BoxShadow> shadow;
 
+  /// Haarlijnrand van een kaart als verloop van boven naar onder (helderder bovenaan, als licht op glas) en de vulling
+  /// van de kaart als verloop. Leeg = vlakke kaart met [surface] en [line].
+  final List<Color>? frame, fill;
+
+  // Het Matrix-thema (26-11), hetzelfde als PulseMatrix: inkt, grafiet en wit met één koraal accent. Kleur zit in
+  // de gegevens (macro's, status, grafieken), niet in de interface. De macrokleuren komen uit het grafiekpalet van
+  // PulseMatrix. "Te veel" is oranjerood en geen koraal, zodat een knop of link nooit op een waarschuwing lijkt (SU-10).
   static const light = Palette(
-    // De vlakken van Mist (koel lichtgrijs) zijn sinds 27-10 de standaard in het licht
-    bg: Color(0xFFEEF1F5),
+    bg: Color(0xFFF4F4F2),
     surface: Color(0xFFFFFFFF),
-    surface2: Color(0xFFF7F9FB),
-    sunken: Color(0xFFE9EDF2),
-    line: Color(0xFFDAE0E8),
-    lineStrong: Color(0xFFC8D0DB),
-    ink: Color(0xFF15171A),
-    ink2: Color(0xFF4B5058),
-    ink3: Color(0xFF676C75),
-    brand: Color(0xFF0E6B65),
-    brandSoft: Color(0xFFE2EFEC),
+    surface2: Color(0xFFF9F9F7),
+    sunken: Color(0xFFECECE9),
+    line: Color(0xFFE3E3E0),
+    lineStrong: Color(0xFFD2D2CE),
+    ink: Color(0xFF0C0C0E),
+    ink2: Color(0xFF3A3B40),
+    ink3: Color(0xFF66686F),
+    brand: Color(0xFFD7263D),
+    brandSoft: Color(0xFFFCE8EA),
     onBrand: Color(0xFFFFFFFF),
-    protein: Color(0xFF3D5BD9),
-    carbs: Color(0xFFB8741A),
-    fat: Color(0xFFA9466B),
-    fiber: Color(0xFF2E7D5B),
-    low: Color(0xFF9A5B00),
-    lowFill: Color(0xFFD98E1F),
-    lowSoft: Color(0xFFFBEEDA),
-    ok: Color(0xFF1C7357),
-    okFill: Color(0xFF2A9D74),
-    okSoft: Color(0xFFE1F0E9),
-    high: Color(0xFFB3362A),
-    highFill: Color(0xFFD2513F),
-    highSoft: Color(0xFFF8E2DE),
-    track: Color(0xFFE3E8EE),
+    protein: Color(0xFF2563EB),
+    carbs: Color(0xFFC26A00),
+    fat: Color(0xFF9333EA),
+    fiber: Color(0xFF15803D),
+    sky: Color(0xFF0284C7),
+    low: Color(0xFFA85008),
+    lowFill: Color(0xFFE08A0B),
+    lowSoft: Color(0xFFFCEFD9),
+    ok: Color(0xFF15803D),
+    okFill: Color(0xFF16A34A),
+    okSoft: Color(0xFFE2F3E7),
+    high: Color(0xFFC2410C),
+    highFill: Color(0xFFEA580C),
+    highSoft: Color(0xFFFDE8DD),
+    track: Color(0xFFE8E8E4),
     shadow: [
-      BoxShadow(color: Color(0x0A15171A), blurRadius: 2, offset: Offset(0, 1)),
-      BoxShadow(color: Color(0x3815171A), blurRadius: 32, offset: Offset(0, 12), spreadRadius: -18),
+      BoxShadow(color: Color(0x0A000000), blurRadius: 2, offset: Offset(0, 1)),
+      BoxShadow(color: Color(0x2E000000), blurRadius: 28, offset: Offset(0, 12), spreadRadius: -18),
     ],
   );
 
   static const dark = Palette(
-    bg: Color(0xFF0D0F11),
-    surface: Color(0xFF15181B),
-    surface2: Color(0xFF1A1E22),
-    sunken: Color(0xFF111316),
-    line: Color(0xFF25292E),
-    lineStrong: Color(0xFF343A41),
-    ink: Color(0xFFECEDEF),
-    ink2: Color(0xFFB7BCC4),
-    ink3: Color(0xFF9CA2AB),
-    brand: Color(0xFF5BC3B6),
-    brandSoft: Color(0xFF132B28),
-    onBrand: Color(0xFF06201D),
-    protein: Color(0xFF8FA3FF),
-    carbs: Color(0xFFE3A956),
-    fat: Color(0xFFE08BAA),
-    fiber: Color(0xFF6CC79A),
-    low: Color(0xFFE7A651),
-    lowFill: Color(0xFFD99434),
-    lowSoft: Color(0xFF2E2412),
-    ok: Color(0xFF62C99E),
-    okFill: Color(0xFF3BAA80),
-    okSoft: Color(0xFF12291F),
-    high: Color(0xFFF0806F),
-    highFill: Color(0xFFD9604E),
-    highSoft: Color(0xFF351A16),
-    track: Color(0xFF22262B),
-    shadow: [BoxShadow(color: Color(0xE6000000), blurRadius: 32, offset: Offset(0, 14), spreadRadius: -20)],
+    bg: Color(0xFF050506),
+    surface: Color(0xFF0C0D10),
+    surface2: Color(0xFF15161A),
+    sunken: Color(0xFF08080A),
+    line: Color(0xFF1C1D21),
+    lineStrong: Color(0xFF2A2B30),
+    ink: Color(0xFFF5F5F7),
+    ink2: Color(0xFFC9CAD1),
+    ink3: Color(0xFF8B8D96),
+    brand: Color(0xFFFF3B4F),
+    brandSoft: Color(0xFF2E1319),
+    onBrand: Color(0xFFFFFFFF),
+    protein: Color(0xFF3D8BFD),
+    carbs: Color(0xFFF5A524),
+    fat: Color(0xFFA855F7),
+    fiber: Color(0xFF2FBF71),
+    sky: Color(0xFF4CC3FF),
+    low: Color(0xFFF5A524),
+    lowFill: Color(0xFFF5A524),
+    lowSoft: Color(0xFF2A1F0C),
+    ok: Color(0xFF2FBF71),
+    okFill: Color(0xFF2FBF71),
+    okSoft: Color(0xFF0F2419),
+    high: Color(0xFFFF7A45),
+    highFill: Color(0xFFFF6A35),
+    highSoft: Color(0xFF2E1A10),
+    track: Color(0xFF1A1B1F),
+    shadow: [BoxShadow(color: Color(0xE6000000), blurRadius: 40, offset: Offset(0, 20), spreadRadius: -24)],
+    frame: [Color(0x21FFFFFF), Color(0x0AFFFFFF), Color(0x06FFFFFF)],
+    fill: [Color(0xFF101114), Color(0xFF0B0C0E)],
   );
 
   /// Kleur van een macro (energie is bewust inkt: neutraal, geen oordeel).
@@ -153,6 +170,7 @@ class Palette extends ThemeExtension<Palette> {
     carbs: carbs,
     fat: fat,
     fiber: fiber,
+    sky: sky,
     low: low,
     lowFill: lowFill,
     lowSoft: lowSoft,
@@ -164,6 +182,8 @@ class Palette extends ThemeExtension<Palette> {
     highSoft: highSoft,
     track: track,
     shadow: shadow,
+    frame: frame,
+    fill: fill,
   );
 
   /// Dezelfde kleuren op een andere achtergrond (zie [backdrops]); status- en macrokleuren blijven gelijk.
@@ -184,6 +204,7 @@ class Palette extends ThemeExtension<Palette> {
     carbs: carbs,
     fat: fat,
     fiber: fiber,
+    sky: sky,
     low: low,
     lowFill: lowFill,
     lowSoft: lowSoft,
@@ -195,6 +216,7 @@ class Palette extends ThemeExtension<Palette> {
     highSoft: highSoft,
     track: v.track,
     shadow: shadow,
+    frame: frame,
   );
 
   @override
@@ -204,7 +226,8 @@ class Palette extends ThemeExtension<Palette> {
   Palette lerp(Palette? other, double t) => other == null || t < 0.5 ? this : other;
 }
 
-/// Een merkkleur om uit te kiezen bij Instellingen → Weergave. Petrol is de standaard en altijd gratis; de andere
+/// Een merkkleur om uit te kiezen bij Instellingen → Weergave. Koraal is de standaard, petrol (de kleur van vóór het
+/// Matrix-thema) blijft gratis; de andere
 /// zijn een extraatje voor wie Pro heeft. Elke kleur heeft een lichte en een donkere versie met genoeg contrast
 /// voor witte (licht) of donkere (donker) tekst erop.
 @immutable
@@ -218,12 +241,16 @@ class Accent {
     required this.dark,
     required this.darkSoft,
     required this.darkOn,
+    this.free = false,
   });
   final String id, en, nl;
   final Color light, lightSoft, dark, darkSoft, darkOn;
 
+  /// Ook zonder Pro te kiezen (koraal en het vroegere petrol).
+  final bool free;
+
   String get name => tr(en, nl);
-  bool get pro => id != defaultAccent;
+  bool get pro => id != defaultAccent && !free;
 
   /// De merkkleur voor licht of donker, om een staal te tonen.
   Color brandFor(Brightness b) => b == Brightness.dark ? dark : light;
@@ -232,13 +259,24 @@ class Accent {
       id == defaultAccent ? p : (b == Brightness.dark ? p.withBrand(dark, darkSoft, darkOn) : p.withBrand(light, lightSoft, const Color(0xFFFFFFFF)));
 }
 
-const defaultAccent = 'petrol';
+const defaultAccent = 'coral';
 
 const accents = <Accent>[
+  Accent(
+    'coral',
+    'Coral',
+    'Koraal',
+    light: Color(0xFFD7263D),
+    lightSoft: Color(0xFFFCE8EA),
+    dark: Color(0xFFFF3B4F),
+    darkSoft: Color(0xFF2E1319),
+    darkOn: Color(0xFFFFFFFF),
+  ),
   Accent(
     'petrol',
     'Petrol',
     'Petrol',
+    free: true,
     light: Color(0xFF0E6B65),
     lightSoft: Color(0xFFE2EFEC),
     dark: Color(0xFF5BC3B6),
@@ -331,8 +369,11 @@ const accents = <Accent>[
 
 Accent accentById(String? id) => accents.firstWhere((a) => a.id == id, orElse: () => accents.first);
 
-/// De kleur die echt gebruikt wordt: de gekozen met Pro, anders petrol.
-String effectiveAccent(String chosen, {required bool pro}) => pro ? accentById(chosen).id : defaultAccent;
+/// De kleur die echt gebruikt wordt: de gekozen als ze gratis is of met Pro, anders koraal.
+String effectiveAccent(String chosen, {required bool pro}) {
+  final a = accentById(chosen);
+  return pro || !a.pro ? a.id : defaultAccent;
+}
 
 /// Vlakken van een achtergrond: achtergrond, kaarten, licht vlak, verzonken vlak, lijnen en lege balk.
 @immutable
@@ -346,12 +387,15 @@ class Surfaces {
 /// leesbaar blijft. Zonder eigen versie voor licht of donker blijft dat de standaard.
 @immutable
 class Backdrop {
-  const Backdrop(this.id, this.en, this.nl, {this.light, this.dark});
+  const Backdrop(this.id, this.en, this.nl, {this.light, this.dark, this.free = false});
   final String id, en, nl;
   final Surfaces? light, dark;
 
+  /// Ook zonder Pro te kiezen (de vlakken van vóór het Matrix-thema).
+  final bool free;
+
   String get name => tr(en, nl);
-  bool get pro => id != defaultBackdrop;
+  bool get pro => id != defaultBackdrop && !free;
 
   Palette apply(Palette p, Brightness b) {
     final v = b == Brightness.dark ? dark : light;
@@ -370,6 +414,31 @@ const defaultBackdrop = 'standard';
 
 const backdrops = <Backdrop>[
   Backdrop('standard', 'Standard', 'Standaard'),
+  // De vlakken van vóór het Matrix-thema (koel grijs, grafiet), voor wie die liever had
+  Backdrop(
+    'classic',
+    'Classic',
+    'Klassiek',
+    free: true,
+    light: Surfaces(
+      Color(0xFFEEF1F5),
+      Color(0xFFFFFFFF),
+      Color(0xFFF7F9FB),
+      Color(0xFFE9EDF2),
+      Color(0xFFDAE0E8),
+      Color(0xFFC8D0DB),
+      Color(0xFFE3E8EE),
+    ),
+    dark: Surfaces(
+      Color(0xFF0D0F11),
+      Color(0xFF15181B),
+      Color(0xFF1A1E22),
+      Color(0xFF111316),
+      Color(0xFF25292E),
+      Color(0xFF343A41),
+      Color(0xFF22262B),
+    ),
+  ),
   Backdrop(
     'paper',
     'Paper',
@@ -435,24 +504,25 @@ const backdrops = <Backdrop>[
 
 Backdrop backdropById(String? id) => backdrops.firstWhere((a) => a.id == id, orElse: () => backdrops.first);
 
-/// De achtergrond die echt gebruikt wordt: de gekozen met Pro, anders de standaard.
-String effectiveBackdrop(String chosen, {required bool pro}) => pro ? backdropById(chosen).id : defaultBackdrop;
+/// De achtergrond die echt gebruikt wordt: de gekozen als ze gratis is of met Pro, anders de standaard.
+String effectiveBackdrop(String chosen, {required bool pro}) {
+  final b = backdropById(chosen);
+  return pro || !b.pro ? b.id : defaultBackdrop;
+}
 
 extension PaletteContext on BuildContext {
   Palette get pal => Theme.of(this).extension<Palette>()!;
 }
 
-/// Getallen: altijd Geist Mono met cijfers van gelijke breedte, zodat kolommen uitlijnen.
-/// Getallen: groot in Geist Mono (het "instrument"-gevoel), klein in gewone Geist met cijfers van gelijke breedte,
-/// zodat labels, eenheden en kleine waarden rustig ogen en toch netjes onder elkaar staan.
+/// Getallen: Geist 600 met cijfers van gelijke breedte, zodat kolommen uitlijnen; groot strak op elkaar (zoals in
+/// PulseMatrix). Mono is alleen nog voor de kleine bovenschriften ([kMono] in Eyebrow).
 TextStyle numStyle(double size, {FontWeight weight = FontWeight.w600, Color? color, FontStyle? style, double? height}) => TextStyle(
-  fontFamily: size >= 18 ? kMono : null,
   fontSize: size,
   fontWeight: weight,
   fontStyle: style,
   color: color,
   height: height,
-  letterSpacing: size >= 20 ? -size * 0.04 : -size * 0.01,
+  letterSpacing: size >= 20 ? -size * 0.045 : -size * 0.01,
   fontFeatures: const [FontFeature.tabularFigures()],
 );
 
@@ -479,13 +549,16 @@ class QuickPageTransitionsBuilder extends PageTransitionsBuilder {
     final a = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
     return FadeTransition(
       opacity: a,
-      child: SlideTransition(position: Tween(begin: const Offset(0, 0.03), end: Offset.zero).animate(a), child: child),
+      child: SlideTransition(
+        position: Tween(begin: const Offset(0, 0.03), end: Offset.zero).animate(a),
+        child: child,
+      ),
     );
   }
 }
 
 /// Rand van een chip in het donker (zie [buildTheme]).
-const chipEdgeDark = Color(0xFF6B727B);
+const chipEdgeDark = Color(0xFF66686F);
 
 /// Met [accent] een andere merkkleur en met [backdrop] een andere achtergrond (alleen voor Pro; de app geeft hier de
 /// standaard door als Pro niet loopt).
@@ -527,7 +600,7 @@ ThemeData buildTheme(Brightness b, {String accent = defaultAccent, String backdr
   final base = ThemeData(colorScheme: scheme, useMaterial3: true, fontFamily: kSans, visualDensity: VisualDensity.standard);
   final t = base.textTheme;
   final text = t.copyWith(
-    headlineMedium: t.headlineMedium?.copyWith(fontSize: 28, fontWeight: FontWeight.w600, letterSpacing: -0.7, height: 1.1, color: p.ink),
+    headlineMedium: t.headlineMedium?.copyWith(fontSize: 28, fontWeight: FontWeight.w600, letterSpacing: -1.1, height: 1.1, color: p.ink),
     headlineSmall: t.headlineSmall?.copyWith(fontSize: 24, fontWeight: FontWeight.w600, letterSpacing: -0.5, height: 1.15, color: p.ink),
     titleLarge: t.titleLarge?.copyWith(fontSize: 18, fontWeight: FontWeight.w600, letterSpacing: -0.2, color: p.ink),
     titleMedium: t.titleMedium?.copyWith(fontSize: 15, fontWeight: FontWeight.w600, letterSpacing: -0.1, color: p.ink),
@@ -585,7 +658,8 @@ ThemeData buildTheme(Brightness b, {String accent = defaultAccent, String backdr
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: p.surface,
       surfaceTintColor: Colors.transparent,
-      indicatorColor: p.sunken,
+      // Koraal toont waar je bent (actief = accent, zoals in PulseMatrix)
+      indicatorColor: p.brandSoft,
       indicatorShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       height: 68,
       elevation: 0,
@@ -597,13 +671,13 @@ ThemeData buildTheme(Brightness b, {String accent = defaultAccent, String backdr
           color: s.contains(WidgetState.selected) ? p.ink : p.ink3,
         ),
       ),
-      iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(size: 21, color: s.contains(WidgetState.selected) ? p.ink : p.ink3)),
+      iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(size: 21, color: s.contains(WidgetState.selected) ? p.brand : p.ink3)),
     ),
     navigationRailTheme: NavigationRailThemeData(
       backgroundColor: p.surface,
-      indicatorColor: p.sunken,
+      indicatorColor: p.brandSoft,
       indicatorShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      selectedIconTheme: IconThemeData(color: p.ink),
+      selectedIconTheme: IconThemeData(color: p.brand),
       unselectedIconTheme: IconThemeData(color: p.ink3),
       selectedLabelTextStyle: TextStyle(fontFamily: kSans, fontSize: 11.5, fontWeight: FontWeight.w600, color: p.ink),
       unselectedLabelTextStyle: TextStyle(fontFamily: kSans, fontSize: 11.5, fontWeight: FontWeight.w500, color: p.ink3),
@@ -623,6 +697,7 @@ ThemeData buildTheme(Brightness b, {String accent = defaultAccent, String backdr
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: p.ink,
+        backgroundColor: p.surface2,
         side: BorderSide(color: p.lineStrong),
         minimumSize: const Size(64, 40),
         shape: r12,
@@ -646,13 +721,13 @@ ThemeData buildTheme(Brightness b, {String accent = defaultAccent, String backdr
       extendedTextStyle: const TextStyle(fontFamily: kSans, fontSize: 15, fontWeight: FontWeight.w600),
     ),
     chipTheme: ChipThemeData(
-      backgroundColor: p.surface,
+      backgroundColor: Colors.transparent,
       selectedColor: p.ink,
       disabledColor: p.sunken,
       // In het donker stak de gewone lijnkleur amper af (±1,3:1): niet-gekozen chips waren losse woorden. Deze rand
       // haalt minstens 3:1 tegen de achtergrond en de kaarten (N93).
-      side: BorderSide(color: b == Brightness.dark ? chipEdgeDark : p.line),
-      shape: const StadiumBorder(),
+      side: BorderSide(color: b == Brightness.dark ? chipEdgeDark : p.lineStrong),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       showCheckmark: false,
       labelStyle: TextStyle(fontFamily: kSans, fontSize: 13, fontWeight: FontWeight.w500, color: p.ink2),
       secondaryLabelStyle: TextStyle(fontFamily: kSans, fontSize: 13, fontWeight: FontWeight.w500, color: p.bg),
@@ -670,7 +745,7 @@ ThemeData buildTheme(Brightness b, {String accent = defaultAccent, String backdr
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: p.surface,
+      fillColor: p.surface2,
       isDense: false,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       labelStyle: TextStyle(color: p.ink3),
@@ -680,22 +755,25 @@ ThemeData buildTheme(Brightness b, {String accent = defaultAccent, String backdr
       prefixIconColor: p.ink2,
       suffixIconColor: p.ink2,
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: p.lineStrong),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: p.lineStrong),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: p.ink, width: 1.5),
       ),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: p.surface,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: b == Brightness.dark ? BorderSide(color: p.lineStrong) : BorderSide.none,
+      ),
       titleTextStyle: TextStyle(fontFamily: kSans, fontSize: 18, fontWeight: FontWeight.w600, letterSpacing: -0.2, color: p.ink),
     ),
     bottomSheetTheme: BottomSheetThemeData(
@@ -703,7 +781,10 @@ ThemeData buildTheme(Brightness b, {String accent = defaultAccent, String backdr
       surfaceTintColor: Colors.transparent,
       showDragHandle: true,
       dragHandleColor: p.lineStrong,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        side: b == Brightness.dark ? BorderSide(color: p.lineStrong) : BorderSide.none,
+      ),
     ),
     popupMenuTheme: PopupMenuThemeData(
       color: p.surface,
@@ -726,15 +807,19 @@ ThemeData buildTheme(Brightness b, {String accent = defaultAccent, String backdr
         ),
       ),
     ),
+    // Meldingen in hetzelfde materiaal als de kaarten (de toasts van PulseMatrix): grafiet, haarlijn, koraal actie
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: p.ink,
-      contentTextStyle: TextStyle(fontFamily: kSans, fontSize: 14, color: p.bg),
-      actionTextColor: p.brandSoft,
+      backgroundColor: b == Brightness.dark ? const Color(0xFF15161A) : p.ink,
+      contentTextStyle: TextStyle(fontFamily: kSans, fontSize: 14, color: b == Brightness.dark ? p.ink : p.bg),
+      actionTextColor: b == Brightness.dark ? p.brand : const Color(0xFFFF8D98),
       behavior: SnackBarBehavior.floating,
       // Zwevende meldingen hoog genoeg houden, zodat ze de knoppen onderaan (maaltijd toevoegen, FAB) niet
       // bedekken en geen tikken opslokken. Breedte blijft vrij; alleen de onderkant schuift op.
       insetPadding: const EdgeInsets.fromLTRB(16, 10, 16, 88),
-      shape: r12,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: b == Brightness.dark ? BorderSide(color: p.lineStrong) : BorderSide.none,
+      ),
     ),
     tooltipTheme: TooltipThemeData(
       decoration: BoxDecoration(color: p.ink, borderRadius: BorderRadius.circular(8)),

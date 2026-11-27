@@ -27,3 +27,6 @@ extension CalendarDays on DateTime {
       ? DateTime.utc(year, month, day + days, hour, minute, second, millisecond, microsecond)
       : DateTime(year, month, day + days, hour, minute, second, millisecond, microsecond);
 }
+
+/// Maandag van de week van [d] (zonder uur).
+DateTime mondayOf(DateTime d) => DateTime(d.year, d.month, d.day - (d.weekday - 1));

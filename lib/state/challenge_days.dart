@@ -1,5 +1,5 @@
 /// Uitdagingen en het dagboek: welke uitdagingen je hebt (lokaal bewaard, ook zonder account) en hoe elke dag
-/// ervoor staat. Alleen het resultaat per dag (gehaald of niet) gaat ooit naar vrienden.
+/// ervoor staat. Alles blijft op dit toestel.
 library;
 
 import 'dart:math' as math;

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../labs/supplement_advice.dart';
 import '../../nutrition/nutrients.dart';
 import '../../nutrition/supplements.dart';
 import '../../state/app_state.dart';
@@ -11,6 +10,7 @@ import '../widgets/supplement_advice_view.dart';
 import '../../i18n.dart';
 import '../widgets/number_input.dart';
 import '../widgets/undo.dart';
+import '../../nutrition/supplement_advice.dart' show supplementUpperLimits;
 
 /// Je supplementen: toevoegen uit de lijst of zelf samenstellen, en kiezen of ze elke dag vanzelf aangevinkt worden.
 class SupplementsScreen extends StatelessWidget {
@@ -161,12 +161,10 @@ class _CatalogScreenState extends State<_CatalogScreen> {
     for (final x in context.watch<AppState>().supplements) {
       mine[x.baseId] = (mine[x.baseId] ?? 0) + 1;
     }
-    // Wat bij je bloedwaarden past, bovenaan
-    final advised = {for (final a in context.watch<AppState>().supplementAdviceList) ?a.catalogId};
     final list = [
       for (final x in localizedCatalog)
         if (x.name.toLowerCase().contains(_q.toLowerCase()) || x.summary.toLowerCase().contains(_q.toLowerCase())) x,
-    ]..sort((a, b) => (advised.contains(a.id) ? 0 : 1) - (advised.contains(b.id) ? 0 : 1));
+    ];
     return Scaffold(
       appBar: AppBar(title: Text(tr('Add supplement', 'Supplement toevoegen'))),
       body: Narrow(
@@ -183,7 +181,7 @@ class _CatalogScreenState extends State<_CatalogScreen> {
               ),
             ),
             ListTile(
-              leading: Icon(Icons.edit_note_rounded, color: pal.brand),
+              leading: Icon(Icons.edit_note_rounded, color: pal.ink2),
               title: Text(
                 tr('Create your own supplement', 'Eigen supplement maken'),
                 style: TextStyle(color: pal.brand, fontWeight: FontWeight.w600),
@@ -200,11 +198,9 @@ class _CatalogScreenState extends State<_CatalogScreen> {
                 children: [
                   for (final x in list)
                     ListTile(
-                      leading: advised.contains(x.id) ? Icon(Icons.bloodtype_rounded, color: pal.high) : null,
                       title: Text(x.name),
                       subtitle: Text(
                         [
-                          if (advised.contains(x.id)) tr('fits your blood values', 'past bij je bloedwaarden'),
                           if (mine[x.id] case final n?)
                             n == 1 ? tr('already in your list', 'staat al in je lijst') : tr('$n× in your list', '$n× in je lijst'),
                           x.dose,
@@ -416,7 +412,7 @@ class _CustomScreenState extends State<_CustomScreen> {
     // Boven de veilige bovengrens per dag: eerst vragen, zoals bij eten (40.000 IE vitamine D is meestal een tikfout
     // of de verkeerde eenheid)
     final over = [
-      for (final e in values.entries)
+      for (final e in withSupplementRetinol(values, _name.text).entries)
         if (supplementUpperLimits[e.key] case final limit? when e.value > limit) (e.key, e.value, limit),
     ];
     if (over.isNotEmpty) {

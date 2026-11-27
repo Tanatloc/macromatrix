@@ -11,6 +11,7 @@ import '../screens/product_scan_screen.dart';
 import '../screens/supplements_screen.dart';
 import '../theme.dart';
 import 'quick_log.dart';
+import '../../sync/backend.dart';
 
 /// De ronde +-knop in het midden van de navigatie op een gsm.
 class AddButton extends StatelessWidget {
@@ -22,13 +23,20 @@ class AddButton extends StatelessWidget {
     final p = context.pal;
     return Tooltip(
       message: tr('Add', 'Toevoegen'),
-      child: Material(
-        color: p.brand,
-        shape: const CircleBorder(),
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onPressed,
-          child: SizedBox(width: 54, height: 54, child: Icon(Icons.add_rounded, size: 32, color: p.onBrand)),
+      // Koraal met een zachte gloed: het enige merkmoment in de balk (zoals de ring bovenaan in PulseMatrix)
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          boxShadow: [BoxShadow(color: p.brand.withValues(alpha: 0.45), blurRadius: 18, spreadRadius: -4)],
+        ),
+        child: Material(
+          color: p.brand,
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onPressed,
+            child: SizedBox(width: 50, height: 50, child: Icon(Icons.add_rounded, size: 30, color: p.onBrand)),
+          ),
         ),
       ),
     );
@@ -46,7 +54,7 @@ Future<void> showAddMenu(BuildContext context) {
     (Icons.qr_code_scanner_rounded, p.ink, tr('Scan barcode', 'Barcode scannen'), () => scanBarcodeFor(context, meal)),
     (Icons.bolt_rounded, p.carbs, tr('Quick log', 'Snel loggen'), () => showQuickLog(context, meal: meal)),
     // Foto van je bord: hetzelfde venster als Snel loggen, dat meteen om een foto vraagt
-    (Icons.photo_camera_outlined, p.protein, tr('Photo', 'Foto'), () => showQuickLog(context, meal: meal, photo: true)),
+    if (Backend.cloud) (Icons.photo_camera_outlined, p.protein, tr('Photo', 'Foto'), () => showQuickLog(context, meal: meal, photo: true)),
     (Icons.directions_run_rounded, p.brand, tr('Exercise', 'Beweging'), () => addExercise(context)),
     (Icons.monitor_weight_outlined, p.fat, tr('Weight', 'Gewicht'), () => push(const BodyScreen(addWeight: true))),
     (Icons.sticky_note_2_outlined, p.fiber, tr('Note', 'Notitie'), () => editNote(context)),
@@ -68,7 +76,8 @@ Future<void> showAddMenu(BuildContext context) {
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, mainAxisSpacing: 4, mainAxisExtent: 112),
           shrinkWrap: true,
           children: [
-            for (final (icon, color, label, onTap) in items)
+            // Eén kleur voor alle iconen (inkt op een grafiet tegel): kleur hoort bij gegevens, niet bij knoppen
+            for (final (icon, _, label, onTap) in items)
               InkWell(
                 borderRadius: BorderRadius.circular(16),
                 onTap: () {
@@ -79,10 +88,14 @@ Future<void> showAddMenu(BuildContext context) {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Container(
-                      width: 54,
-                      height: 54,
-                      decoration: BoxDecoration(color: ctx.pal.sunken, shape: BoxShape.circle),
-                      child: Icon(icon, color: color, size: 26),
+                      width: 52,
+                      height: 52,
+                      decoration: BoxDecoration(
+                        color: ctx.pal.surface2,
+                        borderRadius: BorderRadius.circular(15),
+                        border: Border.all(color: ctx.pal.line),
+                      ),
+                      child: Icon(icon, color: ctx.pal.ink, size: 24),
                     ),
                     const SizedBox(height: 8),
                     Text(

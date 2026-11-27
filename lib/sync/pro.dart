@@ -1,8 +1,8 @@
 /// Pro: een abonnement bovenop de gratis app, en de dagteller voor loggen met een foto.
 ///
 /// Bijna alles blijft gratis, voor altijd. Pro geeft tot 50 foto's per dag,
-/// later AI-functies, en extra's voor wie de app steunt: extra kleuren, een Supporter-badge bij vrienden en een
-/// uitgebreid jaaroverzicht. Spraak, sync, vrienden en uitdagingen blijven gratis.
+/// later AI-functies, en extra's voor wie de app steunt: extra kleuren, een Supporter-badge en een uitgebreid
+/// jaaroverzicht. Spraak, sync en uitdagingen blijven gratis.
 ///
 /// Of je Pro hebt, komt altijd van de server (my_pro); de app bewaart het laatste antwoord zodat het ook zonder
 /// internet klopt. Staat de migratie 20261026000000_pro.sql nog niet op de server, dan is [Pro.available] false: geen
@@ -18,8 +18,7 @@ import 'package:supabase/supabase.dart';
 import '../i18n.dart';
 import 'account.dart';
 import 'api.dart';
-import 'challenges.dart' show isMissingTable;
-import 'duo.dart';
+import 'backend.dart';
 import 'purchase.dart';
 
 /// Gratis foto's per dag, en de rem tegen misbruik met Pro. Moeten gelijk zijn aan photo_limit() op de server.
@@ -236,7 +235,7 @@ abstract class ProRemote {
   Future<void> showBadge(bool show);
 }
 
-class SupabaseProRemote implements ProRemote, AiQuotaRemote, ProFrameRemote, DuoRemote {
+class SupabaseProRemote implements ProRemote, AiQuotaRemote, ProFrameRemote {
   SupabaseProRemote(this.client);
   final Rpc client;
 
@@ -272,21 +271,6 @@ class SupabaseProRemote implements ProRemote, AiQuotaRemote, ProFrameRemote, Duo
   }
 
   @override
-  Future<DuoStatus> duoStatus() async => DuoStatus.fromJson(await client.rpc('duo_status'));
-
-  @override
-  Future<(DuoResult, DuoStatus)> duoSetPartner(String friendId) async {
-    final j = await client.rpc('duo_set_partner', params: {'p_other': friendId});
-    return j is Map ? (DuoResult.parse(j['result']), DuoStatus.fromJson(j['status'])) : (DuoResult.failed, DuoStatus.none);
-  }
-
-  @override
-  Future<DuoStatus> duoRemove() async => DuoStatus.fromJson(await client.rpc('duo_remove'));
-
-  @override
-  Future<DuoStatus> duoLeave() async => DuoStatus.fromJson(await client.rpc('duo_leave'));
-
-  @override
   Future<PhotoQuota?> aiQuota(AiKind kind) async {
     try {
       return PhotoQuota.fromJson(await client.rpc('ai_quota', params: {'p_kind': kind.name}));
@@ -320,8 +304,9 @@ class Pro extends ChangeNotifier {
   /// De server, alleen als je ingelogd bent (of de nagebootste in tests).
   ProRemote? get remote {
     if (_remoteFor != null) return _remoteFor();
+    // Supporter bestaat alleen in de MacroMatrix-cloud
     final c = account.api;
-    return c == null || account.user == null ? null : SupabaseProRemote(c);
+    return c == null || account.user == null || !Backend.cloud ? null : SupabaseProRemote(c);
   }
 
   /// false zodra blijkt dat de server Pro niet kent (migratie nog niet uitgevoerd).
@@ -354,10 +339,10 @@ class Pro extends ChangeNotifier {
   }
 
   /// Loopt Pro nu?
-  bool get isPro => debugPro ?? status.activeAt(_clock());
+  bool get isPro => Backend.cloud && (debugPro ?? status.activeAt(_clock()));
 
   /// Supporter-badge naast je naam (Pro en niet zelf verborgen).
-  bool get supporter => isPro && status.showBadge;
+  bool get supporter => isPro;
 
   void _loadCache() {
     final c = account.db.setting('_pro');
@@ -411,56 +396,11 @@ class Pro extends ChangeNotifier {
         final q = await _run(r.quota);
         if (q != null) _quota = q;
       }
-      if (r case final DuoRemote d) {
-        final s = await _run(d.duoStatus);
-        if (s != null) duo = s;
-      }
     } finally {
       loading = false;
       notifyListeners();
     }
     _maybeRecheck();
-  }
-
-  // ── Duo ──
-
-  /// Je Duo: als koper (met de gekozen vriend) of als partner. [DuoStatus.none] zonder Duo of zonder verbinding.
-  DuoStatus duo = DuoStatus.none;
-
-  DuoRemote? get _duo => switch (remote) {
-    final DuoRemote d => d,
-    _ => null,
-  };
-
-  /// Een vriend als partner kiezen. Daarna ook je eigen status opnieuw (niet nodig, maar goedkoop) en meldingen.
-  Future<DuoResult> setDuoPartner(String friendId) async {
-    final d = _duo;
-    if (d == null) return DuoResult.failed;
-    final r = await _run(() => d.duoSetPartner(friendId));
-    if (r == null) return DuoResult.failed;
-    duo = r.$2;
-    notifyListeners();
-    return r.$1;
-  }
-
-  /// Als koper je partner weghalen.
-  Future<bool> removeDuoPartner() => _duoAction((d) => d.duoRemove());
-
-  /// Als partner uit de Duo stappen (je Supporter via de Duo stopt meteen).
-  Future<bool> leaveDuo() async {
-    final ok = await _duoAction((d) => d.duoLeave());
-    if (ok) await refresh();
-    return ok;
-  }
-
-  Future<bool> _duoAction(Future<DuoStatus> Function(DuoRemote d) f) async {
-    final d = _duo;
-    if (d == null) return false;
-    final s = await _run(() => f(d));
-    if (s == null) return false;
-    duo = s;
-    notifyListeners();
-    return true;
   }
 
   void _purchasesChanged() {

@@ -64,13 +64,40 @@ class HealthSync {
     await _health.requestAuthorization(_types, permissions: read);
   }
 
-  /// De laatste 7 dagen overnemen. Geeft het aantal nieuwe of bijgewerkte items.
+  /// Soorten zonder leestoegang, als namen voor de gebruiker (leeg: alles mag). Health Connect geeft voor een soort
+  /// zonder toestemming stil niets terug; wie het aanzette vóór de lichaamssamenstelling erbij kwam, mist die.
+  Future<List<String>> missingAccess() async {
+    if (!supported || !enabled) return const [];
+    try {
+      await _health.configure();
+      return [
+        for (final (type, name) in _named)
+          if (await _health.hasPermissions([type], permissions: const [HealthDataAccess.READ]) != true) name,
+      ];
+    } on Exception {
+      return const [];
+    }
+  }
+
+  static List<(HealthDataType, String)> get _named => [
+    (HealthDataType.STEPS, tr('steps', 'stappen')),
+    (HealthDataType.WEIGHT, tr('weight', 'gewicht')),
+    (HealthDataType.WORKOUT, tr('workouts', 'workouts')),
+    (HealthDataType.ACTIVE_ENERGY_BURNED, tr('active energy', 'actieve energie')),
+    (HealthDataType.BODY_FAT_PERCENTAGE, tr('body fat', 'vetpercentage')),
+    (HealthDataType.LEAN_BODY_MASS, tr('lean mass', 'vetvrije massa')),
+    (HealthDataType.BODY_WATER_MASS, tr('body water', 'lichaamsvocht')),
+  ];
+
+  /// Stappen en workouts van de laatste 7 dagen, gewicht en lichaamssamenstelling van de laatste 30 (een weegschaal
+  /// gebruik je vaak maar een keer per week). Geeft het aantal nieuwe of bijgewerkte items.
   Future<int> sync() async {
     if (!supported || !enabled) return 0;
     try {
       await _health.configure();
       final now = DateTime.now();
       final from = DateTime(now.year, now.month, now.day).plusDays(-6);
+      final bodyFrom = from.plusDays(-23);
       var changed = 0;
       final db = state.user;
 
@@ -83,13 +110,10 @@ class HealthSync {
         }
       }
 
-      final points = _health.removeDuplicates(
-        await _health.getHealthDataFromTypes(
-          types: [HealthDataType.WEIGHT, HealthDataType.WORKOUT, ..._bodyTypes.keys],
-          startTime: from,
-          endTime: now,
-        ),
-      );
+      final points = _health.removeDuplicates([
+        ...await _health.getHealthDataFromTypes(types: [HealthDataType.WEIGHT, ..._bodyTypes.keys], startTime: bodyFrom, endTime: now),
+        ...await _health.getHealthDataFromTypes(types: [HealthDataType.WORKOUT], startTime: from, endTime: now),
+      ]);
 
       // Gewicht: de laatste meting per dag
       String? latestDay;

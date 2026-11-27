@@ -142,20 +142,20 @@ class SyncEngine {
     final r = remote;
     if (r is SequenceRemote) {
       final start = {for (final t in UserDb.syncTables) t.name: int.tryParse('${cursors[t.name]}') == null ? null : '${cursors[t.name]}'};
-      Map<String, List<Map<String, Object?>>> first;
+      Map<String, List<Map<String, Object?>>>? first;
       try {
         first = await r.pullAll(start, pullPage);
       } catch (e) {
         if (_fatal(e)) rethrow;
-        // Bv. één tabel die de server (nog) niet kent: dan tabel per tabel, zodat de andere wel lukken
-        first = const {};
+        // Bv. één tabel die de server (nog) niet kent: dan tabel per tabel, zodat de andere wel lukken. Die zetten
+        // hun cursors zelf: de lus hieronder sloeg ze anders weer weg (alles opnieuw binnenhalen bij elke sync)
         for (final t in UserDb.syncTables) {
           await pull(t);
         }
       }
       _check();
-      for (final t in UserDb.syncTables) {
-        final rows = first[t.name] ?? const [];
+      for (final t in first == null ? const <SyncTable>[] : UserDb.syncTables) {
+        final rows = first![t.name] ?? const [];
         if (rows.isNotEmpty) {
           db.transaction(() {
             for (final row in rows) {

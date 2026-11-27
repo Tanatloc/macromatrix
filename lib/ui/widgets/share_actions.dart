@@ -45,7 +45,7 @@ List<bool> recentLogged(Set<String> days, DateTime today) => [
 /// Je reeks delen ([days] = de reeks of mijlpaal die op de kaart komt; standaard je huidige reeks).
 Future<void> shareStreak(BuildContext context, {int? days}) {
   final s = context.read<AppState>();
-  final logged = s.user.loggedDays();
+  final logged = s.livedLoggedDays();
   final st = s.streak;
   final profile = _profile(context, s);
   final n = days ?? st.current;

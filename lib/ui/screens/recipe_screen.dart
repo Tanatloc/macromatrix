@@ -18,6 +18,7 @@ import '../../i18n.dart';
 import '../widgets/number_input.dart';
 import '../widgets/tap_guard.dart';
 import '../widgets/undo.dart';
+import '../../sync/backend.dart';
 
 /// Recept maken of bewerken: ingrediënten met hun hoeveelheid, aantal porties en (optioneel) het gewicht na
 /// bereiding. Het recept wordt een voedingsmiddel dat je zoals elk product kunt toevoegen.
@@ -176,7 +177,7 @@ class _RecipeScreenState extends State<RecipeScreen> {
         title: Text(widget.existing == null ? tr('New recipe', 'Nieuw recept') : tr('Edit recipe', 'Recept bewerken')),
         actions: [
           // Een nieuw, leeg recept: ook importeren uit een link of foto (Pro)
-          if (widget.existing == null && widget.draft == null && _items.isEmpty)
+          if (widget.existing == null && widget.draft == null && _items.isEmpty && Backend.cloud)
             TextButton.icon(
               key: const ValueKey('recipe-import'),
               onPressed: _import,

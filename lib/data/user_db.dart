@@ -16,8 +16,6 @@ import 'food.dart';
 import 'off_client.dart' show checkEnergy;
 import '../i18n.dart';
 import '../import/importer.dart';
-import '../labs/lab_report.dart';
-import '../labs/markers.dart';
 import 'models.dart';
 
 enum Meal {
@@ -199,7 +197,7 @@ class UserDb {
       _db.execute(sql.toString());
     }
     if (version < 4) {
-      // Bloedwaarden: alleen op dit toestel (niet in [syncTables]), want het zijn gevoelige gezondheidsgegevens
+      // Bloedwaarden (tot 27-11, zie versie 8)
       _db.execute('''
         CREATE TABLE labs (id TEXT PRIMARY KEY, day TEXT NOT NULL, name TEXT NOT NULL, marker TEXT, value REAL NOT NULL,
           unit TEXT, comparator TEXT, low REAL, high REAL, flag INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL,
@@ -236,6 +234,10 @@ class UserDb {
       }
       sql.writeln('PRAGMA user_version = 7;');
       _db.execute(sql.toString());
+    }
+    if (version < 8) {
+      // Bloedwaarden zijn uit de app (27-11): gevoelige gegevens die niemand meer ziet, niet laten liggen
+      _db.execute('DROP TABLE IF EXISTS labs; PRAGMA user_version = 8;');
     }
   }
 
@@ -355,7 +357,6 @@ class UserDb {
     for (final t in syncTables) {
       _db.execute(t.name == 'settings' ? "DELETE FROM settings WHERE key NOT IN ('ui', '_session')" : 'DELETE FROM ${t.name}');
     }
-    _db.execute('DELETE FROM labs');
     _db.execute('DELETE FROM biometric_moments');
   });
 
@@ -968,7 +969,7 @@ class UserDb {
 
   /// Een verwijderde rij terugzetten (alles wordt zacht verwijderd, voor "Ongedaan maken" en de synchronisatie).
   void undelete(String table, String id) {
-    assert(const {'biometrics', 'exercise', 'labs'}.contains(table));
+    assert(const {'biometrics', 'exercise'}.contains(table));
     _db.execute('UPDATE $table SET deleted = 0, updated_at = ? WHERE id = ?', [_now(), id]);
   }
 
@@ -989,46 +990,6 @@ class UserDb {
 
   /// Soorten metingen die de gebruiker ooit gebruikte (voor eigen metingen).
   List<String> biometricTypesUsed() => [for (final r in _db.select('SELECT DISTINCT type FROM biometrics WHERE deleted = 0')) r['type'] as String];
-
-  // ── Bloedwaarden ──
-
-  /// Uitslagen van één afname bewaren. Dezelfde uitslag opnieuw inlezen vervangt de oude (vaste id per dag, naam
-  /// en eenheid), dus een verslag twee keer inlezen geeft geen dubbels.
-  void saveLabs(String day, List<LabValue> values) => transaction(() {
-    final now = _now();
-    for (final v in values) {
-      _db.execute(
-        'INSERT OR REPLACE INTO labs (id, day, name, marker, value, unit, comparator, low, high, flag, updated_at, deleted) '
-        'VALUES (?,?,?,?,?,?,?,?,?,?,?,0)',
-        [labId(day, v), day, v.name, v.marker?.key, v.value, v.unit, v.comparator, v.low, v.high, v.flag, now],
-      );
-    }
-  });
-
-  static String labId(String day, LabValue v) => '$day:${normalizeLabName(v.name)}:${v.unit ?? ''}';
-
-  void deleteLab(String id) => _db.execute('UPDATE labs SET deleted = 1, updated_at = ? WHERE id = ?', [_now(), id]);
-
-  void deleteLabDay(String day) => _db.execute('UPDATE labs SET deleted = 1, updated_at = ? WHERE day = ?', [_now(), day]);
-
-  /// Alle uitslagen, nieuwste afname eerst.
-  List<LabResult> labs() => [
-    for (final r in _db.select('SELECT * FROM labs WHERE deleted = 0 ORDER BY day DESC, rowid'))
-      LabResult(
-        id: r['id'] as String,
-        day: r['day'] as String,
-        value: LabValue(
-          name: r['name'] as String,
-          marker: labMarkerByKey[r['marker']],
-          value: (r['value'] as num).toDouble(),
-          unit: r['unit'] as String?,
-          comparator: r['comparator'] as String?,
-          low: (r['low'] as num?)?.toDouble(),
-          high: (r['high'] as num?)?.toDouble(),
-          flag: r['flag'] as int,
-        ),
-      ),
-  ];
 
   // ── Notities ──
 
@@ -1170,7 +1131,7 @@ class UserDb {
 
   /// Alle tabellen met gegevens van de gebruiker: wat gesynchroniseerd wordt, plus wat alleen op dit toestel staat.
   /// Een nieuwe tabel hoort hier ook bij (test/backup_test.dart controleert dat).
-  static final backupTables = [for (final t in syncTables) t.name, 'labs', 'biometric_moments'];
+  static final backupTables = [for (final t in syncTables) t.name, 'biometric_moments'];
 
   /// Kolommen van een tabel zoals ze hier echt bestaan (zonder `synced`): naam, type en of ze verplicht zijn.
   List<({String name, String type, bool required})> backupColumns(String table) => [

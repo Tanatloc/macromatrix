@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../i18n.dart';
 import '../../nutrition/health.dart';
 import '../../nutrition/insights.dart';
-import '../screens/labs_screen.dart';
 import '../theme.dart';
 import 'kit.dart';
 
@@ -15,15 +14,10 @@ Level levelOfRating(HealthRating r) => switch (r) {
   HealthRating.unknown => Level.none,
 };
 
-String _day(String day) => day.split('-').reversed.join('/');
-
 /// Gezondheidsdeel van het weekrapport: eindoordeel, score en per factor wat het met je gezondheid doet.
 class HealthPanel extends StatelessWidget {
-  const HealthPanel({super.key, required this.check, this.change, this.hasLabs});
+  const HealthPanel({super.key, required this.check, this.change});
   final HealthCheck? check;
-
-  /// Of je bloedwaarden hebt ingevuld; null = geen knop naar de bloedwaarden.
-  final bool? hasLabs;
 
   /// Verschil in score met vorige week.
   final int? change;
@@ -73,7 +67,6 @@ class HealthPanel extends StatelessWidget {
       for (final f in c.factors)
         if (f.rating == HealthRating.unknown) f,
     ];
-    final labDay = c.labDay == null ? null : _day(c.labDay!);
     Widget heading(String text) => Padding(
       padding: const EdgeInsets.only(top: 14, bottom: 2),
       child: Text(
@@ -130,32 +123,14 @@ class HealthPanel extends StatelessWidget {
           const SizedBox(height: 12),
           Text(c.summary, style: TextStyle(fontSize: 13.5, height: 1.45, color: p.ink)),
           // Eerst wat goed gaat, dan hooguit drie werkpunten met meteen wat je kunt doen
-          if (c.goingWell.isNotEmpty) ...[heading(tr('Going well', 'Goed bezig')), for (final f in c.goingWell) _FactorRow(f, labDay: labDay)],
-          if (shown.isNotEmpty) ...[heading(tr('To work on', 'Werkpunten')), for (final f in shown) _FactorRow(f, labDay: labDay, showAdvice: true)],
+          if (c.goingWell.isNotEmpty) ...[heading(tr('Going well', 'Goed bezig')), for (final f in c.goingWell) _FactorRow(f)],
+          if (shown.isNotEmpty) ...[heading(tr('To work on', 'Werkpunten')), for (final f in shown) _FactorRow(f, showAdvice: true)],
           if (more.isNotEmpty)
             _MoreInfo(
               title: tr('More points (${more.length})', 'Meer punten (${more.length})'),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [for (final f in more) _FactorRow(f, labDay: labDay)],
-              ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final f in more) _FactorRow(f)]),
             ),
           const SizedBox(height: 8),
-          if (c.labDay != null && c.factors.any((f) => f.bloodTips.isNotEmpty)) ...[
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Icon(Icons.bloodtype_rounded, size: 16, color: p.high),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    tr('Includes your blood test of ${_day(c.labDay!)}', 'Met je bloedafname van ${_day(c.labDay!)}'),
-                    style: TextStyle(fontSize: 12.5, color: p.ink2),
-                  ),
-                ),
-              ],
-            ),
-          ],
           const SizedBox(height: 6),
           _MoreInfo(
             title: tr('About these figures', 'Over deze cijfers'),
@@ -167,20 +142,6 @@ class HealthPanel extends StatelessWidget {
               style: TextStyle(fontSize: 11.5, color: p.ink3),
             ),
           ),
-          if (hasLabs != null)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                icon: const Icon(Icons.bloodtype_outlined, size: 18),
-                label: Text(
-                  !hasLabs!
-                      ? tr('Add your blood values for advice that fits your blood', 'Voeg je bloedwaarden toe voor advies dat bij je bloed past')
-                      : tr('Your blood values', 'Je bloedwaarden'),
-                ),
-                onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LabsScreen())),
-              ),
-            ),
         ],
       ),
     );
@@ -190,12 +151,9 @@ class HealthPanel extends StatelessWidget {
 /// Eén factor: naam, waarde, doel en oordeel; aantikken toont de uitleg. Bij een werkpunt ([showAdvice]) staat wat
 /// je kunt doen er meteen onder.
 class _FactorRow extends StatefulWidget {
-  const _FactorRow(this.f, {this.labDay, this.showAdvice = false});
+  const _FactorRow(this.f, {this.showAdvice = false});
   final HealthFactor f;
   final bool showAdvice;
-
-  /// Datum van de bloedafname, al opgemaakt (bv. 20/10/2025).
-  final String? labDay;
 
   @override
   State<_FactorRow> createState() => _FactorRowState();
@@ -252,15 +210,6 @@ class _FactorRowState extends State<_FactorRow> {
                   f.rating.label,
                   style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: p.textOf(level)),
                 ),
-                // Advies uit je bloedwaarden: zichtbaar zonder het punt te openen
-                if (f.bloodTips.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(left: 4),
-                    child: Tooltip(
-                      message: tr('Advice based on your blood test', 'Advies op basis van je bloedafname'),
-                      child: Icon(Icons.bloodtype_rounded, size: 16, color: p.high),
-                    ),
-                  ),
                 Icon(_open ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 18, color: p.ink3),
               ],
             ),
@@ -275,7 +224,7 @@ class _FactorRowState extends State<_FactorRow> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.lightbulb_outline_rounded, size: 16, color: p.brand),
+                    Icon(Icons.lightbulb_outline_rounded, size: 16, color: p.ink2),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(f.advice!, style: TextStyle(fontSize: 13, height: 1.4, color: p.ink)),
@@ -296,37 +245,13 @@ class _FactorRowState extends State<_FactorRow> {
                     ),
                   ),
                 ),
-              if (f.bloodTips.isNotEmpty) ...[
-                Padding(
-                  padding: const EdgeInsets.only(left: 20, top: 10),
-                  child: Row(
-                    children: [
-                      Icon(Icons.bloodtype_rounded, size: 16, color: p.high),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          widget.labDay == null
-                              ? tr('Based on your blood test', 'Op basis van je bloedafname')
-                              : tr('Based on your blood test of ${widget.labDay}', 'Op basis van je bloedafname van ${widget.labDay}'),
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: p.ink2),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                for (final t in f.bloodTips)
-                  Padding(
-                    padding: const EdgeInsets.only(left: 42, top: 4),
-                    child: Text(t, style: TextStyle(fontSize: 13, height: 1.4, color: p.ink)),
-                  ),
-              ],
               for (final t in f.tips)
                 Padding(
                   padding: const EdgeInsets.only(left: 20, top: 8),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(Icons.person_outline_rounded, size: 16, color: p.brand),
+                      Icon(Icons.person_outline_rounded, size: 16, color: p.ink2),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(t, style: TextStyle(fontSize: 13, height: 1.4, color: p.ink)),

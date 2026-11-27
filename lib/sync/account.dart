@@ -19,6 +19,7 @@ import 'api.dart';
 import 'cloudflare_auth.dart';
 import 'sync_engine.dart';
 import '../i18n.dart';
+import 'backend.dart';
 
 const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
 const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
@@ -105,6 +106,16 @@ class Account extends ChangeNotifier {
 
   void setLocalOnly(bool on) {
     db.setSetting('_local_only', {'on': on});
+    if (on) Backend.choose(db, Storage.device);
+    notifyListeners();
+  }
+
+  /// Een andere server gekozen (je eigen server of de cloud) terwijl je niet ingelogd bent: voortaan met die praten.
+  void serverChanged() {
+    if (signedIn || !usesOwnServer) return;
+    final cf = _cf = CloudflareAuth(db);
+    _api = CloudflareApi(() => cf.token);
+    _ready = true;
     notifyListeners();
   }
 
@@ -199,7 +210,7 @@ class Account extends ChangeNotifier {
   /// Token voor onze eigen API's (AI, foto, Google Play): het Supabase-token of de sessie van de eigen server.
   String? get accessToken => _cf != null ? _cf!.token : _client?.auth.currentSession?.accessToken;
 
-  /// Functies op de server (vrienden, battles, Supporter, ...), of null als je niet ingelogd bent.
+  /// Functies op de server (Supporter, AI-tellers, ...), of null als je niet ingelogd bent.
   Rpc? get api {
     if (!signedIn) return null;
     final c = client;
@@ -395,7 +406,12 @@ class Account extends ChangeNotifier {
   Future<bool> signUp(String email, String password) async {
     // De eigen server zegt nooit of een adres al een account heeft: die persoon krijgt een mail
     if (_cf != null) {
-      await _cf!.signUp(email.trim(), password, termsVersion: termsVersion);
+      await _cf!.signUp(email.trim(), password, termsVersion: Backend.selfHosted ? null : termsVersion);
+      // Eigen server: geen mail en geen code, meteen ingelogd
+      if (Backend.selfHosted) {
+        await _cf!.signIn(email.trim(), password);
+        await _afterLogin(newAccount: true);
+      }
       return true;
     }
     final r = await _client!.auth.signUp(
@@ -721,14 +737,7 @@ class Account extends ChangeNotifier {
 
   Future<void> _signOutAndWipe() async {
     _stopWatching();
-    // Geen battle-meldingen meer naar dit toestel
-    final notify = db.setting('_notify')?['token'];
-    if (notify != null && api != null) {
-      try {
-        await api!.rpc('notify_unregister', params: {'p_token': notify});
-      } catch (_) {}
-      db.deleteSetting('_notify');
-    }
+    db.deleteSetting('_notify');
     try {
       await _authSignOut();
     } catch (_) {

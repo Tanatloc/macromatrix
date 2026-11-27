@@ -381,7 +381,7 @@ class RoadmapTile extends StatelessWidget {
       onTap: () => openRoadmapScreen(context),
       child: Row(
         children: [
-          Icon(Icons.map_outlined, color: pal.brand),
+          Icon(Icons.map_outlined, color: pal.ink2),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

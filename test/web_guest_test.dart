@@ -14,6 +14,7 @@ import 'package:macromatrix/ui/screens/auth_screens.dart';
 import 'package:macromatrix/ui/theme.dart';
 import 'package:macromatrix/ui/widgets/account_card.dart';
 import 'package:macromatrix/ui/widgets/guest_nudge.dart';
+
 import 'sync_test.dart' show FakeServer;
 
 const _banana = Food(ref: 'ciqual:13005', name: 'Banana, raw', source: FoodSource.ciqual, per100g: {'energy': 90});
@@ -99,7 +100,11 @@ void main() {
     await tester.pump();
     expect(find.textContaining('Your data is kept in this browser only'), findsOneWidget);
 
-    await tester.tap(find.text('Create free account'));
+    await tester.tap(find.text('Create account'));
+    await tester.pumpAndSettle();
+    // Eerst kiezen waar: je eigen server of de cloud
+    expect(find.byKey(const ValueKey('choice-self-hosted')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('choice-cloud')));
     await tester.pumpAndSettle();
     expect(find.text('Everything you logged so far comes along to your new account.'), findsOneWidget);
     // Je blijft gast tot het account er echt is
@@ -118,7 +123,14 @@ void main() {
       expect(due(signedIn: true), isFalse);
     });
 
+    testWidgets('in de app op een toestel geen herinnering: zonder account is daar een bewuste privacykeuze', (tester) async {
+      debugWebOverride = false;
+      await pump(tester, const Scaffold(body: GuestNudgeCard()));
+      expect(find.byKey(const ValueKey('guest-nudge')), findsNothing);
+    });
+
     testWidgets('"Not now" onthoudt dat ze gezien is', (tester) async {
+      debugWebOverride = true;
       final (state, _) = await pump(tester, const Scaffold(body: GuestNudgeCard()));
       expect(find.textContaining('Create a free account to keep your data.'), findsOneWidget);
       await tester.tap(find.text('Not now'));

@@ -14,6 +14,7 @@ import 'insights.dart';
 import 'nutrients.dart';
 import 'portions.dart' show typicalPieceGrams;
 import 'processing.dart';
+import 'report.dart' show tooSaltyForTip;
 import 'targets.dart';
 import 'values.dart';
 
@@ -40,7 +41,7 @@ class GapPlan {
 final _measure = RegExp(r'\b(cup|cups|tbsp|tsp|oz|fl|ml|dl|l|quart|pint|decilitres?|tablespoons?|teaspoons?)\b', caseSensitive: false);
 // Zout en zoetstof als product, niet een product "without salt", "no added sugar or salt" of "with sweetener(s)"
 final _notAFood = RegExp(
-  r'\b(oil|supplement|powder|shake mix|meal replacement|protein shake|extract|fortified|infant|babyfood|yeast extract|spice|spices|(?<!(no|without|or|and|added|low|less|reduced) )salt|seasoning|herbs?|gelatin(e|ou)?|gelatine|(?<!(with|and|contains|artificial|calorie) )sweetener|aspartame|stevia|saccharin|meat extender|protein isolate|cod liver|fish oil|raising agent|baking|leaven)\b',
+  r'\b(oil|supplement|powder|shake mix|meal replacement|protein shake|extract|fortified|infant|babyfood|yeast extract|spice|spices|(?<!(no|without|or|and|added|low|less|reduced) )salt|seasoning|herbs?|gelatin(e|ou)?|gelatine|p[aâ]t[eé]|leverworst|liverwurst|liver sausage|(?<!(with|and|contains|artificial|calorie) )sweetener|aspartame|stevia|saccharin|meat extender|protein isolate|cod liver|fish oil|raising agent|baking|leaven)\b',
   caseSensitive: false,
 );
 
@@ -96,6 +97,8 @@ const _adviceGroups = {
 
 /// Delen die je niet als eten aanraadt: poeders, bloem, olie, sap en orgaanvlees.
 const _adviceSkipParts = {
+  // Ansjovispasta en andere smeersels: 150 g ansjovispasta is 20 g zout
+  'paste',
   'powder',
   'concentrate',
   'flour',
@@ -270,7 +273,16 @@ GapPlan? planGaps({
 
   final before = completenessScore(totals, targets);
   final energyLeft = math.max(kcalLeft, 0.0);
-  var budget = math.max(kcalLeft, 250.0);
+  // Energiedoel al bereikt: alleen nog groente en fruit, samen hoogstens 150 kcal
+  final full = kcalLeft <= 0;
+  var budget = full ? 150.0 : math.max(kcalLeft, 250.0);
+  // Ook stoffen zonder doel maar met een bovengrens (natrium, retinol): een tip mag die niet overschrijden.
+  // Verzadigd vet, suikers en transvet niet: die volgen het energiedoel en blokkeerden anders bijna alles.
+  final limits = [
+    for (final MapEntry(:key, :value) in targets.entries)
+      if (value.upper != null && !keys.contains(key) && key != 'sodium' && !const {'sfa', 'free_sugars', 'trans', 'energy'}.contains(key)) key,
+  ];
+  final sodiumLimit = targets['sodium']?.upper;
   // Eén product neemt hoogstens anderhalf keer zijn deel van de resterende energie (en minstens 150 kcal mag)
   final share = math.max(budget / maxItems * 1.5, 150.0);
   var planned = 0.0;
@@ -285,7 +297,7 @@ GapPlan? planGaps({
   };
   final pool = [
     for (final f in candidates)
-      if (isAdviceFood(f)) f,
+      if (isAdviceFood(f) && (!full || const {'vegetable', 'fruit'}.contains(f.label?.group))) f,
   ];
 
   Set<String> biggest() => ([
@@ -319,6 +331,10 @@ GapPlan? planGaps({
         final kcal = (v['energy'] ?? 0) * g / 100;
         if (kcal > budget || kcal > 500) continue;
         if (focus && !open.any((k) => givesEnough(f, g, k))) continue;
+        // Te zout voor een tip (zelfde regel als de weektip), of boven een bovengrens zonder doel (lever: retinol)
+        final sodium = (v['sodium'] ?? 0) * g / 100;
+        if (tooSaltyForTip(sodium, sodiumLimit == null ? null : (now['sodium'] ?? 0) / sodiumLimit)) continue;
+        if (limits.any((k) => (now[k] ?? 0) + (v[k] ?? 0) * g / 100 > targets[k]!.upper!)) continue;
         var filled = 0.0, over = false;
         for (final k in keys) {
           final add = (v[k] ?? 0) * g / 100;

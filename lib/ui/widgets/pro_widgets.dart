@@ -102,7 +102,7 @@ class ProTag extends StatelessWidget {
                     Text(
                       'SUPPORTER',
                       maxLines: 1,
-                      style: TextStyle(fontSize: 9.5, height: 1.2, fontWeight: FontWeight.w700, letterSpacing: 0.4, color: fg),
+                      style: TextStyle(fontFamily: kMono, fontSize: 9.5, height: 1.2, fontWeight: FontWeight.w500, letterSpacing: 1, color: fg),
                     ),
                   ],
                 ),

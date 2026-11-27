@@ -21,8 +21,7 @@ import '../data/product_info.dart';
 import '../data/search_terms.dart';
 import '../data/user_db.dart';
 import '../import/importer.dart';
-import '../labs/lab_report.dart';
-import '../labs/supplement_advice.dart';
+import '../nutrition/supplement_advice.dart';
 import '../nutrition/estimate.dart';
 import '../nutrition/allergens.dart';
 import '../nutrition/badges.dart';
@@ -43,6 +42,7 @@ import '../nutrition/processing.dart';
 import '../nutrition/supplements.dart';
 import '../nutrition/targets.dart';
 import '../nutrition/values.dart';
+import '../sync/backend.dart';
 
 /// Een product dat een tekort van vandaag flink aanvult (zie [AppState.suggestion]).
 class Suggestion {
@@ -102,6 +102,8 @@ class AddedEntry {
 class AppState extends ChangeNotifier {
   AppState({required this.foods, required this.user, OffClient? off, FdcClient? fdc}) : off = off ?? OffClient(), fdc = fdc ?? FdcClient() {
     _readSettings();
+    // Pas na het inlezen van je dagbegin: anders opende de app om 01:30 (dagbegin middernacht) op gisteren
+    _date = _dateOnly(logicalNow());
     _load();
   }
 
@@ -156,7 +158,7 @@ class AppState extends ChangeNotifier {
   final OffClient off;
   final FdcClient fdc;
 
-  DateTime _date = _dateOnly(logicalNow());
+  late DateTime _date;
   DateTime get date => _date;
 
   /// De open dag is voorbij (niet vandaag): de Voedingsscore telt dan ook energie mee ([dayScore]).
@@ -228,7 +230,6 @@ class AppState extends ChangeNotifier {
 
   void _load() {
     _estimated = false;
-    _labs = null;
     _suggested = false;
     // Terugkerende items alleen tot en met vandaag invullen, niet voor dagen in de toekomst
     if (!_date.isAfter(_dateOnly(logicalNow()))) user.applyRepeats(day, _date);
@@ -422,9 +423,9 @@ class AppState extends ChangeNotifier {
 
   // ── Weergave ──
 
-  /// Licht, donker of zoals het toestel (opgeslagen als "light", "dark" of "system"); standaard licht (met Mist als
-  /// achtergrond) tot je zelf kiest. Was tot 27-10 "zoals het toestel" (NW-8, NW-16).
-  String get themeMode => (user.setting('ui')?['theme'] as String?) ?? 'light';
+  /// Licht, donker of zoals het toestel (opgeslagen als "light", "dark" of "system"); standaard donker tot je zelf
+  /// kiest (sinds 27-11; daarvoor licht, en tot 27-10 "zoals het toestel", NW-8, NW-16).
+  String get themeMode => (user.setting('ui')?['theme'] as String?) ?? 'dark';
 
   /// Taal van de app (alleen op dit toestel).
   void setLanguage(AppLang lang) {
@@ -446,9 +447,9 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Gekozen merkkleur (zie accents in theme.dart). Alleen met Pro wordt een andere dan petrol ook gebruikt; loopt
+  /// Gekozen merkkleur (zie accents in theme.dart). Koraal en petrol zijn gratis, de andere alleen met Pro; loopt
   /// Pro af, dan blijft de keuze bewaard en krijg je ze terug als je opnieuw Pro neemt.
-  String get accent => (user.setting('ui')?['accent'] as String?) ?? 'petrol';
+  String get accent => (user.setting('ui')?['accent'] as String?) ?? 'coral';
 
   void setAccent(String id) {
     user.setSetting('ui', {...?user.setting('ui'), 'accent': id});
@@ -747,12 +748,13 @@ class AppState extends ChangeNotifier {
   /// Een gewone portie voor "per portie" in het Orakel (N36): eerst de dagelijkse portie (1 kom, 1 sneetje, 1 stuk),
   /// dan een maat uit de databank, anders een gewone hoeveelheid per groep. Gedroogd fruit is ±30 g, geen 100 g.
   static Portion oracleServing(Food f) {
-    final every = everydayPortions(f).firstOrNull;
-    if (every != null) return every;
     final l = f.label;
     final name = f.name.toLowerCase();
     final group = l?.group ?? '';
     final dried = l?.state == 'dried' || RegExp(r'\b(dried|dehydrated)\b').hasMatch(name);
+    // Gedroogd fruit en gedroogde groente eerst: "1 stuk" van een gedroogde perzik was 150 g (499 kcal)
+    final every = (group == 'fruit' || group == 'vegetable') && dried ? null : everydayPortions(f).firstOrNull;
+    if (every != null) return every;
     final grams = switch (group) {
       'fruit' when dried => 30.0,
       'vegetable' when dried => 10.0,
@@ -800,6 +802,9 @@ class AppState extends ChangeNotifier {
         final pct = (v * portion.grams / serving.grams / goal * 100).round();
         if (pct < 5) continue;
         final kcal = f.per100g['energy'];
+        // De coach moet elke optie op die portie gebruiken: dus geen portie boven een bovengrens (120 g schelvis is
+        // 1.100 µg jodium), niet te zout (olijven), geen hoofdmaaltijd aan energie (paneer, 736 kcal) en niets droogs
+        if (_unsafePortion(f, portion.grams) || (kcal ?? 0) * portion.grams / 100 > 350 || _dryName.hasMatch(f.name)) continue;
         list.add(
           CoachOption(food: name, portion: portion.label, pct: math.min(pct, 2000), kcal: kcal == null ? null : (kcal * portion.grams / 100).round()),
         );
@@ -814,6 +819,21 @@ class AppState extends ChangeNotifier {
     }
     return out;
   }
+
+  /// Een portie van [grams] g gaat op zichzelf al over een bovengrens (jodium, retinol, selenium …) of is te zout voor
+  /// een tip. Verzadigd vet, suikers en transvet volgen het energiedoel en tellen hier niet.
+  bool _unsafePortion(Food f, double grams) {
+    final v = withDerived(f.per100g);
+    if (tooSaltyForTip((v['sodium'] ?? 0) * grams / 100, null)) return true;
+    for (final MapEntry(:key, :value) in _targets.entries) {
+      if (value.upper == null || key == 'sodium' || const {'sfa', 'free_sugars', 'trans', 'energy'}.contains(key)) continue;
+      if ((v[key] ?? 0) * grams / 100 > value.upper!) return true;
+    }
+    return false;
+  }
+
+  /// Droge, ongekookte producten ("buckwheat groats, dry"): de portie is dan droog gewogen.
+  static final _dryName = RegExp(r'(dry|uncooked|raw grains?)|roasted soy|soy ?beans?.*roasted', caseSensitive: false);
 
   /// Producten van één bevolkingsgroep in de Amerikaanse tabel (gedroogde walrus, Navajo-pijnboompitten): hier niet te koop.
   static final _regional = RegExp(r'Alaska Native|Navajo|Shoshone|Hopi|Apache|Northern Plains|Oogruk', caseSensitive: false);
@@ -1041,49 +1061,6 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ── Bloedwaarden (alleen op dit toestel) ──
-
-  List<LabResult>? _labs;
-
-  /// Alle uitslagen, nieuwste afname eerst.
-  List<LabResult> get labResults => _labs ??= user.labs();
-
-  /// De laatste uitslag per stof die de app kent, van de afgelopen [months] maanden.
-  Map<String, LabResult> latestLabs({int months = 18, DateTime? at}) {
-    final now = at ?? DateTime.now();
-    final from = dayKey(DateTime(now.year, now.month - months, now.day));
-    final out = <String, LabResult>{};
-    for (final r in labResults) {
-      final k = r.value.marker?.key;
-      if (k != null && r.day.compareTo(from) >= 0 && r.day.compareTo(dayKey(now)) <= 0) out.putIfAbsent(k, () => r);
-    }
-    return out;
-  }
-
-  void saveLabs(DateTime day, List<LabValue> values) {
-    user.saveLabs(dayKey(day), values);
-    _labs = null;
-    notifyListeners();
-  }
-
-  void deleteLab(String id) {
-    user.deleteLab(id);
-    _labs = null;
-    notifyListeners();
-  }
-
-  void restoreLab(String id) {
-    user.undelete('labs', id);
-    _labs = null;
-    notifyListeners();
-  }
-
-  void deleteLabDay(String day) {
-    user.deleteLabDay(day);
-    _labs = null;
-    notifyListeners();
-  }
-
   /// Weekrapport gezien of weggeklikt (alleen op dit toestel).
   void markReportSeen(String week) {
     user.setSetting('_report_seen', {'week': week});
@@ -1242,7 +1219,6 @@ class AppState extends ChangeNotifier {
           age: _profile.ageIn(m.year),
           heightCm: _profile.heightCm,
           trains: _trainsIn(m),
-          labs: latestLabs(at: end),
           activity: _activityIn(m),
           // De trend hoort bij deze week; de vorige week (alleen voor de vergelijking) krijgt ze niet
           weightTrend: m == monday ? trend : null,
@@ -1275,7 +1251,7 @@ class AppState extends ChangeNotifier {
         final portion = f.portions.where((p) => p.grams >= 30 && p.grams <= 250).firstOrNull;
         final grams = portion?.grams ?? 100;
         final frac = per100 * grams / 100 / goal;
-        if (frac < 0.25 || frac > 1.5 || (upper != null && per100 * grams / 100 > upper)) continue;
+        if (frac < 0.25 || frac > 1.5 || (upper != null && per100 * grams / 100 > upper) || _unsafePortion(f, grams)) continue;
         // Nooit een zout product (gezouten makreel, ansjovis) aanraden, en zeker niet als je al genoeg zout eet. Natrium
         // heeft alleen een limiet: het deel daarvan staat in upperShare, niet in avg (dat alleen stoffen met een doel heeft)
         if (tooSaltyForTip((withDerived(f.per100g)['sodium'] ?? 0) * grams / 100, now.upperShare['sodium'])) continue;
@@ -1904,8 +1880,8 @@ class AppState extends ChangeNotifier {
 
   // ── Supplementen ──
 
-  /// Supplementen afgestemd op je laatste bloedwaarden, en of ze samen onder de bovengrenzen blijven.
-  List<SupplementAdvice> get supplementAdviceList => supplementAdvice(labs: latestLabs(), supplements: supplements);
+  /// Of je supplementen samen onder de veilige bovengrenzen blijven.
+  List<SupplementAdvice> get supplementAdviceList => supplementAdvice(supplements: supplements);
 
   /// Je eigen supplementen (bewaard bij je account).
   List<Supplement> get supplements => [
@@ -2285,7 +2261,12 @@ class AppState extends ChangeNotifier {
   List<RepeatItem> repeats() => user.repeats();
 
   void addRepeat(DiaryEntry e, int weekdays) {
-    user.saveRepeat(mealIndex: e.meal.index, item: templateOf(e), weekdays: weekdays, startDay: dayKey(_date.plusDays(1)));
+    user.saveRepeat(
+      mealIndex: e.meal.index,
+      item: templateOf(e),
+      weekdays: weekdays,
+      startDay: dayKey((_date.isBefore(_today) ? _today : _date).plusDays(1)),
+    );
     notifyListeners();
   }
 
@@ -2629,7 +2610,16 @@ class AppState extends ChangeNotifier {
     return (left: (goal - eaten).round(), goal: goal.round(), loggedToday: user.loggedDays().contains(key));
   }
 
-  ({int current, int longest}) get streak => loggingStreak(user.loggedDays(), logicalNow());
+  ({int current, int longest}) get streak => loggingStreak(livedLoggedDays(), logicalNow());
+
+  /// Gelogde dagen tot en met vandaag: een dag die je naar later kopieerde, telt nog niet mee in je reeks.
+  Set<String> livedLoggedDays() {
+    final today = dayKey(logicalNow());
+    return {
+      for (final d in user.loggedDays())
+        if (d.compareTo(today) <= 0) d,
+    };
+  }
 
   /// Gemiddelde volledigheidsscore van de week die op [monday] begint, over de dagen waarop iets gegeten is (tot en
   /// met vandaag; een dag met alleen supplementen telt niet, net als bij de battlepunten). Null als er die week nog
@@ -2643,10 +2633,7 @@ class AppState extends ChangeNotifier {
     if (daily.isEmpty) return null;
     final targets = _targetsWithExerciseFor(daily.keys, monday, end);
     final todayKey = dayKey(today);
-    final scores = [
-      for (final e in daily.entries)
-        dayScore(e.value.values, targets[e.key]!, closed: e.key.compareTo(todayKey) < 0),
-    ];
+    final scores = [for (final e in daily.entries) dayScore(e.value.values, targets[e.key]!, closed: e.key.compareTo(todayKey) < 0)];
     return (score: (scores.reduce((a, b) => a + b) / scores.length).round(), days: scores.length);
   }
 
@@ -2782,6 +2769,8 @@ class AppState extends ChangeNotifier {
   Future<Food?> lookupBarcode(String code) async {
     final local = user.foodByBarcode(code);
     if (local != null) return local.source == FoodSource.off ? completeOff(local) : local;
+    // Merkproducten online staan uit (lokaal, eigen server, of zo gekozen): niets naar buiten sturen
+    if (!Backend.onlineProducts) return cachedProduct(code)?.food;
     final Food? found;
     try {
       found = await off.product(code);
@@ -2807,6 +2796,9 @@ class AppState extends ChangeNotifier {
       return own == null ? i : i.withFood(own);
     }
 
+    // Merkproducten online staan uit: alleen wat al op dit toestel staat
+    if (!Backend.onlineProducts) return cachedProduct(code)?.asOffline();
+
     try {
       final p = await off.productInfoRaw(code);
       if (p != null) {
@@ -2827,6 +2819,7 @@ class AppState extends ChangeNotifier {
 
   /// Betere keuzes voor een product: tot 3 gelijkaardige producten met een duidelijk hogere productscore.
   Future<List<(ProductInfo, int)>> betterAlternatives(ProductInfo p, AdditiveCatalog catalog) async {
+    if (!Backend.onlineProducts) return const [];
     final mine = p.score(catalog) ?? 0;
     final codes = await off.betterCandidates(p);
     final infos = await Future.wait([for (final c in codes) off.productInfo(c).then<ProductInfo?>((v) => v).catchError((Object _) => null)]);
@@ -2887,7 +2880,7 @@ class AppState extends ChangeNotifier {
   Future<Food> completeOff(Food f) async {
     if (f.source != FoodSource.off) return f;
     var full = f;
-    if (f.proxyRef == null && f.barcode != null) {
+    if (f.proxyRef == null && f.barcode != null && Backend.onlineProducts) {
       try {
         final fetched = await off.product(f.barcode!);
         // Lege koppeling = gecontroleerd, maar OFF kent geen basisproduct: niet elke keer opnieuw vragen
@@ -3019,8 +3012,7 @@ class AppState extends ChangeNotifier {
   }
 
   /// Wat geschat is bij dit product, zoals het in de totalen telt: ook B3 als niacine-equivalenten bij een etiket.
-  Map<String, String> estimatedOf(Food f) =>
-      labelNiacinRef(f.ref) ? withNiacinEquivalents(f.per100g, f.ref, estimated: f.estimated).$2 : f.estimated;
+  Map<String, String> estimatedOf(Food f) => labelNiacinRef(f.ref) ? withNiacinEquivalents(f.per100g, f.ref, estimated: f.estimated).$2 : f.estimated;
 
   /// Totalen van een (nog niet bewaard) recept met de vrije suikers uit de ingrediënten erbij (N80). Een ingrediënt
   /// zonder schatting telt volledig mee, zoals bij [_recipeShare].

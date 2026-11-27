@@ -121,7 +121,12 @@ class _AccountCardState extends State<AccountCard> {
         ),
       ),
     );
-    if (ok == true) await _run(() => a.changePassword(pw.text, currentPassword: current.text), done: tr('Your password has been changed.', 'Je wachtwoord is gewijzigd.'));
+    if (ok == true) {
+      await _run(
+        () => a.changePassword(pw.text, currentPassword: current.text),
+        done: tr('Your password has been changed.', 'Je wachtwoord is gewijzigd.'),
+      );
+    }
     current.dispose();
     pw.dispose();
     pw2.dispose();
@@ -259,7 +264,11 @@ class _AccountCardState extends State<AccountCard> {
                     ),
                     if (a.rejectedNotice case final notice?) ...[
                       const SizedBox(height: 4),
-                      Text(notice, key: const ValueKey('sync-rejected'), style: TextStyle(fontSize: 12, height: 1.35, color: p.high)),
+                      Text(
+                        notice,
+                        key: const ValueKey('sync-rejected'),
+                        style: TextStyle(fontSize: 12, height: 1.35, color: p.high),
+                      ),
                     ],
                   ],
                 ),
@@ -323,7 +332,7 @@ class GuestAccountPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.pal;
-    void open(bool register) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => AuthScreen(register: register)));
+    void open(bool register) => openAccountChoice(context, register: register);
     return Panel(
       shadow: false,
       child: Column(
@@ -342,8 +351,8 @@ class GuestAccountPanel extends StatelessWidget {
                           'Je gebruikt MacroMatrix zonder account. Je gegevens blijven alleen in deze browser; maak een gratis account om ze veilig te bewaren en ze op je gsm te gebruiken. Wat je logde, gaat mee.',
                         )
                       : tr(
-                          'You use MacroMatrix without an account: your data is only on this device. Create a free account to sync between devices, back up your data and add friends. What you logged comes along.',
-                          'Je gebruikt MacroMatrix zonder account: je gegevens staan alleen op dit toestel. Maak een gratis account om te synchroniseren, een back-up te hebben en vrienden toe te voegen. Wat je logde, gaat mee.',
+                          'You use MacroMatrix without an account: your data is only on this device and nothing is sent anywhere. To sync between devices, use your own server or the MacroMatrix cloud. What you logged comes along.',
+                          'Je gebruikt MacroMatrix zonder account: je gegevens staan alleen op dit toestel en er wordt niets verstuurd. Wil je synchroniseren tussen toestellen, gebruik dan je eigen server of de MacroMatrix-cloud. Wat je logde, gaat mee.',
                         ),
                   style: TextStyle(fontSize: 13, height: 1.45, color: p.ink2),
                 ),
@@ -355,7 +364,7 @@ class GuestAccountPanel extends StatelessWidget {
             spacing: 8,
             runSpacing: 6,
             children: [
-              FilledButton(onPressed: () => open(true), child: Text(tr('Create free account', 'Gratis account maken'))),
+              FilledButton(onPressed: () => open(true), child: Text(tr('Create account', 'Account maken'))),
               OutlinedButton(onPressed: () => open(false), child: Text(tr('Log in', 'Inloggen'))),
             ],
           ),

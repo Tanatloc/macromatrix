@@ -155,7 +155,7 @@ class DayBarsChart extends StatelessWidget {
         goal: goal,
         band: band,
         avg: average ? movingAverage(values) : null,
-        avgColor: averageColor ?? p.brand,
+        avgColor: averageColor ?? p.sky,
         p: p,
         highlightLast: highlightLast,
         mean: mean,
@@ -456,7 +456,7 @@ class _WeightPainter extends CustomPainter {
     canvas.drawPath(
       path,
       Paint()
-        ..color = p.brand
+        ..color = p.sky
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.5
         ..strokeJoin = StrokeJoin.round
@@ -530,7 +530,7 @@ class ContributorBar extends StatelessWidget {
 
   static const opacities = [1.0, 0.78, 0.6, 0.45, 0.32];
 
-  static Color colorAt(Palette p, int i) => i < opacities.length ? p.brand.withValues(alpha: opacities[i]) : p.lineStrong;
+  static Color colorAt(Palette p, int i) => i < opacities.length ? p.ink.withValues(alpha: opacities[i]) : p.lineStrong;
 
   @override
   Widget build(BuildContext context) {

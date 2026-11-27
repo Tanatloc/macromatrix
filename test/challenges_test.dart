@@ -10,102 +10,8 @@ import 'package:macromatrix/i18n.dart';
 import 'package:macromatrix/nutrition/challenges.dart';
 import 'package:macromatrix/state/app_state.dart';
 import 'package:macromatrix/state/challenge_days.dart';
-import 'package:macromatrix/sync/account.dart';
-import 'package:macromatrix/sync/challenges.dart';
-import 'package:macromatrix/sync/friends.dart';
 import 'package:macromatrix/ui/theme.dart';
 import 'package:macromatrix/ui/widgets/challenges_view.dart';
-
-/// Nagebootste server voor uitdagingen: bewaart wat de app doorstuurt en geeft een ranglijst terug.
-class FakeChallengeServer implements ChallengeRemote {
-  /// Gooit [ChallengesMissing] zoals een server zonder de migratie.
-  bool missing = false;
-  final created = <String, (ChallengeTemplate, DateTime, List<String>)>{};
-  final pushed = <String, Map<String, bool>>{};
-  final responded = <String, bool>{};
-  final left = <String>[];
-
-  /// Extra uitdagingen (bv. een uitnodiging van een vriend) en de stand van anderen.
-  final extra = <RemoteChallenge>[];
-  final othersMet = <String, int>{};
-
-  void _check() {
-    if (missing) throw const ChallengesMissing();
-  }
-
-  /// Meldingen van een uitdaging (id → notitie); [reportMissing] = server zonder moderation.sql.
-  final reported = <String, String?>{};
-  bool reportMissing = false;
-
-  @override
-  Future<String> report(String id, String? note) async {
-    if (reportMissing) throw const ChallengeReportMissing();
-    reported[id] = note;
-    return 'reported';
-  }
-
-  @override
-  Future<String> create(ChallengeTemplate t, DateTime start, List<String> invite) async {
-    _check();
-    final id = 'srv-${created.length + 1}';
-    created[id] = (t, start, invite);
-    return id;
-  }
-
-  @override
-  Future<String> invite(String id, String friend) async {
-    _check();
-    final c = created[id]!;
-    created[id] = (c.$1, c.$2, [...c.$3, friend]);
-    return 'invited';
-  }
-
-  @override
-  Future<void> respond(String id, bool accept) async {
-    _check();
-    responded[id] = accept;
-  }
-
-  @override
-  Future<void> leave(String id) async {
-    _check();
-    left.add(id);
-    created.remove(id);
-  }
-
-  @override
-  Future<List<RemoteChallenge>> list() async {
-    _check();
-    return [
-      for (final e in created.entries)
-        RemoteChallenge(
-          id: e.key,
-          template: e.value.$1,
-          start: e.value.$2,
-          ownerIsMe: true,
-          members: [
-            RemoteMember(id: 'me', name: 'Me', me: true, met: pushed[e.key]?.values.where((v) => v).length ?? 0),
-            for (final f in e.value.$3) RemoteMember(id: f, name: 'Friend $f', met: othersMet[f] ?? 0),
-          ],
-        ),
-      for (final x in extra)
-        RemoteChallenge(
-          id: x.id,
-          template: x.template,
-          start: x.start,
-          invitedBy: x.invitedBy,
-          invitedById: x.invitedById,
-          members: [for (final m in x.members) m.me ? RemoteMember(id: m.id, name: m.name, me: true, accepted: responded[x.id] == true) : m],
-        ),
-    ];
-  }
-
-  @override
-  Future<void> pushDays(String id, Map<String, bool> days) async {
-    _check();
-    pushed.putIfAbsent(id, () => {}).addAll(days);
-  }
-}
 
 void main() {
   setUpAll(() async {
@@ -261,56 +167,17 @@ void main() {
     });
   });
 
-  group('ranglijst', () {
-    test('meeste dagen eerst, gelijke stand deelt de plaats, jij bovenaan bij gelijkstand', () {
-      final r = rankChallenge(const [
-        ChallengeEntry(id: 'a', name: 'Anna', met: 5),
-        ChallengeEntry(id: 'me', name: 'Me', met: 7, me: true),
-        ChallengeEntry(id: 'b', name: 'Bram', met: 7),
-        ChallengeEntry(id: 'c', name: 'Cas', met: 2),
-        ChallengeEntry(id: 'd', name: 'Dirk', met: 9, accepted: false),
-      ]);
-      expect([for (final (p, e) in r) '$p ${e.id}'], ['1 me', '1 b', '3 a', '4 c']);
-    });
-
-    test('jouw stand komt uit je dagboek, die van vrienden van de server', () async {
-      final s = newState();
-      final server = FakeChallengeServer()..othersMet['f1'] = 3;
-      final c = Challenges(s, Account(s.user, onRemoteChanges: s.reloadFromDisk), remote: () => server);
-      addTearDown(c.dispose);
-      await c.startGroup(builtinChallenges.first, daysAgo(1), ['f1']);
-      log(s, daysAgo(1), fiberBar, 300);
-      log(s, today(), fiberBar, 300);
-      final ch = s.challenges.single;
-      await c.load();
-      final board = c.board(ch, myName: 'Me');
-      expect([for (final (p, e) in board) '$p ${e.met} ${e.me}'], ['1 3 false', '2 2 true']);
-    });
-  });
-
   group('alleen voor jezelf', () {
-    test('werkt zonder account en zonder server', () async {
+    test('werkt zonder account en zonder server', () {
       final s = newState();
-      final account = Account(s.user, onRemoteChanges: s.reloadFromDisk);
-      expect(account.signedIn, isFalse);
-      final c = Challenges(s, account);
-      addTearDown(c.dispose);
-      expect(c.remote, isNull);
-      expect(c.canGroup, isFalse);
-      final ch = c.startSolo(builtinChallenges.first, today());
+      final ch = s.addChallenge(builtinChallenges.first, today());
       expect(ch.group, isFalse);
       expect(s.challenges.single.id, ch.id);
       expect(s.activeChallenges, hasLength(1));
-      await c.load(); // doet niets zonder server
-      expect(c.error, isNull);
-      // Met vrienden kan niet: het wordt een uitdaging voor jezelf
-      final msg = await c.startGroup(builtinChallenges[1], today(), ['f1']);
-      expect(msg, contains('not available'));
-      expect(s.challenges.where((x) => !x.group), hasLength(2));
       log(s, today(), fiberBar, 400);
-      expect(c.board(ch, myName: 'Me').single.$2.met, 1);
-      await c.leave(ch);
-      expect(s.challenges, hasLength(1));
+      expect(s.challengeProgressOf(ch).met, 1);
+      s.removeChallenge(ch.id);
+      expect(s.challenges, isEmpty);
     });
 
     test('bewaard in de instellingen (gaat mee naar je andere toestellen)', () {
@@ -328,157 +195,10 @@ void main() {
     });
   });
 
-  group('met vrienden', () {
-    test('uitnodiging van wie je blokkeerde: meteen weg, ook voor de server ze weghaalt', () async {
-      final s = newState();
-      final server = FakeChallengeServer();
-      final c = Challenges(s, Account(s.user, onRemoteChanges: s.reloadFromDisk), remote: () => server);
-      addTearDown(c.dispose);
-      server.extra.add(
-        RemoteChallenge(
-          id: 'srv-b',
-          template: builtinChallenges[1],
-          start: today(),
-          invitedBy: 'Bert',
-          invitedById: 'bert',
-          members: const [
-            RemoteMember(id: 'bert', name: 'Bert'),
-            RemoteMember(id: 'me', name: 'Me', me: true, accepted: false),
-          ],
-        ),
-      );
-      await c.load();
-      expect(c.invites.single.invitedById, 'bert');
-      expect(c.invitesExcept({'bert'}), isEmpty);
-      expect(c.invitesExcept({'iemand-anders'}), hasLength(1));
-      // Van de server: het id van wie uitnodigde komt mee
-      final rows = RemoteChallenge.fromRows([
-        {
-          'id': 'x',
-          'template': 'custom',
-          'title': 't',
-          'nutrient': 'fiber',
-          'rule': 'min',
-          'amount': 25,
-          'days': 7,
-          'need': 5,
-          'start_day': '2026-10-26',
-          'owner_is_me': false,
-          'invited_by_name': '',
-          'invited_by': 'bert',
-          'member': 'me',
-          'is_me': true,
-        },
-      ]);
-      expect(rows.single.invitedById, 'bert');
-    });
-
-    test('aanmaken, alleen ja/nee per dag doorsturen, uitnodiging aannemen', () async {
-      final s = newState();
-      final server = FakeChallengeServer();
-      final c = Challenges(s, Account(s.user, onRemoteChanges: s.reloadFromDisk), remote: () => server);
-      addTearDown(c.dispose);
-      log(s, daysAgo(1), fiberBar, 300);
-      final msg = await c.startGroup(builtinChallenges.first, daysAgo(1), ['f1', 'f2']);
-      expect(msg, contains('invitation'));
-      final ch = s.challenges.single;
-      expect(ch.remoteId, 'srv-1');
-      expect(server.created['srv-1']!.$3, ['f1', 'f2']);
-      expect(server.pushed['srv-1'], {dayKey(daysAgo(1)): true, dayKey(today()): false});
-      // Niets veranderd: niets opnieuw
-      server.pushed.clear();
-      await c.pushDays();
-      expect(server.pushed, isEmpty);
-      log(s, today(), fiberBar, 300);
-      await c.pushDays();
-      expect(server.pushed['srv-1'], {dayKey(today()): true});
-
-      // Uitnodiging van een vriend
-      server.extra.add(
-        RemoteChallenge(
-          id: 'srv-x',
-          template: builtinChallenges[1],
-          start: today(),
-          invitedBy: 'Anna',
-          members: const [
-            RemoteMember(id: 'anna', name: 'Anna'),
-            RemoteMember(id: 'me', name: 'Me', me: true, accepted: false),
-          ],
-        ),
-      );
-      await c.load();
-      expect(c.invites.single.id, 'srv-x');
-      expect(s.challenges, hasLength(1));
-      await c.respond(c.invites.single, true);
-      expect(server.responded['srv-x'], isTrue);
-      expect(c.invites, isEmpty);
-      expect(s.challenges.map((x) => x.remoteId), containsAll(['srv-1', 'srv-x']));
-      expect(s.challenges.firstWhere((x) => x.remoteId == 'srv-x').owner, isFalse);
-
-      // Verwijderd op de server (iedereen weg): verdwijnt ook hier
-      server.created.remove('srv-1');
-      await c.load();
-      expect(s.challenges.map((x) => x.remoteId), ['srv-x']);
-    });
-
-    test('een uitdaging voor jezelf wordt een groepsuitdaging bij de eerste uitnodiging', () async {
-      final s = newState();
-      final server = FakeChallengeServer();
-      final c = Challenges(s, Account(s.user, onRemoteChanges: s.reloadFromDisk), remote: () => server);
-      addTearDown(c.dispose);
-      final ch = c.startSolo(builtinChallenges.first, today());
-      expect(await c.invite(ch, ['f1']), 'Invitation sent.');
-      expect(s.challenges.single.remoteId, 'srv-1');
-      expect(server.created['srv-1']!.$2, today());
-      await c.invite(s.challenges.single, ['f2']);
-      expect(server.created['srv-1']!.$3, ['f1', 'f2']);
-      expect(c.waitingFor(s.challenges.single), isEmpty, reason: 'de nagebootste server zet iedereen op aanvaard');
-    });
-  });
-
-  group('server zonder de migratie', () {
-    test('groepsfunctie valt stil, alleen voor jezelf blijft werken', () async {
-      final s = newState();
-      final server = FakeChallengeServer()..missing = true;
-      final c = Challenges(s, Account(s.user, onRemoteChanges: s.reloadFromDisk), remote: () => server);
-      addTearDown(c.dispose);
-      expect(c.canGroup, isTrue);
-      await c.load();
-      expect(c.groupAvailable, isFalse);
-      expect(c.error, isNull, reason: 'geen foutmelding, gewoon niet beschikbaar');
-      expect(c.canGroup, isFalse);
-      final msg = await c.startGroup(builtinChallenges.first, today(), ['f1']);
-      expect(msg, contains('not available'));
-      expect(s.challenges.single.group, isFalse);
-      await c.pushDays(); // doet niets
-      expect(server.pushed, isEmpty);
-    });
-
-    test('een groepsuitdaging die al bestond: doorsturen stopt zonder fout', () async {
-      final s = newState();
-      final server = FakeChallengeServer();
-      final c = Challenges(s, Account(s.user, onRemoteChanges: s.reloadFromDisk), remote: () => server);
-      addTearDown(c.dispose);
-      await c.startGroup(builtinChallenges.first, today(), const []);
-      server.missing = true;
-      log(s, today(), fiberBar, 400);
-      await c.pushDays();
-      expect(c.groupAvailable, isFalse);
-      // Lokaal blijft ze gewoon staan
-      expect(s.challenges.single.remoteId, 'srv-1');
-      expect(s.challengeProgressOf(s.challenges.single).met, 1);
-    });
-  });
-
   group('schermen', () {
     Widget wrap(AppState s, Widget child) {
-      final account = Account(s.user, onRemoteChanges: s.reloadFromDisk);
       return MultiProvider(
-        providers: [
-          ChangeNotifierProvider.value(value: s),
-          ChangeNotifierProvider.value(value: account),
-          ChangeNotifierProvider(create: (_) => Friends(s, account)),
-        ],
+        providers: [ChangeNotifierProvider.value(value: s)],
         child: MaterialApp(
           theme: buildTheme(Brightness.light),
           home: Scaffold(body: SingleChildScrollView(child: child)),
@@ -501,7 +221,7 @@ void main() {
 
       await tester.tap(find.text('New'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Log in to do challenges with friends'), findsOneWidget);
+      expect(find.textContaining('friends'), findsNothing);
       await tester.tap(find.text('A week under 25 g free sugars'));
       await tester.pump();
       await tester.ensureVisible(find.text('Start challenge'));

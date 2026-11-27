@@ -15,7 +15,8 @@ import 'sync/account.dart';
 import 'sync/update_check.dart';
 import 'i18n.dart';
 import 'sync/features.dart';
-import 'sync/friends.dart';
+import 'sync/backend.dart';
+import 'sync/progress.dart';
 import 'sync/play_purchase.dart';
 import 'sync/pro.dart';
 import 'ui/screens/auth_screens.dart';
@@ -63,11 +64,12 @@ Future<void> main() async {
   // Allereerste start (nog geen taal gekozen en nog geen profiel): de taal van het toestel, en die onthouden. Wie de
   // app al gebruikte zonder ooit een taal te kiezen, houdt Engels (N01).
   if (user.setting('ui')?['lang'] == null && !state.hasProfile) state.setLanguage(deviceLang);
+  // Waar je gegevens staan (dit toestel, je eigen server of de cloud): vóór het account, dat het adres nodig heeft
+  Backend.load(user);
   final account = Account(user, onRemoteChanges: state.reloadFromDisk);
   unawaited(account.init());
   final reminders = Reminders(state);
-  // Pro-status en fototeller: meteen gemaakt, zodat de status na het inloggen meteen opgehaald wordt (en de
-  // vriendenlijst er de supporterbadges uit kan halen)
+  // Pro-status en fototeller: meteen gemaakt, zodat de status na het inloggen meteen opgehaald wordt
   final pro = Pro(account, purchases: purchaseProviderFor(account));
   // Vroege toegang: welke functies aan staan (bij de start, na het inloggen en als Pro verandert)
   final features = Features(account, pro: pro);
@@ -78,6 +80,8 @@ Future<void> main() async {
   updates
     ..addListener(applyUpdate)
     ..init();
+  // Net voor de cloud gekozen: meteen nakijken of deze versie nog goed genoeg is
+  Backend.changes.addListener(() => unawaited(updates.check()));
 
   runApp(
     MultiProvider(
@@ -85,8 +89,8 @@ Future<void> main() async {
         ChangeNotifierProvider.value(value: state),
         ChangeNotifierProvider.value(value: account),
         Provider.value(value: reminders),
-        // Niet lui: moet vanaf de start je level en score doorsturen, ook als je het vriendenscherm niet opent
-        ChangeNotifierProvider(lazy: false, create: (_) => Friends(state, account, pro: pro)),
+        // Niet lui: houdt vanaf de start je supporterrecord bij (supporter_tracker.dart)
+        ChangeNotifierProvider(lazy: false, create: (_) => Progress(state, account, pro: pro)),
         ChangeNotifierProvider.value(value: pro),
         ChangeNotifierProvider.value(value: features),
         ChangeNotifierProvider.value(value: updates),

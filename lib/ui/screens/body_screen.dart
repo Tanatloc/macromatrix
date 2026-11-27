@@ -448,9 +448,7 @@ class _BodyScreenState extends State<BodyScreen> {
     if (chartType.key == 'weight' && history.length >= 2) {
       final warm = from.plusDays(-30);
       final byDay = {for (final b in s.user.biometricHistory('weight', from: dayKey(warm))) b.day: b.value};
-      final days = [
-        for (var d = warm; d.compareTo(parseDay(history.last.day)) <= 0; d = DateTime(d.year, d.month, d.day + 1)) dayKey(d),
-      ];
+      final days = [for (var d = warm; d.compareTo(parseDay(history.last.day)) <= 0; d = DateTime(d.year, d.month, d.day + 1)) dayKey(d)];
       final t = weightTrend(byDay, days);
       trend = [
         for (final (i, d) in days.indexed)
@@ -584,7 +582,7 @@ class _BodyScreenState extends State<BodyScreen> {
                             ],
                       from: from,
                       to: to,
-                      color: pal.brand,
+                      color: pal.sky,
                       decimals: chartDec,
                       unit: chartUnit,
                       band: band,
@@ -600,10 +598,10 @@ class _BodyScreenState extends State<BodyScreen> {
                         children: [
                           if (trend != null) ...[
                             LegendItem(
-                              swatch: LegendItem.box(pal.brand.withValues(alpha: 0.45), w: 7, h: 7, radius: 4),
+                              swatch: LegendItem.box(pal.sky.withValues(alpha: 0.45), w: 7, h: 7, radius: 4),
                               label: tr('weigh-ins', 'wegingen'),
                             ),
-                            LegendItem(swatch: LegendItem.box(pal.brand, w: 14, h: 2), label: tr('trend weight', 'trendgewicht')),
+                            LegendItem(swatch: LegendItem.box(pal.sky, w: 14, h: 2), label: tr('trend weight', 'trendgewicht')),
                           ],
                           if (band != null)
                             LegendItem(
@@ -742,7 +740,7 @@ class _FastingCardState extends State<_FastingCard> {
               ],
             ),
             const SizedBox(height: 10),
-            Bar(fraction: progress, color: context.pal.brand, height: 8),
+            Bar(fraction: progress, color: context.pal.ink, height: 8),
             const SizedBox(height: 6),
             Text(
               elapsed >= goal

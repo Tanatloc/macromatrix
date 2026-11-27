@@ -10,7 +10,7 @@ import 'package:macromatrix/i18n.dart';
 import 'package:macromatrix/platform/reminders.dart';
 import 'package:macromatrix/state/app_state.dart';
 import 'package:macromatrix/sync/account.dart';
-import 'package:macromatrix/sync/friends.dart';
+import 'package:macromatrix/sync/progress.dart';
 import 'package:macromatrix/ui/screens/diary_screen.dart';
 import 'package:macromatrix/ui/shell.dart';
 import 'package:macromatrix/ui/theme.dart';
@@ -46,7 +46,7 @@ void main() {
           ChangeNotifierProvider.value(value: state),
           ChangeNotifierProvider.value(value: account),
           Provider.value(value: Reminders(state)),
-          ChangeNotifierProvider(create: (_) => Friends(state, account)),
+          ChangeNotifierProvider(create: (_) => Progress(state, account)),
         ],
         child: MaterialApp(theme: buildTheme(Brightness.light), home: const Shell()),
       ),
@@ -82,7 +82,8 @@ void main() {
       expect(find.textContaining(RegExp('this week', caseSensitive: false)), findsOneWidget);
       expect(find.byType(BackButton), findsNothing);
       // Via Vandaag in de balk terug
-      await tester.tap(find.text('Today').hitTestable().last);
+      // De tabbalk toont zijn labels in mono-hoofdletters (Matrix-thema)
+      await tester.tap(find.text('TODAY').hitTestable().last);
       await tester.pumpAndSettle();
       expect(find.text('Last 7 days'), findsOneWidget);
     });

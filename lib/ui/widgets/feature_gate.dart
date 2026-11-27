@@ -31,7 +31,7 @@ class EarlyAccessChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.bolt_rounded, size: 13, color: p.brand),
+          Icon(Icons.bolt_rounded, size: 13, color: p.ink2),
           const SizedBox(width: 3),
           Text(
             tr('Early access', 'Vroege toegang'),

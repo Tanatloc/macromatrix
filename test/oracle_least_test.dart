@@ -18,7 +18,7 @@ AppState newState() => AppState(
 
 /// Wat nooit in een "minst"-lijst mag staan: water, gewone thee en koffie, zout, kruiden, zoetstoffen.
 final _noise = RegExp(
-  r'^((bottled|mineral|tap|spring) )?water(,|$)|^((table|sea|mineral) )?salt\b|\b(sweetener|aspartame|stevia|sucralose|espresso)\b|^(tea|coffee)\b',
+  r'^((bottled|mineral|tap|spring) )?water(,|$)|^((table|sea|mineral) )?salt\b|\b(sweetener|aspartame|stevia|sucralose|espresso)\b|^(tea|coffee)\b(?!.*\b(fermented|sugar)\b)',
   caseSensitive: false,
 );
 

@@ -29,7 +29,7 @@ import 'package:supabase/supabase.dart';
 import '../i18n.dart';
 import 'account.dart';
 import 'api.dart';
-import 'challenges.dart' show isMissingTable;
+import 'backend.dart';
 import 'pro.dart';
 
 /// De functies die in de app achter een vlag staan, met hun standaard.
@@ -138,8 +138,9 @@ class Features extends ChangeNotifier {
   /// De server, alleen als je ingelogd bent (of de nagebootste in tests).
   FeaturesRemote? get remote {
     if (_remoteFor != null) return _remoteFor();
+    // Vroege toegang bestaat alleen in de MacroMatrix-cloud
     final c = account.api;
-    return c == null || account.user == null ? null : SupabaseFeaturesRemote(c);
+    return c == null || account.user == null || !Backend.cloud ? null : SupabaseFeaturesRemote(c);
   }
 
   /// false zodra blijkt dat de server geen vlaggen kent (migratie nog niet uitgevoerd): dan gelden de standaarden.

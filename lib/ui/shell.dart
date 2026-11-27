@@ -11,7 +11,7 @@ import '../platform/home_widget_sync.dart';
 import 'widgets/quick_log.dart';
 import 'widgets/webgl_tip.dart';
 import '../state/app_state.dart';
-import '../sync/friends.dart';
+import '../sync/progress.dart';
 import '../sync/pro.dart';
 
 import 'screens/oracle_screen.dart';
@@ -20,9 +20,7 @@ import 'screens/shopping_screen.dart';
 import 'screens/body_screen.dart';
 import 'screens/diary_screen.dart';
 import 'screens/dashboard_screen.dart';
-import 'screens/friends_screen.dart';
 import 'screens/product_scan_screen.dart';
-import 'screens/labs_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/supplements_screen.dart';
@@ -75,10 +73,20 @@ class _ShellState extends State<Shell> {
     });
     _state.addListener(_updateWidget);
     _widgetClicks = HomeWidgetSync.clicks.listen(_fromWidget);
-    _lifecycle = AppLifecycleListener(onResume: () => HealthSync(_state).sync());
+    _lifecycle = AppLifecycleListener(
+      onPause: () => _pausedOn = _state.isToday ? dayKey(logicalNow()) : null,
+      onResume: () {
+        // Gisteren op Vandaag laten openstaan: na middernacht (of je dagbegin) verder op de nieuwe dag
+        if (_pausedOn != null && _pausedOn != dayKey(logicalNow())) _state.goToToday();
+        HealthSync(_state).sync();
+      },
+    );
   }
 
   AppLifecycleListener? _lifecycle;
+
+  /// De dag die openstond toen de app naar de achtergrond ging, als dat vandaag was.
+  String? _pausedOn;
   StreamSubscription<Uri?>? _widgetClicks;
   Timer? _widgetTimer;
 
@@ -92,6 +100,8 @@ class _ShellState extends State<Shell> {
   void _fromWidget(Uri? uri) {
     if (uri == null || !mounted) return;
     setState(() => _index = _tab.value = 0);
+    // Snel loggen hoort bij vandaag, ook als er nog een andere dag openstond
+    _state.goToToday();
     if (uri.host == 'quicklog') showQuickLog(context);
   }
 
@@ -154,7 +164,7 @@ class _ShellState extends State<Shell> {
     if (!mounted) return;
     final Map<String, int> values;
     try {
-      values = context.read<Friends>().badgeValuesNow;
+      values = context.read<Progress>().badgeValuesNow;
     } catch (_) {
       return;
     }
@@ -204,21 +214,20 @@ class _ShellState extends State<Shell> {
     (Icons.wb_sunny_outlined, Icons.wb_sunny_rounded, tr('Today', 'Vandaag')),
     (Icons.dashboard_outlined, Icons.dashboard_rounded, 'Dashboard'),
     (Icons.qr_code_scanner_rounded, Icons.qr_code_scanner_rounded, 'Scan'),
-    (Icons.group_outlined, Icons.group_rounded, tr('Friends', 'Vrienden')),
     (Icons.person_outline_rounded, Icons.person_rounded, tr('Profile', 'Profiel')),
   ];
 
   /// Eén navigator per tabblad, zodat schermen die je opent naast de zijbalk blijven. Ze staan op elke breedte in
   /// dezelfde [_tabsKey]-boom: wordt het venster smaller of breder dan [desktopWidth], dan verandert alleen de
   /// zijbalk of de balk onderaan, en blijft een scherm dat in een tabblad openstaat gewoon staan.
-  final _navigators = [for (var i = 0; i < 5; i++) GlobalKey<NavigatorState>()];
+  final _navigators = [for (var i = 0; i < 4; i++) GlobalKey<NavigatorState>()];
   final _tabsKey = GlobalKey();
 
   /// Houden bij of een tabblad een scherm open heeft, voor de terugknop (zie [_routesChanged]).
-  late final _observers = [for (var i = 0; i < 5; i++) _TabObserver(_routesChanged)];
+  late final _observers = [for (var i = 0; i < 4; i++) _TabObserver(_routesChanged)];
 
   /// Ook in een tabblad na het sluiten van een scherm heel even geen tikken (N03, zie tap_guard.dart).
-  late final _guards = [for (var i = 0; i < 5; i++) tapGuard.observer()];
+  late final _guards = [for (var i = 0; i < 4; i++) tapGuard.observer()];
   bool _routesDirty = false;
 
   /// Een scherm geopend of gesloten in een tabblad: na dit beeld opnieuw bouwen, zodat de terugknop van het
@@ -275,12 +284,12 @@ class _ShellState extends State<Shell> {
 
   /// Snelkoppeling in de zijbalk: opent het scherm in het tabblad Profiel.
   void _open(int shortcut, Widget screen) {
-    final nav = _navigators[4].currentState;
+    final nav = _navigators[3].currentState;
     nav?.popUntil((r) => r.isFirst);
     final route = MaterialPageRoute<void>(builder: (_) => screen);
     _shortcutRoute = route;
     setState(() {
-      _index = _tab.value = 4;
+      _index = _tab.value = 3;
       _shortcut = shortcut;
     });
     nav?.push(route);
@@ -290,22 +299,17 @@ class _ShellState extends State<Shell> {
     });
   }
 
-  /// De beginschermen van de vijf tabbladen, met [tab] het actieve tabblad.
+  /// De beginschermen van de vier tabbladen, met [tab] het actieve tabblad.
   List<Widget> _pagesFor(int tab) => [
-    DiaryScreen(onOpenNutrients: _openDayNutrients, onOpenProfile: () => _go(4), onOpenWeek: _openWeek),
+    DiaryScreen(onOpenNutrients: _openDayNutrients, onOpenProfile: () => _go(3), onOpenWeek: _openWeek),
     DashboardScreen(showDay: _dashboardToDay, showWeek: _dashboardToWeek, active: tab == 1),
     const ProductScanScreen(),
-    FriendsScreen(active: tab == 3),
     const ProfileScreen(),
   ];
 
-  /// Tabbladicoon, met openstaande vriendschapsverzoeken en uitdagingen als bolletje op Vrienden.
-  Widget Function(int i, IconData d) _icons(BuildContext context) {
-    final requests = context.select<Friends, int>(
-      (f) => f.list.where((x) => x.state == FriendState.incoming).length + f.battles.where((b) => b.pending && !b.challengedByMe).length,
-    );
-    return (i, d) => i == 3 && requests > 0 ? Badge(label: Text('$requests'), child: Icon(d)) : Icon(d);
-  }
+  /// Tabbladicoon.
+  Widget Function(int i, IconData d) _icons(BuildContext context) =>
+      (i, d) => Icon(d);
 
   /// Het beginscherm van tabblad [i]. Op een gsm staat de balk onderaan hierin, zodat een scherm dat je in het
   /// tabblad opent er volledig overheen schuift, net als vroeger.
@@ -315,10 +319,10 @@ class _ShellState extends State<Shell> {
       body: _pagesFor(tab)[i],
       bottomNavigationBar: MediaQuery.sizeOf(context).width >= _railWidth
           ? null
-          // Gsm: een ronde + in het midden (in plaats van het tabblad Scan, dat in het +-menu zit)
+          // Gsm: een ronde + in het midden, met twee tabbladen links en twee rechts
           : _PhoneBar(
               items: [
-                for (final j in [0, 1, 3, 4]) (j, _items[j]),
+                for (final j in [0, 1, 2, 3]) (j, _items[j]),
               ],
               index: tab,
               icon: _icons(context),
@@ -392,9 +396,8 @@ class _ShellState extends State<Shell> {
       (Icons.shopping_cart_outlined, tr('Shopping list', 'Boodschappenlijst'), () => _open(1, const ShoppingScreen())),
       (Icons.travel_explore_rounded, tr('Oracle', 'Orakel'), () => _open(2, const OracleScreen())),
       (Icons.monitor_weight_outlined, tr('Body', 'Lichaam'), () => _open(3, const BodyScreen())),
-      (Icons.bloodtype_outlined, tr('Blood values', 'Bloedwaarden'), () => _open(4, const LabsScreen())),
-      (Icons.medication_outlined, tr('Supplements', 'Supplementen'), () => _open(5, const SupplementsScreen())),
-      (Icons.settings_outlined, tr('Settings', 'Instellingen'), () => _open(6, const SettingsScreen())),
+      (Icons.medication_outlined, tr('Supplements', 'Supplementen'), () => _open(4, const SupplementsScreen())),
+      (Icons.settings_outlined, tr('Settings', 'Instellingen'), () => _open(5, const SettingsScreen())),
     ];
 
     // De tabbladen met hun navigators. Door [_tabsKey] verhuist deze boom mee als de indeling verandert, in plaats
@@ -454,8 +457,8 @@ class _ShellState extends State<Shell> {
             children: [
               _SideBar(
                 items: _items,
-                index: _index == 4 && _shortcut != null ? -1 : _index,
-                shortcut: _index == 4 ? _shortcut : null,
+                index: _index == 3 && _shortcut != null ? -1 : _index,
+                shortcut: _index == 3 ? _shortcut : null,
                 icon: icon,
                 onSelect: _go,
                 shortcuts: shortcuts,
@@ -475,7 +478,7 @@ class _ShellState extends State<Shell> {
             children: [
               NavigationRail(
                 // Een scherm uit Meer staat open: dan is Meer gemarkeerd, niet Profiel
-                selectedIndex: _index == 4 && _shortcut != null ? _items.length : _index,
+                selectedIndex: _index == 3 && _shortcut != null ? _items.length : _index,
                 onDestinationSelected: (i) => i < _items.length ? _go(i) : _showMore(shortcuts),
                 labelType: NavigationRailLabelType.all,
                 destinations: [
@@ -538,6 +541,7 @@ class _PhoneBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.pal;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     Widget tab((int, (IconData, IconData, String)) item) {
       final (i, (o, sel, label)) = item;
       final on = i == index;
@@ -545,38 +549,88 @@ class _PhoneBar extends StatelessWidget {
         child: Semantics(
           selected: on,
           button: true,
-          child: InkWell(
-            onTap: () => onSelect(i),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                IconTheme(
-                  data: IconThemeData(size: 24, color: on ? p.ink : p.ink3),
-                  child: icon(i, on ? sel : o),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: Material(
+              // Actief: een licht vlak met bovenaan een koraal streepje, zoals de tabbalk van PulseMatrix
+              color: on ? p.ink.withValues(alpha: dark ? 0.06 : 0.05) : Colors.transparent,
+              borderRadius: BorderRadius.circular(16),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: () => onSelect(i),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    if (on)
+                      Positioned(
+                        top: 3,
+                        child: Container(
+                          width: 14,
+                          height: 2,
+                          decoration: BoxDecoration(
+                            color: p.brand,
+                            borderRadius: BorderRadius.circular(2),
+                            boxShadow: [BoxShadow(color: p.brand.withValues(alpha: 0.8), blurRadius: 10)],
+                          ),
+                        ),
+                      ),
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        IconTheme(
+                          data: IconThemeData(size: 22, color: on ? p.ink : p.ink3),
+                          child: icon(i, on ? sel : o),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          label.toUpperCase(),
+                          // Voorlezen in gewone letters, niet als afkorting
+                          semanticsLabel: label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: kMono,
+                            fontSize: 8.5,
+                            letterSpacing: 1,
+                            fontWeight: FontWeight.w500,
+                            color: on ? p.ink : p.ink3,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 3),
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 11.5, fontWeight: on ? FontWeight.w600 : FontWeight.w500, color: on ? p.ink : p.ink3),
-                ),
-              ],
+              ),
             ),
           ),
         ),
       );
     }
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: p.surface,
-        border: Border(top: BorderSide(color: p.line)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
+    // Een zwevende balk met afgeronde hoeken en een haarlijnrand die bovenaan oplicht (zoals PulseMatrix)
+    final frame = dark ? const [Color(0x29FFFFFF), Color(0x0AFFFFFF)] : const [Color(0x1F000000), Color(0x12000000)];
+    return Padding(
+      // De grootste van beide marges: [SafeArea] alleen las 0 als Android de navigatiebalk even niet doorgaf, en dan
+      // zat deze balk eronder
+      padding: EdgeInsets.fromLTRB(12, 4, 12, 10 + math.max(MediaQuery.viewPaddingOf(context).bottom, MediaQuery.paddingOf(context).bottom)),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: frame),
+          borderRadius: BorderRadius.circular(22),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: dark ? 0.95 : 0.16),
+              blurRadius: 48,
+              offset: const Offset(0, 24),
+              spreadRadius: -12,
+            ),
+          ],
+        ),
+        child: Container(
+          margin: const EdgeInsets.all(1),
+          padding: const EdgeInsets.all(5),
           height: 66,
+          decoration: BoxDecoration(color: dark ? const Color(0xFF0E0F12) : p.surface, borderRadius: BorderRadius.circular(21)),
           child: Row(
             children: [
               tab(items[0]),
@@ -594,7 +648,7 @@ class _PhoneBar extends StatelessWidget {
   }
 }
 
-/// Zijbalk op een pc: logo, de vijf tabbladen met hun naam, snelkoppelingen, en onderaan je level en reeks.
+/// Zijbalk op een pc: logo, de vier tabbladen met hun naam, snelkoppelingen, en onderaan je level en reeks.
 class _SideBar extends StatelessWidget {
   const _SideBar({
     required this.items,
@@ -675,7 +729,7 @@ class _SideBar extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(14),
-                  onTap: () => onSelect(4),
+                  onTap: () => onSelect(3),
                   child: Padding(
                     padding: const EdgeInsets.all(10),
                     child: Row(
@@ -701,7 +755,7 @@ class _SideBar extends StatelessWidget {
                             ],
                           ),
                         ),
-                        if (streak > 0) const Icon(Icons.local_fire_department_rounded, color: Color(0xFFFF8A00), size: 20),
+                        if (streak > 0) Icon(Icons.local_fire_department_rounded, color: p.brand, size: 20),
                       ],
                     ),
                   ),
@@ -729,7 +783,7 @@ class _SideItem extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 1.5),
       child: Material(
-        color: selected ? p.sunken : Colors.transparent,
+        color: selected ? p.ink.withValues(alpha: 0.06) : Colors.transparent,
         borderRadius: BorderRadius.circular(10),
         child: InkWell(
           borderRadius: BorderRadius.circular(10),
@@ -738,7 +792,17 @@ class _SideItem extends StatelessWidget {
             height: small ? 38 : 44,
             child: Row(
               children: [
-                const SizedBox(width: 12),
+                // Actief: een koraal streepje links, zoals het streepje in de tabbalk van PulseMatrix
+                Container(
+                  width: 2,
+                  height: 16,
+                  decoration: BoxDecoration(
+                    color: selected ? p.brand : Colors.transparent,
+                    borderRadius: BorderRadius.circular(2),
+                    boxShadow: selected ? [BoxShadow(color: p.brand.withValues(alpha: 0.7), blurRadius: 8)] : null,
+                  ),
+                ),
+                const SizedBox(width: 10),
                 IconTheme(
                   data: IconThemeData(size: small ? 20 : 22, color: selected ? p.ink : p.ink2),
                   child: icon,

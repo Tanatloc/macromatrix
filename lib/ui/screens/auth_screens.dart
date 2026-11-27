@@ -16,6 +16,7 @@ import '../../nutrition/targets.dart';
 import '../../platform/platform.dart' show askPersistentStorage, reloadApp, saveTextFile;
 import '../../state/app_state.dart';
 import '../../sync/account.dart';
+import '../../sync/backend.dart';
 import '../../sync/update_check.dart';
 import '../shell.dart';
 import '../theme.dart';
@@ -23,6 +24,7 @@ import '../widgets/account_card.dart' show signOutAsking;
 import '../widgets/activity_ask.dart';
 import '../widgets/kit.dart';
 import '../widgets/logo.dart';
+import 'self_host_screen.dart';
 import '../../i18n.dart';
 import '../widgets/number_input.dart';
 
@@ -133,7 +135,7 @@ class _GateMessage extends StatelessWidget {
                             width: 56,
                             height: 56,
                             decoration: BoxDecoration(color: p.brandSoft, borderRadius: BorderRadius.circular(16)),
-                            child: Icon(icon, size: 28, color: p.brand),
+                            child: Icon(icon, size: 28, color: p.ink2),
                           ),
                   ),
                   const SizedBox(height: 20),
@@ -143,7 +145,11 @@ class _GateMessage extends StatelessWidget {
                     style: TextStyle(fontSize: 22, height: 1.2, fontWeight: FontWeight.w600, color: p.ink),
                   ),
                   const SizedBox(height: 10),
-                  Text(text, textAlign: TextAlign.center, style: TextStyle(fontSize: 15, height: 1.5, color: p.ink2)),
+                  Text(
+                    text,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 15, height: 1.5, color: p.ink2),
+                  ),
                   if (children.isNotEmpty) const SizedBox(height: 24),
                   ...children,
                 ],
@@ -376,7 +382,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     if (!_handledStart && (start == 'register' || start == 'login')) {
       _handledStart = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) Navigator.of(context).push(MaterialPageRoute(builder: (_) => AuthScreen(register: start == 'register')));
+        if (mounted) openCloudAuth(context, register: start == 'register');
       });
     }
   }
@@ -384,7 +390,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   @override
   Widget build(BuildContext context) {
     final p = context.pal;
-    final pending = context.select<Account, String?>((a) => a.pendingConfirmation);
     Widget point(IconData icon, String title, String text) => Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Row(
@@ -394,7 +399,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             width: 40,
             height: 40,
             decoration: BoxDecoration(color: p.brandSoft, borderRadius: BorderRadius.circular(12)),
-            child: Icon(icon, size: 20, color: p.brand),
+            child: Icon(icon, size: 20, color: p.ink2),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -460,84 +465,37 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     Icons.public_rounded,
                     tr('European data first', 'Europese gegevens eerst'),
                     tr(
-                      'Basic foods from seven official European and US databases, branded products via Open Food Facts.',
-                      'Basisproducten uit zeven officiële Europese en Amerikaanse databanken, merkproducten via Open Food Facts.',
+                      'Basic foods from official European and US tables, built into the app: searching works offline.',
+                      'Basisproducten uit officiële Europese en Amerikaanse tabellen, in de app zelf: zoeken werkt zonder internet.',
                     ),
                   ),
                   point(
-                    Icons.devices_rounded,
-                    tr('On all your devices', 'Op al je toestellen'),
-                    tr(
-                      'Your account keeps your phone, computer and the web version in sync. Works offline too.',
-                      'Je account houdt je gsm, pc en de webversie gelijk. Werkt ook zonder internet.',
-                    ),
+                    Icons.shield_outlined,
+                    tr('Your data, your choice', 'Jouw gegevens, jouw keuze'),
+                    Backend.selfHostedWeb
+                        ? tr(
+                            'Your data stays on this server: nothing goes anywhere else. No ads, no tracking.',
+                            'Je gegevens blijven op deze server: er gaat niets naar ergens anders. Geen reclame, geen tracking.',
+                          )
+                        : tr(
+                            'Keep everything on this device, sync through your own server, or use the MacroMatrix cloud. No ads, no tracking.',
+                            'Hou alles op dit toestel, synchroniseer via je eigen server, of gebruik de MacroMatrix-cloud. Geen reclame, geen tracking.',
+                          ),
                   ),
                   const SizedBox(height: 20),
-                  // Een registratie die nog op de code uit de mail wacht: meteen afmaken, niet opnieuw beginnen (NW-6)
-                  if (pending != null) ...[
-                    Container(
-                      key: const ValueKey('pending-confirm'),
-                      padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
-                      decoration: BoxDecoration(color: p.brandSoft, borderRadius: BorderRadius.circular(14)),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            tr('Code from the email ready?', 'Code uit de mail bij de hand?'),
-                            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: p.ink),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            tr('Your account for $pending is waiting to be confirmed.', 'Je account voor $pending wacht nog op je bevestiging.'),
-                            style: TextStyle(fontSize: 13.5, height: 1.45, color: p.ink2),
-                          ),
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: TextButton(
-                              onPressed: () =>
-                                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => AuthScreen(register: true, confirmEmail: pending))),
-                              child: Text(tr('Confirm your account', 'Bevestig je account')),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                  ],
-                  FilledButton(
-                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-                    onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AuthScreen(register: true))),
-                    child: Text(tr('Create account', 'Account aanmaken')),
-                  ),
-                  const SizedBox(height: 10),
-                  OutlinedButton(
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(52),
-                      textStyle: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600),
-                    ),
-                    onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AuthScreen(register: false))),
-                    child: Text(tr('Log in', 'Inloggen')),
-                  ),
-                  // Zonder account: in de app (gsm, pc) en in de browser. Wat dat betekent staat er meteen onder, vóór
-                  // je kiest, in plaats van in een apart venster erna (eerste-maaltijdmeting 25-10).
-                  const SizedBox(height: 6),
-                  TextButton(onPressed: () => withoutAccount(context), child: Text(tr('Use without an account', 'Gebruiken zonder account'))),
-                  Text(
-                    guestNote,
-                    key: const ValueKey('guest-note'),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 12.5, height: 1.4, color: p.ink3),
-                  ),
+                  ..._choices(context),
                   const SizedBox(height: 12),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: 4,
-                    children: [
-                      TextButton(onPressed: () => openPage(aboutPagePath), child: Text(tr('More about the app', 'Meer over de app'))),
-                      TextButton(onPressed: () => openPage('/privacy/'), child: const Text('Privacy')),
-                      TextButton(onPressed: () => openPage('/terms/'), child: Text(tr('Terms', 'Voorwaarden'))),
-                    ],
-                  ),
+                  // De pagina's van macromatrix.eu; de webapp van een eigen server heeft ze niet
+                  if (!Backend.selfHostedWeb)
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 4,
+                      children: [
+                        TextButton(onPressed: () => openPage(aboutPagePath), child: Text(tr('More about the app', 'Meer over de app'))),
+                        TextButton(onPressed: () => openPage('/privacy/'), child: const Text('Privacy')),
+                        TextButton(onPressed: () => openPage('/terms/'), child: Text(tr('Terms', 'Voorwaarden'))),
+                      ],
+                    ),
                 ],
               ),
             ),
@@ -545,6 +503,121 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
         ),
       ),
     );
+  }
+
+  /// De drie keuzes: alleen op dit toestel (eerst, de standaard), je eigen server, of de MacroMatrix-cloud.
+  List<Widget> _choices(BuildContext context) {
+    final p = context.pal;
+    final caption = TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, letterSpacing: 0.2, color: p.ink3);
+    const tall = Size.fromHeight(52);
+    // De webapp van een eigen server: account op deze server, of zonder account
+    if (Backend.selfHostedWeb) {
+      return [
+        FilledButton(
+          style: FilledButton.styleFrom(minimumSize: tall),
+          onPressed: () => openSelfHostedAuth(context, register: true),
+          child: Text(tr('Create account', 'Account aanmaken')),
+        ),
+        const SizedBox(height: 10),
+        OutlinedButton(
+          style: OutlinedButton.styleFrom(minimumSize: tall),
+          onPressed: () => openSelfHostedAuth(context, register: false),
+          child: Text(tr('Log in', 'Inloggen')),
+        ),
+        const SizedBox(height: 6),
+        TextButton(onPressed: () => withoutAccount(context), child: Text(tr('Use without an account', 'Gebruiken zonder account'))),
+        Text(
+          guestNote,
+          key: const ValueKey('guest-note'),
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 12.5, height: 1.4, color: p.ink3),
+        ),
+      ];
+    }
+    final pending = context.select<Account, String?>((a) => a.pendingConfirmation);
+    return [
+      FilledButton(
+        key: const ValueKey('start-device'),
+        style: FilledButton.styleFrom(minimumSize: tall),
+        onPressed: () => withoutAccount(context),
+        child: Text(tr('Use without an account', 'Gebruiken zonder account')),
+      ),
+      const SizedBox(height: 6),
+      Text(
+        guestNote,
+        key: const ValueKey('guest-note'),
+        textAlign: TextAlign.center,
+        style: TextStyle(fontSize: 12.5, height: 1.4, color: p.ink3),
+      ),
+      const SizedBox(height: 24),
+      Text(tr('OR SYNC BETWEEN YOUR DEVICES', 'OF SYNCHRONISEER TUSSEN JE TOESTELLEN'), textAlign: TextAlign.center, style: caption),
+      const SizedBox(height: 10),
+      OutlinedButton.icon(
+        key: const ValueKey('start-self-hosted'),
+        style: OutlinedButton.styleFrom(minimumSize: tall),
+        icon: const Icon(Icons.dns_outlined, size: 20),
+        onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SelfHostScreen())),
+        label: Text(tr('Your own server', 'Je eigen server')),
+      ),
+      if (Backend.cloudAvailable || pending != null) ...[
+        const SizedBox(height: 10),
+        Text(
+          tr('MacroMatrix cloud', 'MacroMatrix-cloud'),
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 13, color: p.ink2),
+        ),
+        const SizedBox(height: 6),
+        // Een registratie die nog op de code uit de mail wacht: meteen afmaken, niet opnieuw beginnen (NW-6)
+        if (pending != null) ...[
+          Container(
+            key: const ValueKey('pending-confirm'),
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
+            decoration: BoxDecoration(color: p.brandSoft, borderRadius: BorderRadius.circular(14)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  tr('Code from the email ready?', 'Code uit de mail bij de hand?'),
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: p.ink),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  tr('Your account for $pending is waiting to be confirmed.', 'Je account voor $pending wacht nog op je bevestiging.'),
+                  style: TextStyle(fontSize: 13.5, height: 1.45, color: p.ink2),
+                ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: () => openCloudAuth(context, register: true, confirmEmail: pending),
+                    child: Text(tr('Confirm your account', 'Bevestig je account')),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton(
+                style: OutlinedButton.styleFrom(minimumSize: tall),
+                onPressed: () => openCloudAuth(context, register: true),
+                child: Text(tr('Create account', 'Account aanmaken')),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: OutlinedButton(
+                style: OutlinedButton.styleFrom(minimumSize: tall),
+                onPressed: () => openCloudAuth(context, register: false),
+                child: Text(tr('Log in', 'Inloggen')),
+              ),
+            ),
+          ],
+        ),
+      ],
+    ];
   }
 }
 
@@ -691,7 +764,7 @@ class _AuthScreenState extends State<AuthScreen> {
       case _Step.register:
         final problem =
             _check(password: true, twice: true) ??
-            (_terms
+            (_terms || Backend.selfHosted
                 ? null
                 : (
                     tr(
@@ -703,6 +776,8 @@ class _AuthScreenState extends State<AuthScreen> {
         if (problem != null) return setState(() => _fieldError = problem);
         var isNew = true;
         if (await _run(() async => isNew = await a.signUp(_email.text, _password.text))) {
+          // Eigen server: geen code per mail, je bent meteen ingelogd
+          if (a.signedIn) return _done();
           if (isNew) {
             // Onthouden: ga je terug of sluit je de app, dan biedt het welkomscherm aan om de code nog in te vullen
             a.setPendingConfirmation(_email.text);
@@ -837,13 +912,22 @@ class _AuthScreenState extends State<AuthScreen> {
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Icon(Icons.info_outline_rounded, size: 20, color: p.brand),
+                              Icon(Icons.info_outline_rounded, size: 20, color: p.ink2),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(_info!, style: TextStyle(fontSize: 14, height: 1.45, color: p.ink)),
                               ),
                             ],
                           ),
+                        )
+                      else if ((_step == _Step.register || _step == _Step.login) && Backend.selfHosted)
+                        Text(
+                          tr(
+                            'On your own server ${Backend.selfUrl}. The email address is only your login name there: nothing is ever sent to it.',
+                            'Op je eigen server ${Backend.selfUrl}. Het e-mailadres is daar alleen je inlognaam: er wordt nooit iets naartoe gestuurd.',
+                          ),
+                          key: const ValueKey('auth-self-hosted'),
+                          style: TextStyle(fontSize: 14, height: 1.5, color: p.ink2),
                         )
                       else if (_step == _Step.register)
                         Text(
@@ -942,7 +1026,8 @@ class _AuthScreenState extends State<AuthScreen> {
                         ),
                         const SizedBox(height: 10),
                       ],
-                      if (_step == _Step.register)
+                      // De voorwaarden van de MacroMatrix-cloud gelden niet voor je eigen server
+                      if (_step == _Step.register && !Backend.selfHosted)
                         InkWell(
                           borderRadius: BorderRadius.circular(8),
                           onTap: () => _tickTerms(!_terms),
@@ -1039,7 +1124,11 @@ class _AuthScreenState extends State<AuthScreen> {
     return switch (_step) {
       _Step.register => [link(tr('I already have an account', 'Ik heb al een account'), () => _go(_Step.login))],
       _Step.login => [
-        link(tr('Forgot password?', 'Wachtwoord vergeten?'), () => _go(_Step.forgot)),
+        // Eigen server: geen mail, de beheerder zet een nieuw wachtwoord (server/selfhost/admin.mjs)
+        if (Backend.selfHosted)
+          link(tr('Forgot password?', 'Wachtwoord vergeten?'), () => setState(() => _info = selfHostedForgotText))
+        else
+          link(tr('Forgot password?', 'Wachtwoord vergeten?'), () => _go(_Step.forgot)),
         link(tr('No account yet? Create one', 'Nog geen account? Maak er een'), () => _go(_Step.register)),
       ],
       _Step.confirm => [
@@ -1182,7 +1271,12 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                   const SizedBox(height: 12),
                   Row(
                     children: [
-                      field(tr('Born in', 'Geboren in'), _birth, '', onChanged: (v) => _advance(v, 4, _heightFocus, min: 1900, max: DateTime.now().year - 18.0)),
+                      field(
+                        tr('Born in', 'Geboren in'),
+                        _birth,
+                        '',
+                        onChanged: (v) => _advance(v, 4, _heightFocus, min: 1900, max: DateTime.now().year - 18.0),
+                      ),
                       const SizedBox(width: 10),
                       field(
                         tr('Height', 'Lengte'),
@@ -1246,6 +1340,79 @@ String get guestNote => runsOnWeb
         'Saved on this device only. Add an account anytime; what you logged comes along.',
         'Alleen bewaard op dit toestel. Een account kan altijd later; wat je logde, gaat mee.',
       );
+
+/// Een server kiezen en registreren of inloggen. Kom je terug zonder ingelogd te zijn, dan geldt weer wat er stond:
+/// een gast wordt nooit stilletjes een cloudgebruiker (en de app praat dan niet met macromatrix.eu).
+Future<void> tryServer(BuildContext context, Storage storage, Widget screen, {String? url}) async {
+  final a = context.read<Account>();
+  final before = (Backend.storage, Backend.selfUrl);
+  if (!a.signedIn) {
+    Backend.choose(a.db, storage, url: url);
+    a.serverChanged();
+  }
+  await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+  if (!a.signedIn && Backend.storage != before.$1 && !Backend.selfHostedWeb) {
+    Backend.choose(a.db, before.$1, url: before.$2);
+    a.serverChanged();
+  }
+}
+
+/// Registreren of inloggen in de MacroMatrix-cloud.
+void openCloudAuth(BuildContext context, {required bool register, String? confirmEmail}) =>
+    unawaited(tryServer(context, Storage.cloud, AuthScreen(register: register, confirmEmail: confirmEmail)));
+
+/// Registreren of inloggen op de server van deze webapp (de Docker-versie).
+void openSelfHostedAuth(BuildContext context, {required bool register}) =>
+    unawaited(tryServer(context, Storage.selfHosted, AuthScreen(register: register)));
+
+/// Een account maken of inloggen vanuit de app (gast): op de server van deze webapp, of de keuze eigen server/cloud.
+void openAccountChoice(BuildContext context, {required bool register}) {
+  if (Backend.selfHostedWeb) return openSelfHostedAuth(context, register: register);
+  if (!Backend.cloudAvailable) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SelfHostScreen()));
+    return;
+  }
+  showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    builder: (ctx) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            key: const ValueKey('choice-self-hosted'),
+            leading: const Icon(Icons.dns_outlined),
+            title: Text(tr('Your own server', 'Je eigen server')),
+            subtitle: Text(tr('Your data only goes to a server you run yourself.', 'Je gegevens gaan alleen naar een server die je zelf draait.')),
+            onTap: () {
+              Navigator.pop(ctx);
+              Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SelfHostScreen()));
+            },
+          ),
+          ListTile(
+            key: const ValueKey('choice-cloud'),
+            leading: const Icon(Icons.cloud_outlined),
+            title: Text(tr('MacroMatrix cloud', 'MacroMatrix-cloud')),
+            subtitle: Text(tr('Hosted in the EU, with the extras (AI, supporter).', 'Gehost in de EU, met de extra\'s (AI, supporter).')),
+            onTap: () {
+              Navigator.pop(ctx);
+              openCloudAuth(context, register: register);
+            },
+          ),
+          const SizedBox(height: 8),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Wachtwoord vergeten op een eigen server: er is geen mail, de beheerder zet een tijdelijk wachtwoord.
+String get selfHostedForgotText => tr(
+  'Your own server sends no email. Ask whoever runs it to set a temporary password with: '
+      'docker compose exec macromatrix node selfhost/admin.mjs reset-password <your email>',
+  'Je eigen server stuurt geen mail. Vraag wie hem beheert om een tijdelijk wachtwoord te zetten met: '
+      'docker compose exec macromatrix node selfhost/admin.mjs reset-password <je e-mailadres>',
+);
 
 /// Bewust zonder account beginnen: de uitleg ([guestNote]) staat al onder de knop, dus meteen verder. Vraag de
 /// browser om de gegevens niet zelf op te ruimen. Meer uitleg (geen synchronisatie, vrienden of foto's) staat in

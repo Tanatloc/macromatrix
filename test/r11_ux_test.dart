@@ -95,20 +95,20 @@ void main() {
   });
 
   group('thema (NW-8, NW-16)', () {
-    test('standaard licht, tot je zelf kiest', () {
+    test('standaard donker, tot je zelf kiest', () {
       final s = AppState(foods: foods, user: UserDb(sqlite3.openInMemory()));
-      expect(s.themeMode, 'light');
+      expect(s.themeMode, 'dark');
       s.setThemeMode('system');
       expect(s.themeMode, 'system');
     });
 
-    testWidgets('de eerste stap zegt "Last step"; het thema is licht zonder vraag', (tester) async {
+    testWidgets('de eerste stap zegt "Last step"; het thema is donker zonder vraag', (tester) async {
       final (s, _) = await pump(tester, const ProfileSetupScreen());
       expect(find.text('Step 2 of 2'.toUpperCase()), findsNothing);
       expect(find.textContaining(RegExp('last step', caseSensitive: false)), findsOneWidget);
       // Geen themakeuze meer in de eerste stap (eerste-maaltijdmeting 25-10): in Instellingen → Weergave
       expect(find.byWidgetPredicate((w) => w is Segmented<String>), findsNothing);
-      expect(s.themeMode, 'light');
+      expect(s.themeMode, 'dark');
     });
   });
 
@@ -232,7 +232,7 @@ void main() {
           child: MaterialApp(theme: buildTheme(Brightness.light), home: const WelcomeScreen()),
         ),
       );
-      await tester.tap(find.widgetWithText(FilledButton, 'Create account'));
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Create account'));
       await tester.pumpAndSettle();
       await tester.enterText(field('Email address'), 'nieuw@example.com');
       await tester.enterText(field('Password'), 'geheim123');

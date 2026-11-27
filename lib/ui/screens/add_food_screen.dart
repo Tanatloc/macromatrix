@@ -26,6 +26,7 @@ import 'scan_screen.dart';
 import '../widgets/quick_log.dart';
 import '../../i18n.dart';
 import '../widgets/undo.dart';
+import '../../sync/backend.dart';
 
 enum _Scope {
   all('All', 'Alles'),
@@ -160,6 +161,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   }
 
   Future<void> _searchOnline(String q) async {
+    if (!Backend.onlineProducts) return;
     setState(() {
       _loadingOnline = true;
       _error = null;
@@ -211,10 +213,15 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       builder: (ctx) => AlertDialog(
         title: Text(tr('Product not found', 'Product niet gevonden')),
         content: Text(
-          tr(
-            'Barcode $code is not in Open Food Facts, or has no nutrition values. Scan the nutrition label, or enter it yourself from the packaging.',
-            'Barcode $code staat niet in Open Food Facts, of zonder voedingswaarden. Scan het etiket met de voedingswaarden, of vul het zelf in met de gegevens van de verpakking.',
-          ),
+          !Backend.onlineProducts
+              ? tr(
+                  'Barcode $code is not among your products yet. Enter it once from the packaging; next time the scan finds it.',
+                  'Barcode $code staat nog niet bij je producten. Vul het één keer in met de gegevens van de verpakking; de volgende keer vindt de scan het.',
+                )
+              : tr(
+                  'Barcode $code is not in Open Food Facts, or has no nutrition values. Scan the nutrition label, or enter it yourself from the packaging.',
+                  'Barcode $code staat niet in Open Food Facts, of zonder voedingswaarden. Scan het etiket met de voedingswaarden, of vul het zelf in met de gegevens van de verpakking.',
+                ),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Cancel', 'Annuleren'))),
@@ -226,14 +233,16 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
             },
             child: Text(tr('Enter it yourself', 'Zelf invullen')),
           ),
-          FilledButton(
-            key: const ValueKey('not-found-scan-label'),
-            onPressed: () {
-              Navigator.pop(ctx);
-              _scanLabel(code);
-            },
-            child: Text(tr('Scan the label', 'Etiket scannen')),
-          ),
+          // Het etiket lezen is AI in de cloud
+          if (Backend.cloud)
+            FilledButton(
+              key: const ValueKey('not-found-scan-label'),
+              onPressed: () {
+                Navigator.pop(ctx);
+                _scanLabel(code);
+              },
+              child: Text(tr('Scan the label', 'Etiket scannen')),
+            ),
         ],
       ),
     );
@@ -461,7 +470,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                       itemBuilder: (_) => [
                         PopupMenuItem(value: 'custom', child: Text(tr('Own product (from the label)', 'Eigen product (van het etiket)'))),
                         if (!widget.pickOnly) PopupMenuItem(value: 'recipe', child: Text(tr('New recipe', 'Nieuw recept'))),
-                        if (!widget.pickOnly) PopupMenuItem(value: 'import', child: Text(tr('Import recipe', 'Recept importeren'))),
+                        if (!widget.pickOnly && Backend.cloud) PopupMenuItem(value: 'import', child: Text(tr('Import recipe', 'Recept importeren'))),
                       ],
                     ),
                   ],
@@ -533,7 +542,8 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                   children: [
                     for (final sc in _Scope.values)
-                      if (!(widget.pickOnly && !widget.forPlan && sc == _Scope.recipes))
+                      // Zonder merkproducten online geen tabje Merken
+                      if (!(widget.pickOnly && !widget.forPlan && sc == _Scope.recipes) && (sc != _Scope.brands || Backend.onlineProducts))
                         Padding(
                           padding: const EdgeInsets.only(right: 6),
                           child: PillChip(label: sc.label, selected: _scope == sc, onTap: () => _setScope(sc)),
@@ -613,15 +623,18 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                                   label: Text(tr('New recipe', 'Nieuw recept')),
                                 ),
                               ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: OutlinedButton.icon(
-                                  key: const ValueKey('recipes-import'),
-                                  onPressed: _importRecipe,
-                                  icon: const Icon(Icons.download_rounded, size: 18),
-                                  label: Text(tr('Import recipe', 'Recept importeren')),
+                              // Recepten importeren gebeurt in de cloud
+                              if (Backend.cloud) ...[
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: OutlinedButton.icon(
+                                    key: const ValueKey('recipes-import'),
+                                    onPressed: _importRecipe,
+                                    icon: const Icon(Icons.download_rounded, size: 18),
+                                    label: Text(tr('Import recipe', 'Recept importeren')),
+                                  ),
                                 ),
-                              ),
+                              ],
                             ],
                           ),
                         ),
@@ -663,7 +676,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                             _ => tr('Nothing found in the built-in database.', 'Niets gevonden in de ingebouwde database.'),
                           }, style: TextStyle(color: p.ink2)),
                         ),
-                      if (_scope == _Scope.all) ...[
+                      if (_scope == _Scope.all && Backend.onlineProducts) ...[
                         if (_online == null)
                           Padding(
                             padding: const EdgeInsets.only(top: 4),

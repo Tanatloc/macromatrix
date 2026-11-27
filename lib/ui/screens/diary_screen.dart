@@ -573,9 +573,7 @@ class _DesktopDiary extends StatelessWidget {
             if (!empty && s.isToday && s.suggestion != null) ...[const SizedBox(height: 16), _SuggestionCard(suggestion: s.suggestion!)],
           ];
           // Rechts: eerst hoe je dag ervoor staat, dan de inzichten
-          final summary = <Widget>[
-            if (empty) const _BudgetCard() else const _EnergyCard(),
-          ];
+          final summary = <Widget>[if (empty) const _BudgetCard() else const _EnergyCard()];
           final insights = <Widget>[
             if (!empty) ...[const _ForTodayCard(), gap, _ShortfallCard(onOpenNutrients: onOpenNutrients), gap, _WeekCard(onOpen: onOpenWeek)],
           ];
@@ -773,7 +771,7 @@ class _ProfileHint extends StatelessWidget {
       onTap: onOpenProfile,
       child: Row(
         children: [
-          Icon(Icons.tune_rounded, color: p.brand),
+          Icon(Icons.tune_rounded, color: p.ink2),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -944,11 +942,17 @@ class _EnergyCard extends StatelessWidget {
               else if (s.targets['free_sugars']?.upper != null)
                 ('free_sugars', tr('Free sugars', 'Vrije suikers')),
           ])
-            _MacroLine(name: name, amount: s.totals[key], target: s.targets[key], color: key.contains('sugars') ? p.macro('carbs') : p.macro(key), remaining: remaining),
+            _MacroLine(
+              name: name,
+              amount: s.totals[key],
+              target: s.targets[key],
+              color: key.contains('sugars') ? p.macro('carbs') : p.macro(key),
+              remaining: remaining,
+            ),
         ],
       ],
     );
-    return bare ? body : Panel(padding: const EdgeInsets.fromLTRB(18, 18, 18, 16), child: body);
+    return bare ? body : Panel(hero: true, padding: const EdgeInsets.fromLTRB(18, 18, 18, 16), child: body);
   }
 }
 
@@ -1006,11 +1010,7 @@ class _MacroLine extends StatelessWidget {
                           text: over ? '+${fmtInt(amount - goal)}' : fmtInt(goal - amount),
                           style: TextStyle(color: tooMuch ? p.high : p.ink, fontWeight: FontWeight.w500),
                         ),
-                        TextSpan(
-                          text: over
-                              ? (tooMuch ? tr(' g over', ' g te veel') : tr(' g extra', ' g extra'))
-                              : tr(' g to go', ' g nog'),
-                        ),
+                        TextSpan(text: over ? (tooMuch ? tr(' g over', ' g te veel') : tr(' g extra', ' g extra')) : tr(' g to go', ' g nog')),
                       ],
                     )
                   : TextSpan(
@@ -1127,7 +1127,7 @@ class _SuggestionCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.auto_awesome_outlined, size: 13, color: p.brand),
+              Icon(Icons.auto_awesome_outlined, size: 13, color: p.ink2),
               const SizedBox(width: 6),
               Eyebrow(
                 x.mine ? tr('Biggest win · from what you eat', 'Grootste winst · uit wat je eet') : tr('Biggest win today', 'Grootste winst vandaag'),
@@ -1275,10 +1275,7 @@ class _WeekCard extends StatelessWidget {
                   values: protein,
                   target: proteinGoal,
                   color: p.protein,
-                  note: tr(
-                    'Goal $proteinGoalText · $proteinOk of $logged days',
-                    'Doel $proteinGoalText · $proteinOk van $logged dagen',
-                  ),
+                  note: tr('Goal $proteinGoalText · $proteinOk of $logged days', 'Doel $proteinGoalText · $proteinOk van $logged dagen'),
                 ),
               ),
             ],
@@ -1357,13 +1354,30 @@ class _SparkPainter extends CustomPainter {
     }
     final path = Path();
     var started = false;
-    Offset? last;
+    Offset? first, last;
     for (final (i, v) in values.indexed) {
       if (v == null) continue;
       final o = Offset(i * step, y(v));
       started ? path.lineTo(o.dx, o.dy) : path.moveTo(o.dx, o.dy);
       started = true;
+      first ??= o;
       last = o;
+    }
+    // Zachte verloopvulling onder de lijn (de grafiekstijl van PulseMatrix)
+    if (first != null && last != null && last != first) {
+      final area = Path.from(path)
+        ..lineTo(last.dx, size.height)
+        ..lineTo(first.dx, size.height)
+        ..close();
+      canvas.drawPath(
+        area,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [color.withValues(alpha: 0.22), color.withValues(alpha: 0)],
+          ).createShader(Offset.zero & size),
+      );
     }
     canvas.drawPath(
       path,
@@ -1744,7 +1758,7 @@ class _EntryRow extends StatelessWidget {
         color: p.brandSoft,
         alignment: Alignment.centerLeft,
         padding: const EdgeInsets.only(left: 20),
-        child: Icon(Icons.more_horiz_rounded, color: p.brand),
+        child: Icon(Icons.more_horiz_rounded, color: p.ink3),
       ),
       secondaryBackground: Container(
         color: p.highSoft,
@@ -1878,7 +1892,9 @@ Future<void> addExercise(BuildContext context) async {
                           selected: base?.id == e.id,
                           showCheckmark: false,
                           label: Text(
-                            e.minutes == null ? '${exerciseNameInLang(e.name)} · ${fmtInt(e.kcal)} kcal' : '${exerciseNameInLang(e.name)} · ${fmtNum(e.minutes!, 0)} min',
+                            e.minutes == null
+                                ? '${exerciseNameInLang(e.name)} · ${fmtInt(e.kcal)} kcal'
+                                : '${exerciseNameInLang(e.name)} · ${fmtNum(e.minutes!, 0)} min',
                             overflow: TextOverflow.ellipsis,
                           ),
                           onSelected: (_) => fillFrom(e),
@@ -2019,7 +2035,7 @@ class _ExerciseCard extends StatelessWidget {
               trailing: s.burnedKcal > 0
                   ? Text(
                       '${fmtInt(s.burnedKcal)} kcal',
-                      style: numStyle(13, weight: FontWeight.w500, color: p.brand),
+                      style: numStyle(13, weight: FontWeight.w500, color: p.ink),
                     )
                   : null,
             ),
@@ -2237,7 +2253,7 @@ class _PlanCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.event_note_outlined, size: 20, color: p.brand),
+              Icon(Icons.event_note_outlined, size: 20, color: p.ink2),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -2350,8 +2366,8 @@ class _UsualStrip extends StatelessWidget {
   }
 }
 
-/// Je reeks naast de titel: oranje vlam met het aantal dagen. Grijs en omlijnd als je vandaag nog niets
-/// logde en je reeks vanavond zou eindigen.
+/// Je reeks naast de titel: koraal vlam met het aantal dagen in een pil (de statuspil van PulseMatrix). Grijs en
+/// omlijnd als je vandaag nog niets logde en je reeks vanavond zou eindigen.
 class StreakFlame extends StatelessWidget {
   const StreakFlame({super.key});
 
@@ -2369,26 +2385,27 @@ class StreakFlame extends StatelessWidget {
       message: [
         tr('You logged ${streak.current} days in a row.', 'Je logde ${streak.current} dagen op rij.'),
         if (atRisk)
-          tr('You haven\'t logged anything today yet. Log something today to keep your streak.', 'Je logde vandaag nog niets. Log vandaag iets om je reeks te houden.')
+          tr(
+            'You haven\'t logged anything today yet. Log something today to keep your streak.',
+            'Je logde vandaag nog niets. Log vandaag iets om je reeks te houden.',
+          )
         else
           tr('Log something every day to keep it going.', 'Log elke dag iets om ze te houden.'),
         tr('Longest streak: ${streak.longest} days.', 'Langste reeks: ${streak.longest} dagen.'),
       ].join('\n\n'),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(8, 4, 11, 4),
+        padding: const EdgeInsets.fromLTRB(7, 3, 10, 3),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
-          gradient: atRisk ? null : const LinearGradient(colors: [Color(0xFFFF8A00), Color(0xFFE5482D)]),
-          color: atRisk ? p.surface2 : null,
-          border: atRisk ? Border.all(color: p.carbs, width: 1.5) : null,
-          boxShadow: atRisk ? null : [BoxShadow(color: const Color(0xFFFF6A00).withValues(alpha: 0.35), blurRadius: 10, offset: const Offset(0, 3))],
+          color: atRisk ? Colors.transparent : p.brandSoft,
+          border: Border.all(color: atRisk ? p.lineStrong : p.brand.withValues(alpha: 0.45)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.local_fire_department_rounded, size: 20, color: atRisk ? p.carbs : Colors.white),
+            Icon(Icons.local_fire_department_rounded, size: 17, color: atRisk ? p.ink3 : p.brand),
             const SizedBox(width: 3),
-            Text('${streak.current}', style: numStyle(16, color: atRisk ? p.carbs : Colors.white)),
+            Text('${streak.current}', style: numStyle(14.5, color: atRisk ? p.ink2 : p.ink)),
             // Geen uitroepteken meer: dat las als een waarschuwing en paste niet naast twee cijfers. De omlijnde, grijze
             // stijl toont al dat je vandaag nog moet loggen; een tik legt het uit (N39).
           ],
@@ -2531,6 +2548,7 @@ class _SummaryPager extends StatelessWidget {
       _ => _OverviewPage(onOpenProfile: onOpenProfile),
     };
     return Panel(
+      hero: true,
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: GestureDetector(
         behavior: HitTestBehavior.translucent,
@@ -2582,9 +2600,14 @@ class _SummaryPager extends StatelessWidget {
                               const SizedBox(height: 4),
                               AnimatedContainer(
                                 duration: const Duration(milliseconds: 180),
-                                width: i == page ? 22 : 0,
-                                height: 3,
-                                decoration: BoxDecoration(color: p.ink, borderRadius: BorderRadius.circular(2)),
+                                width: i == page ? 18 : 0,
+                                height: 2,
+                                // Koraal met een gloed: hetzelfde streepje als het actieve tabblad onderaan
+                                decoration: BoxDecoration(
+                                  color: p.brand,
+                                  borderRadius: BorderRadius.circular(2),
+                                  boxShadow: [BoxShadow(color: p.brand.withValues(alpha: 0.7), blurRadius: 8)],
+                                ),
                               ),
                             ],
                           ),
@@ -2664,7 +2687,10 @@ class _OverviewPage extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(tr('Energy balance', 'Energiebalans'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: p.ink)),
+              Text(
+                tr('Energy balance', 'Energiebalans'),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: p.ink),
+              ),
               const SizedBox(height: 14),
               const _EnergyCard(bare: true, macros: false),
             ],
@@ -2692,7 +2718,11 @@ class _OverviewPage extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(width: 7, height: 7, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+              Container(
+                width: 7,
+                height: 7,
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+              ),
               const SizedBox(width: 7),
               Expanded(
                 child: Text(
@@ -2702,7 +2732,10 @@ class _OverviewPage extends StatelessWidget {
                   style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: p.ink),
                 ),
               ),
-              Text(value, style: numStyle(12.5, weight: FontWeight.w400, color: remaining && tooMuch ? p.high : p.ink2)),
+              Text(
+                value,
+                style: numStyle(12.5, weight: FontWeight.w400, color: remaining && tooMuch ? p.high : p.ink2),
+              ),
             ],
           ),
           const SizedBox(height: 5),

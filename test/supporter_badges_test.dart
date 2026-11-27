@@ -7,7 +7,7 @@ import 'package:macromatrix/nutrition/badges.dart';
 import 'package:macromatrix/nutrition/supporter.dart';
 import 'package:macromatrix/state/app_state.dart';
 import 'package:macromatrix/sync/account.dart';
-import 'package:macromatrix/sync/friends.dart';
+import 'package:macromatrix/sync/progress.dart';
 import 'package:macromatrix/sync/pro.dart';
 import 'package:macromatrix/sync/supporter_tracker.dart';
 import 'package:macromatrix/ui/screens/pro_screen.dart';
@@ -26,14 +26,14 @@ void _addCustom(AppState s, int n) {
   }
 }
 
-/// Friends met een Pro die (niet) loopt.
-/// In een widgettest ruimt [_end] Friends op (met zijn timer).
-(Friends, Pro) _friends(AppState s, {required bool active}) {
+/// Progress met een Pro die (niet) loopt.
+/// In een widgettest ruimt [_end] Progress op (met zijn timer).
+(Progress, Pro) _friends(AppState s, {required bool active}) {
   final account = Account(s.user, onRemoteChanges: s.reloadFromDisk);
   final server = FakeProRemote();
   final pro = Pro(account, remote: () => server);
   if (active) pro.status = _active(DateTime.now());
-  final f = Friends(s, account, pro: pro);
+  final f = Progress(s, account, pro: pro);
   return (f, pro);
 }
 
@@ -172,7 +172,7 @@ void main() {
     for (final id in ['supporter', 'patron', 'founder']) {
       expect(titleById[id]!.pro, isTrue);
     }
-    expect(titleById['champion']!.pro, isFalse);
+    expect(titleById['explorer']!.pro, isFalse);
   });
 
   test('tracker schrijft pas na de eerste sync, in de instelling en de lokale kopie', () {
@@ -196,7 +196,7 @@ void main() {
     expect(supporterRecordOf(s.user).firstPro, r.firstPro);
   });
 
-  test('Friends: supporterbadges en -titels volgen Pro', () {
+  test('Progress: supporterbadges en -titels volgen Pro', () {
     final s = newState();
     _addCustom(s, 55);
     final (f, pro) = _friends(s, active: false);
@@ -271,7 +271,7 @@ void main() {
     await _end(tester, f);
   });
 
-  Future<Friends> openTitles(WidgetTester tester, bool active) async {
+  Future<Progress> openTitles(WidgetTester tester, bool active) async {
     final s = newState();
     final (f, pro) = _friends(s, active: active);
     await pump(
@@ -311,8 +311,8 @@ void main() {
   });
 }
 
-/// Boom weg en Friends opruimen (de achtergrondtimer), zodat er geen timer meer loopt.
-Future<void> _end(WidgetTester tester, Friends f) async {
+/// Boom weg en Progress opruimen (de achtergrondtimer), zodat er geen timer meer loopt.
+Future<void> _end(WidgetTester tester, Progress f) async {
   await tester.pumpWidget(const SizedBox());
   f.dispose();
 }

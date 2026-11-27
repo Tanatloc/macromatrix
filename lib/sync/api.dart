@@ -8,9 +8,14 @@ import '../data/user_db.dart';
 import 'cloudflare_auth.dart';
 import 'sync_engine.dart';
 
-/// Functies op de server aanroepen (vrienden, battles, Supporter, ...): dezelfde vorm als `SupabaseClient.rpc`, zodat
+/// Functies op de server aanroepen (Supporter, AI-tellers, ...): dezelfde vorm als `SupabaseClient.rpc`, zodat
 /// de rest van de app niet weet of het Supabase of de eigen server is. Fouten zijn [PostgrestException] met de codes
 /// van Postgres (P0001 voor een eigen melding, PGRST202 voor een onbekende functie, ...).
+/// Foutcodes van PostgREST en Postgres voor een ontbrekende functie of tabel: de server kent die functie (nog) niet.
+const _missingCodes = {'PGRST202', 'PGRST205', '42P01', '42883'};
+
+bool isMissingTable(Object e) => e is PostgrestException && _missingCodes.contains(e.code);
+
 abstract class Rpc {
   Future<dynamic> rpc(String fn, {Map<String, dynamic>? params});
 }

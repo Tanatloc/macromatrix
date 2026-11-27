@@ -6,13 +6,11 @@ import 'package:sqlite3/sqlite3.dart';
 import 'package:macromatrix/data/food_db.dart';
 import 'package:macromatrix/data/user_db.dart';
 import 'package:macromatrix/i18n.dart';
-import 'package:macromatrix/labs/lab_report.dart';
 import 'package:macromatrix/platform/reminders.dart';
 import 'package:macromatrix/state/app_state.dart';
 import 'package:macromatrix/sync/account.dart';
-import 'package:macromatrix/sync/friends.dart';
+import 'package:macromatrix/sync/progress.dart';
 import 'package:macromatrix/ui/screens/add_food_screen.dart';
-import 'package:macromatrix/ui/screens/labs_screen.dart';
 import 'package:macromatrix/ui/shell.dart';
 import 'package:macromatrix/ui/theme.dart';
 import 'package:macromatrix/ui/widgets/kit.dart';
@@ -42,7 +40,7 @@ void main() {
           ChangeNotifierProvider.value(value: s),
           ChangeNotifierProvider.value(value: account),
           Provider.value(value: Reminders(s)),
-          ChangeNotifierProvider(create: (_) => Friends(s, account)),
+          ChangeNotifierProvider(create: (_) => Progress(s, account)),
         ],
         child: MaterialApp(theme: buildTheme(Brightness.light), home: const Shell()),
       ),
@@ -79,14 +77,14 @@ void main() {
       await pumpShell(tester, const Size(900, 700));
       await tester.tap(find.text('Meer'));
       await tester.pumpAndSettle();
-      for (final t in ['Orakel', 'Lichaam', 'Bloedwaarden', 'Supplementen', 'Instellingen']) {
+      for (final t in ['Orakel', 'Lichaam', 'Supplementen', 'Instellingen']) {
         expect(find.text(t), findsOneWidget);
       }
       await tester.tap(find.text('Instellingen'));
       await tester.pumpAndSettle();
       expect(find.text('Nieuwe dag begint om'), findsOneWidget);
       // Meer is nu gemarkeerd, niet Profiel
-      expect(tester.widget<NavigationRail>(find.byType(NavigationRail)).selectedIndex, 5);
+      expect(tester.widget<NavigationRail>(find.byType(NavigationRail)).selectedIndex, 4);
     });
 
     testWidgets('andere indeling: geen oude scrollpositie van vroeger', (tester) async {
@@ -144,42 +142,6 @@ void main() {
   });
 
   group('N49 pc zonder aanraakscherm', () {
-    testWidgets('bloedwaarden: verwijderknop in plaats van veeg-tekst', (tester) async {
-      tester.view.physicalSize = const Size(1200, 1600);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      s.saveLabs(
-        DateTime(2026, 2, 3),
-        parseLabReport([
-          ['Fosfor', '-', '0,63', 'mmol/L', '0,810 - 1,450'],
-        ]).values,
-      );
-      await tester.pumpWidget(app(const LabsScreen(), platform: TargetPlatform.linux));
-      await tester.tap(find.text('Fosfor'));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('Veeg een waarde'), findsNothing);
-      await tester.tap(find.byTooltip('Verwijderen'));
-      await tester.pumpAndSettle();
-      expect(s.labResults, isEmpty);
-      expect(find.text('Uitslag verwijderd'), findsOneWidget);
-    });
-
-    testWidgets('bloedwaarden op een gsm: vegen, met de uitleg', (tester) async {
-      tester.view.physicalSize = const Size(400, 1600);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      s.saveLabs(
-        DateTime(2026, 2, 3),
-        parseLabReport([
-          ['Fosfor', '-', '0,63', 'mmol/L', '0,810 - 1,450'],
-        ]).values,
-      );
-      await tester.pumpWidget(app(const LabsScreen(), platform: TargetPlatform.android));
-      await tester.tap(find.text('Fosfor'));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('Veeg een waarde'), findsOneWidget);
-      expect(find.byTooltip('Verwijderen'), findsNothing);
-    });
 
     testWidgets('eten toevoegen: het zoekveld heeft meteen de focus', (tester) async {
       await tester.pumpWidget(app(const AddFoodScreen(meal: Meal.lunch), platform: TargetPlatform.linux));
@@ -235,7 +197,7 @@ void main() {
         ),
       );
       final m = tester.widget<Material>(find.descendant(of: find.byType(PillChip), matching: find.byType(Material)).first);
-      expect((m.shape! as StadiumBorder).side.color, chipEdgeDark);
+      expect((m.shape! as OutlinedBorder).side.color, chipEdgeDark);
     });
   });
 }

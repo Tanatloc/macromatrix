@@ -17,7 +17,6 @@ import 'package:macromatrix/ui/screens/settings_screen.dart';
 import 'package:macromatrix/ui/theme.dart';
 import 'package:macromatrix/data/models.dart';
 import 'package:macromatrix/data/user_db.dart';
-import 'package:macromatrix/labs/lab_report.dart';
 import 'package:macromatrix/sync/sync_engine.dart';
 
 import 'sync_test.dart' show FakeServer;
@@ -36,7 +35,6 @@ UserDb _filled() {
   final bio = db.addBiometric(day: '2026-10-20', type: 'glucose', value: 5.4, time: '07:00');
   db.setBiometricMoment(bio, 'fasting');
   db.addBiometric(day: '2026-10-20', type: 'blood_pressure', value: 120, value2: 80);
-  db.saveLabs('2026-09-01', const [LabValue(name: 'Ferritin', value: 85, unit: 'µg/L', low: 30, high: 400)]);
   db.addExercise(day: '2026-10-20', name: 'Cycling', kcal: 310, minutes: 45);
   db.startFast(DateTime(2026, 10, 20, 20), 16);
   db.saveRepeat(mealIndex: 0, item: _oats, weekdays: 0x7f, startDay: '2026-10-01', id: 'rep-1');
@@ -119,7 +117,6 @@ void main() {
     final json = backupJson(db);
     expect(json, isNot(contains('secret')), reason: 'sessie hoort niet in de back-up');
     expect(before['biometric_moments'], hasLength(1));
-    expect(before['labs'], hasLength(1));
 
     db.wipeUserData();
     expect(db.backupRows('diary'), isEmpty);
@@ -169,7 +166,6 @@ void main() {
       'overrides': {'protein': 140},
     });
     expect(db.note('2026-10-20'), 'My own note');
-    expect(db.labs(), hasLength(1));
 
     // Nog eens samenvoegen geeft geen dubbels
     final (again, _) = db.restoreRows(backup.tables, replace: false);
@@ -210,7 +206,6 @@ void main() {
     expect(b.entriesFor('2026-10-23'), isEmpty, reason: 'vervangen verwijdert ook op het andere toestel');
     expect(b.entriesFor('2026-10-20'), hasLength(1));
     expect(b.setting('profile'), {'weightKg': 78.4, 'heightCm': 182});
-    expect(b.labs(), isEmpty, reason: 'bloedwaarden blijven op het toestel');
   });
 
   group('een fout bestand wordt geweigerd zonder iets te veranderen', () {

@@ -253,17 +253,20 @@ class TimeSeriesChart extends StatelessWidget {
                   LineChartBarData(
                     spots: [for (final (d, v) in trend!) FlSpot(_x(d), v)],
                     color: color,
-                    barWidth: 2.5,
+                    barWidth: 1.75,
                     isCurved: false,
                     dotData: const FlDotData(show: false),
+                    belowBarData: _softFill(color),
                   ),
                 for (final (series, c) in [(points, color), if (second != null) (second!, color.withValues(alpha: 0.55))])
                   LineChartBarData(
                     spots: [for (final (d, v) in series) FlSpot(_x(d), v)],
                     // Met een trendlijn: de metingen als losse, lichte punten zonder lijn ertussen
                     color: trend != null ? Colors.transparent : c,
-                    barWidth: 2.5,
+                    barWidth: 1.75,
                     isCurved: false,
+                    // Dunne lijn met een zachte verloopvulling eronder, zoals de grafieken van PulseMatrix
+                    belowBarData: trend == null && series == points ? _softFill(c) : BarAreaData(show: false),
                     dotData: trend != null
                         ? FlDotData(
                             getDotPainter: (_, _, _, _) =>
@@ -279,4 +282,10 @@ class TimeSeriesChart extends StatelessWidget {
       child: Padding(padding: const EdgeInsets.only(right: 8, top: 8), child: chart),
     );
   }
+
+  /// Verloop van de lijnkleur naar doorzichtig onder een lijn.
+  static BarAreaData _softFill(Color c) => BarAreaData(
+    show: true,
+    gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [c.withValues(alpha: 0.28), c.withValues(alpha: 0)]),
+  );
 }

@@ -384,7 +384,7 @@ class _CoachPanelState extends State<CoachPanel> {
                     borderRadius: BorderRadius.circular(8),
                     child: Row(
                       children: [
-                        Icon(Icons.translate_rounded, size: 16, color: p.brand),
+                        Icon(Icons.translate_rounded, size: 16, color: p.ink2),
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(

@@ -14,7 +14,7 @@ import 'package:supabase/supabase.dart';
 import '../i18n.dart';
 import 'account.dart';
 import 'api.dart';
-import 'challenges.dart' show isMissingTable;
+import 'backend.dart';
 
 /// Stemmen tegelijk per supporter. Moet gelijk zijn aan roadmap_vote() op de server.
 const roadmapVotesMax = 3;
@@ -141,7 +141,7 @@ class Roadmap extends ChangeNotifier {
   RoadmapRemote? get remote {
     if (_remoteFor != null) return _remoteFor();
     final c = account?.api;
-    return c == null || account?.user == null ? null : SupabaseRoadmapRemote(c);
+    return c == null || account?.user == null || !Backend.cloud ? null : SupabaseRoadmapRemote(c);
   }
 
   List<RoadmapItem> items = const [];

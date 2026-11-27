@@ -1,9 +1,7 @@
-/// Uitdagingen: een regel per dag (bv. "minstens 30 g vezels") die je een aantal dagen volhoudt, alleen of met
-/// vrienden.
+/// Uitdagingen: een regel per dag (bv. "minstens 30 g vezels") die je een aantal dagen volhoudt.
 ///
-/// Alles hier is zuivere logica: sjablonen, de beoordeling van één dag en de ranglijst. Welke dagen je gelogd hebt
-/// en hoeveel je at, komt uit het dagboek (zie state/challenge_days.dart). Naar vrienden gaat alleen per dag of je
-/// hem gehaald hebt.
+/// Alles hier is zuivere logica: sjablonen en de beoordeling van één dag. Welke dagen je gelogd hebt en hoeveel je
+/// at, komt uit het dagboek (zie state/challenge_days.dart).
 library;
 
 import '../i18n.dart';
@@ -333,34 +331,4 @@ ChallengeProgress challengeProgress(Challenge c, DateTime today, ChallengeDayInp
       }(),
   ];
   return ChallengeProgress(c, statuses, todayInput: todayInput);
-}
-
-/// Een deelnemer op de ranglijst.
-class ChallengeEntry {
-  const ChallengeEntry({required this.id, required this.name, this.avatar, this.level = 1, required this.met, this.me = false, this.accepted = true});
-  final String id, name;
-  final String? avatar;
-  final int level, met;
-  final bool me, accepted;
-}
-
-/// Ranglijst: aanvaarde deelnemers, meeste gehaalde dagen eerst; gelijk = zelfde plaats (1, 1, 3). Bij een
-/// gelijke stand sta jij bovenaan, daarna op naam.
-List<(int, ChallengeEntry)> rankChallenge(Iterable<ChallengeEntry> entries) {
-  final list =
-      [
-        for (final e in entries)
-          if (e.accepted) e,
-      ]..sort((a, b) {
-        final c = b.met.compareTo(a.met);
-        if (c != 0) return c;
-        if (a.me != b.me) return a.me ? -1 : 1;
-        return a.name.toLowerCase().compareTo(b.name.toLowerCase());
-      });
-  final out = <(int, ChallengeEntry)>[];
-  for (final (i, e) in list.indexed) {
-    final place = i > 0 && list[i - 1].met == e.met ? out[i - 1].$1 : i + 1;
-    out.add((place, e));
-  }
-  return out;
 }

@@ -59,7 +59,7 @@ class _LevelCardState extends State<LevelCard> {
                             style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: pal.ink),
                           ),
                         ),
-                        // Supporter (Pro): hetzelfde badge dat je vrienden naast je naam zien, niet als je titel al Supporter is
+                        // Supporter (Pro): het badge naast je naam, niet als je titel al Supporter is
                         if (showSupporterBadge(supporter: proOf(context)?.supporter ?? false, title: s.title)) ...[
                           const SizedBox(width: 8),
                           const SupporterBadge(),
@@ -104,7 +104,7 @@ class _LevelCardState extends State<LevelCard> {
           const SizedBox(height: 12),
           Row(
             children: [
-              Icon(Icons.auto_awesome_rounded, size: 18, color: pal.brand),
+              Icon(Icons.auto_awesome_rounded, size: 18, color: pal.ink2),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(

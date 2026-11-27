@@ -39,7 +39,7 @@ class BioTip {
 
 final _coffeeTea = RegExp(r'\b(coffee|espresso|cappuccino|latte|tea|koffie|thee|café|thé)\b', caseSensitive: false);
 final _animalIron = RegExp(
-  r'\b(beef|veal|lamb|pork|meat|liver|kidney|chicken|turkey|duck|fish|salmon|tuna|sardine|mackerel|herring|mussel|oyster|clam|shrimp|rund|varken|kip|vis|vlees|lever)\b',
+  r'\b(beef|veal|lamb|pork|meat|liver|kidney(?! beans?)|chicken|turkey|duck|fish|salmon|tuna|sardine|mackerel|herring|mussel|oyster|clam|shrimp|rund|varken|kip|vis|vlees|lever)\b',
   caseSensitive: false,
 );
 final _phytate = RegExp(

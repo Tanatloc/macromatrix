@@ -9,7 +9,7 @@ import 'package:macromatrix/i18n.dart';
 import 'package:macromatrix/nutrition/health.dart';
 import 'package:macromatrix/state/app_state.dart';
 import 'package:macromatrix/sync/account.dart';
-import 'package:macromatrix/sync/friends.dart';
+import 'package:macromatrix/sync/progress.dart';
 import 'package:macromatrix/ui/screens/weekly_report_screen.dart';
 import 'package:macromatrix/ui/theme.dart';
 
@@ -64,7 +64,7 @@ void main() {
       MultiProvider(
         providers: [
           ChangeNotifierProvider.value(value: s),
-          ChangeNotifierProvider(create: (_) => Friends(s, account)),
+          ChangeNotifierProvider(create: (_) => Progress(s, account)),
         ],
         child: MaterialApp(
           theme: buildTheme(Brightness.light),

@@ -6,7 +6,6 @@ library;
 import 'dart:math' as math;
 
 import '../i18n.dart';
-import '../labs/lab_report.dart';
 import 'insights.dart';
 import 'nutrients.dart';
 import 'targets.dart';
@@ -46,7 +45,6 @@ class HealthFactor {
     this.advice,
     this.note,
     this.tips = const [],
-    this.bloodTips = const [],
     this.weight = 1,
     this.impact,
     this.gain = 0,
@@ -75,9 +73,6 @@ class HealthFactor {
   /// Het oordeel zelf volgt altijd de algemene richtlijn.
   final List<String> tips;
 
-  /// Advies op basis van je bloedwaarden (zie [HealthCheck.labDay]).
-  final List<String> bloodTips;
-
   /// Gewicht in het eindoordeel: de grote risicofactoren tellen dubbel.
   final double weight;
 
@@ -96,7 +91,6 @@ class HealthFactor {
     advice: advice,
     note: note,
     tips: tips,
-    bloodTips: bloodTips,
     weight: weight,
     impact: impact,
     gain: gain,
@@ -110,13 +104,9 @@ class HealthCheck {
     required this.factors,
     required this.score,
     required this.rating,
-    this.labDay,
     this.energyFirst = false,
     this.proteinFocus = false,
   });
-
-  /// Dag (jjjj-mm-dd) van de bloedafname waarop het advies steunt, of null zonder bloedwaarden.
-  final String? labDay;
 
   /// Volledig gelogde dagen waarop het oordeel steunt.
   final int days;
@@ -141,9 +131,8 @@ class HealthCheck {
   /// Alles wat beter kan, belangrijkste eerst: energie als die ver van je doel zit, dan wat het meeste oplevert.
   /// Het rapport toont er hooguit [maxWorkPoints]; de rest staat onder "Meer punten".
   List<HealthFactor> get toWorkOn {
-    int energy(HealthFactor f) => f.key == 'energy' && (energyFirst || f.rating == HealthRating.poor)
-        ? 0
-        : (proteinFocus && f.key == 'protein' ? 1 : 2);
+    int energy(HealthFactor f) =>
+        f.key == 'energy' && (energyFirst || f.rating == HealthRating.poor) ? 0 : (proteinFocus && f.key == 'protein' ? 1 : 2);
     return [
       for (final f in factors)
         if (f.rating == HealthRating.ok || f.rating == HealthRating.poor) f,
@@ -416,6 +405,7 @@ class ActivityWeek {
 
   /// Stappen per dag, alleen dagen met gegevens.
   final List<double> steps;
+
   /// [intense]: de naam zegt dat het intensief was ("Krachttraining (intensief)"); dat telt dubbel, ook als de
   /// verbrande energie onder 6 MET blijft (krachttraining heeft veel rust tussen de sets).
   final List<({String day, double? minutes, double kcal, bool strength, bool intense})> exercises;
@@ -440,8 +430,7 @@ const ukUnitGrams = 8.0;
 bool isFullDay(NutrientTotals t, Map<String, Target> targets) => t['energy'] >= math.max(800, (targets['energy']?.goal ?? 0) * 0.5);
 
 /// Gezondheidscheck over [days] (totalen en doelen per dag). [weightKg] voor eiwit per kilo; [age], [heightCm] en
-/// [trains] (krachttraining of veel sport) geven persoonlijk advies, net als [labs]: je laatste bloedwaarden per stof
-/// (zie lib/labs/markers.dart). [weightTrend] en [plan] (afvallen, behouden, aankomen) lezen je energie samen met je
+/// [trains] (krachttraining of veel sport) geven persoonlijk advies. [weightTrend] en [plan] (afvallen, behouden, aankomen) lezen je energie samen met je
 /// gewicht (zie [energyCase]). Null als er te weinig volledig gelogde dagen zijn.
 HealthCheck? healthCheck(
   List<(NutrientTotals, Map<String, Target>)> days, {
@@ -449,7 +438,6 @@ HealthCheck? healthCheck(
   int? age,
   double? heightCm,
   bool trains = false,
-  Map<String, LabResult> labs = const {},
   ActivityWeek activity = const ActivityWeek(),
   WeightTrend? weightTrend,
   Goal plan = Goal.maintain,
@@ -483,7 +471,6 @@ HealthCheck? healthCheck(
     required String advice,
     String? note,
     List<String> tips = const [],
-    List<String> bloodTips = const [],
     double weight = 1,
     bool isKnown = true,
     String? unknown,
@@ -510,7 +497,6 @@ HealthCheck? healthCheck(
       advice: r == HealthRating.ok || r == HealthRating.poor ? advice : null,
       note: note,
       tips: r == HealthRating.unknown ? const [] : tips,
-      bloodTips: bloodTips,
       weight: weight,
     );
   }
@@ -631,22 +617,6 @@ HealthCheck? healthCheck(
     }
   }
 
-  // Bloedwaarden: wat afwijkt, met de uitleg bij die stof (alleen als advies; het oordeel blijft de richtlijn)
-  String? lab(String key) {
-    final r = labs[key];
-    if (r == null || r.value.status == 0) return null;
-    final v = r.value, m = v.marker!;
-    final text = v.status < 0 ? m.lowText : m.highText;
-    if (text == null) return null;
-    final shown = '${v.comparator ?? ''}${fmtGrouped(v.value, m.decimals)} ${v.unit ?? m.unit}';
-    final word = v.status < 0 ? tr('low', 'laag') : tr('high', 'hoog');
-    return '${m.name} $shown ($word). ${tr(text.$1, text.$2)}';
-  }
-
-  List<String> labTips(List<String> keys) => [for (final k in keys) ?lab(k)];
-  // Verminderde nierfunctie: dan geen advies om meer eiwit te eten
-  final kidneys = labs['egfr']?.value.status == -1;
-
   // Energie: at je ongeveer wat je doel vraagt? Een groot tekort of overschot verdient de eerste plaats
   final kcalGoal = full.fold(0.0, (s, d) => s + (d.$2['energy']?.goal ?? 0)) / n;
   final kcalEaten = energy / n;
@@ -701,7 +671,6 @@ HealthCheck? healthCheck(
       weight: 2,
       isKnown: known('sfa'),
       aim: aimOf('≤ 10%'),
-      bloodTips: labTips(['ldl', 'non_hdl', 'hdl']),
       good: tr(
         'Little saturated fat: that keeps your LDL cholesterol low and protects your heart and blood vessels.',
         'Weinig verzadigd vet: dat houdt je LDL-cholesterol laag en beschermt je hart en bloedvaten.',
@@ -728,13 +697,6 @@ HealthCheck? healthCheck(
       isKnown: known('fiber'),
       aim: aimOf('≥ 25 g'),
       tips: fiberTips,
-      bloodTips: [
-        if (labs['ldl']?.value.status == 1 || labs['non_hdl']?.value.status == 1)
-          tr(
-            'Your cholesterol was above the reference range. Soluble fibre (oats, barley, legumes, apples) is part of general healthy eating advice for cholesterol; talk to your doctor about what suits you.',
-            'Je cholesterol lag boven de normaalwaarden. Oplosbare vezels (havermout, gerst, peulvruchten, appels) horen bij de algemene richtlijnen voor gezond eten bij cholesterol; bespreek met je arts wat bij je past.',
-          ),
-      ],
       good: tr(
         'Enough fibre: good for your gut and blood sugar, and it lowers your risk of heart disease, type 2 diabetes and bowel cancer.',
         'Genoeg vezels: goed voor je darmen en je bloedsuiker, en het verlaagt je kans op hart- en vaatziekten, diabetes type 2 en darmkanker.',
@@ -760,7 +722,6 @@ HealthCheck? healthCheck(
       aim: aimOf('≥ 85%'),
       weight: 2,
       tips: microTips,
-      bloodTips: labTips(['vit_d', 'ferritin', 'transferrin_sat', 'b12', 'folate', 'hemoglobin', 'magnesium']),
       note: tr(
         'Counted over the week: your body stores most vitamins and minerals. Extra vitamin C, B vitamins or potassium is harmless, but you pass it out, so it counts for at most twice your goal per day.',
         'Over de week geteld: je lichaam bewaart de meeste vitaminen en mineralen. Extra vitamine C, B-vitaminen of kalium is onschadelijk, maar je plast het uit, dus het telt per dag hooguit voor twee keer je doel.',
@@ -786,7 +747,6 @@ HealthCheck? healthCheck(
       freeSugars ? rateDown(sugars, 10, 15) : rateDown(sugars, 15, 20),
       isKnown: known('sugars'),
       aim: aimOf(freeSugars ? '< 10%' : '< 15%'),
-      bloodTips: labTips(['hba1c', 'glucose', 'triglycerides']),
       good: tr('Little sugar: good for your teeth, weight and blood sugar.', 'Weinig suiker: goed voor je tanden, je gewicht en je bloedsuiker.'),
       ok: tr(
         'Quite a lot of sugar. Sugar from fruit and milk is fine, added sugar is not.',
@@ -855,8 +815,7 @@ HealthCheck? healthCheck(
       proteinRating,
       isKnown: weightKg > 0,
       aim: proteinGoal == null ? aimOf('≥ ${fmtGrouped(proteinMinPerKg, 2)} g/kg') : aimOf('${fmtGrouped(proteinGoal, 0)} g $perDay'),
-      tips: kidneys ? const [] : proteinTips,
-      bloodTips: labTips(['egfr']),
+      tips: proteinTips,
       good: proteinOfGoal == null
           ? tr('Enough protein to maintain your muscles.', 'Genoeg eiwit om je spieren te onderhouden.')
           : tr('You reach your protein goal.', 'Je haalt je eiwitdoel.'),
@@ -880,7 +839,10 @@ HealthCheck? healthCheck(
       tr('Alcohol', 'Alcohol'),
       alcoholKnown
           // In het Engels ook Britse units van 8 g (N48): een glas van 10 g is 1,25 unit
-          ? tr('${fmtGrouped(glasses)} drinks per week (${fmtGrouped(glasses * 10 / ukUnitGrams)} UK units)', '${fmtGrouped(glasses)} glazen per week')
+          ? tr(
+              '${fmtGrouped(glasses)} drinks per week (${fmtGrouped(glasses * 10 / ukUnitGrams)} UK units)',
+              '${fmtGrouped(glasses)} glazen per week',
+            )
           // Geen "0 glazen" naast "onbekend" (SP-16)
           : drinksLogged <= 0
           ? tr('No alcohol logged in $n days', 'Geen alcohol gelogd in $n dagen')
@@ -897,7 +859,6 @@ HealthCheck? healthCheck(
         'Too few fully logged days to work out a weekly figure. Log at least $alcoholMinDays days.',
         'Te weinig volledig gelogde dagen om een weekcijfer te berekenen. Log minstens $alcoholMinDays dagen.',
       ),
-      bloodTips: labTips(['ggt', 'alt', 'uric_acid']),
       good: tr('Little or no alcohol: the best for your health.', 'Weinig of geen alcohol: het beste voor je gezondheid.'),
       ok: tr(
         'Some alcohol, within the limit of 10 drinks a week. Still, every drink counts: the less, the better.',
@@ -1072,7 +1033,6 @@ HealthCheck? healthCheck(
   if (energyPoor && rating == HealthRating.good) rating = HealthRating.ok;
   return HealthCheck(
     days: n,
-    labDay: labs.values.map((r) => r.day).fold<String?>(null, (a, d) => a == null || d.compareTo(a) > 0 ? d : a),
     factors: factors,
     score: score,
     rating: rating,

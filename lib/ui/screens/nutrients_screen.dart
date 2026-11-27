@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -20,7 +19,7 @@ import '../../i18n.dart';
 enum _Filter {
   key('Important', 'Belangrijk', null),
   all('All', 'Alles', null),
-  macro('Macro', 'Macro', [NutrientGroup.general, NutrientGroup.carbs]),
+  macro('Macro', 'Macro', [NutrientGroup.general, NutrientGroup.protein, NutrientGroup.carbs, NutrientGroup.fats]),
   vitamins('Vitamins', 'Vitaminen', [NutrientGroup.vitamins]),
   minerals('Minerals', 'Mineralen', [NutrientGroup.minerals]),
   fats('Fatty acids', 'Vetzuren', [NutrientGroup.fats]),
@@ -31,6 +30,10 @@ enum _Filter {
   final String en, nl;
   String get label => tr(en, nl);
   final List<NutrientGroup>? groups;
+
+  /// Bij Macro: eiwit zonder de aminozuren en vet met alleen de hoofdsoorten (de rest staat onder hun eigen filter).
+  bool Function(Nutrient)? get include =>
+      this == macro ? (n) => n.group == NutrientGroup.protein ? n.key == 'protein' : n.group != NutrientGroup.fats || n.indent <= 1 : null;
 }
 
 /// Alle voedingsstoffen van de gekozen dag, met een Voedingsscore, verhoudingen en een bereikbalk per stof
@@ -138,6 +141,7 @@ class _DayNutrientsState extends State<DayNutrients> {
                       targets: s.targets,
                       incomplete: s.totals.incomplete,
                       groups: _filter.groups,
+                      include: _filter.include,
                       hidden: s.hiddenNutrients,
                       collapseAmino: _filter != _Filter.amino,
                       columns: wide ? 2 : 1,
@@ -180,13 +184,13 @@ void _howToRead(BuildContext context) => showDialog<void>(
       tr(
         'A full bar means you reached your goal. Next to it you see what that means: how much is still to go, on target, '
             'or how much is too much. For salt, saturated fat and free sugars the bar runs to your maximum: staying under it is good.\n\n'
-            'Tap a nutrient for your history, the best sources and your own goal.\n\n'
+            'Tap a nutrient to see where it came from today, your history, the best sources and your own goal.\n\n'
             'The i icon means more than 10% of that day\'s calories come from products without data for that nutrient: '
             'the real total is then probably higher.\n\n'
             'Reference values: EFSA (healthy adults), amino acids: WHO. Not medical advice.',
         'Een volle balk betekent: doel gehaald. Ernaast staat wat dat betekent: hoeveel je nog nodig hebt, op doel, of hoeveel te veel. '
             'Bij zout, verzadigd vet en vrije suikers loopt de balk tot je maximum: daaronder blijven is goed.\n\n'
-            'Tik op een voedingsstof voor je verloop, de beste bronnen en je eigen doel.\n\n'
+            'Tik op een voedingsstof om te zien waar het vandaag vandaan kwam, je verloop, de beste bronnen en je eigen doel.\n\n'
             'Het i-icoontje betekent dat meer dan 10% van je calorieën van die dag uit producten komt zonder gegevens voor die stof: '
             'het echte totaal ligt dan waarschijnlijk hoger.\n\n'
             'Richtwaarden: EFSA (gezonde volwassenen), aminozuren: WHO. Geen medisch advies.',
@@ -402,7 +406,7 @@ class ScoreCard extends StatelessWidget {
                         child: Text(
                           tr('NUTRIENT SCORE', 'VOEDINGSSCORE'),
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 12, letterSpacing: 1.2, fontWeight: FontWeight.w600, color: p.ink3),
+                          style: TextStyle(fontFamily: kMono, fontSize: 10.5, letterSpacing: 1.5, fontWeight: FontWeight.w500, color: p.ink3),
                         ),
                       ),
                       info,
@@ -695,7 +699,7 @@ class _MoreInsightsState extends State<_MoreInsights> {
           onTap: () => setState(() => _open = !_open),
           child: Row(
             children: [
-              Icon(Icons.balance_rounded, color: p.brand, size: 20),
+              Icon(Icons.balance_rounded, color: p.ink2, size: 20),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -740,4 +744,3 @@ class _MoreInsightsState extends State<_MoreInsights> {
     );
   }
 }
-

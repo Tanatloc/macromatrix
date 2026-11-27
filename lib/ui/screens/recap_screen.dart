@@ -135,7 +135,7 @@ class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.pal;
-    final on = p.onBrand;
+    final on = p.ink;
     final prev = r.previous;
     final name = r.year ? '${r.from.year}' : DateFormat('MMMM', appLocale).format(r.from);
     Widget stat(String label, String value, String? delta) => Padding(
@@ -152,15 +152,23 @@ class _Hero extends StatelessWidget {
             const SizedBox(width: 6),
             SizedBox(
               width: 52,
-              child: Text(delta, maxLines: 1, overflow: TextOverflow.fade, softWrap: false, style: TextStyle(fontSize: 11, color: on.withValues(alpha: 0.75))),
+              child: Text(
+                delta,
+                maxLines: 1,
+                overflow: TextOverflow.fade,
+                softWrap: false,
+                style: TextStyle(fontSize: 11, color: on.withValues(alpha: 0.75)),
+              ),
             ),
           ],
         ],
       ),
     );
-    return Container(
+    // De hero-kaart van het Matrix-thema in plaats van een vol koraal vlak
+    return Panel(
+      hero: true,
+      radius: 24,
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
-      decoration: BoxDecoration(color: p.brand, borderRadius: BorderRadius.circular(24)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -170,7 +178,10 @@ class _Hero extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Eyebrow(r.year ? tr('Your year', 'Jouw jaar') : '${tr('Your month', 'Jouw maand')} · ${r.from.year}', color: on.withValues(alpha: 0.8)),
+                    Eyebrow(
+                      r.year ? tr('Your year', 'Jouw jaar') : '${tr('Your month', 'Jouw maand')} · ${r.from.year}',
+                      color: on.withValues(alpha: 0.8),
+                    ),
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
@@ -182,7 +193,10 @@ class _Hero extends StatelessWidget {
                     Text(
                       r.daysInPeriod <= 31
                           ? tr('${r.daysLogged} of ${r.daysInPeriod} days logged', '${r.daysLogged} van ${r.daysInPeriod} dagen gelogd')
-                          : tr('${r.daysLogged} ${r.daysLogged == 1 ? 'day' : 'days'} logged', '${r.daysLogged} ${r.daysLogged == 1 ? 'dag' : 'dagen'} gelogd'),
+                          : tr(
+                              '${r.daysLogged} ${r.daysLogged == 1 ? 'day' : 'days'} logged',
+                              '${r.daysLogged} ${r.daysLogged == 1 ? 'dag' : 'dagen'} gelogd',
+                            ),
                       style: TextStyle(fontSize: 13.5, color: on.withValues(alpha: 0.85)),
                     ),
                   ],
@@ -254,7 +268,7 @@ class _Ring extends CustomPainter {
 }
 
 /// Kleur voor een score: één tint, van licht (laag) naar de volle merkkleur (hoog).
-Color _scoreColor(Palette p, int score) => Color.lerp(p.brandSoft, p.brand, (score / 100).clamp(0.08, 1.0))!;
+Color _scoreColor(Palette p, int score) => Color.lerp(p.track, p.ink, (score / 100).clamp(0.08, 1.0))!;
 
 /// De maand dag per dag: een vakje per dag, hoe donkerder hoe hoger je Voedingsscore.
 class _Calendar extends StatelessWidget {
@@ -317,7 +331,12 @@ class _Calendar extends StatelessWidget {
             children: [
               for (final w in weekdays)
                 Expanded(
-                  child: Center(child: Text(w, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: p.ink3))),
+                  child: Center(
+                    child: Text(
+                      w,
+                      style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: p.ink3),
+                    ),
+                  ),
                 ),
             ],
           ),
@@ -353,7 +372,10 @@ class _Calendar extends StatelessWidget {
                 Container(
                   width: 12,
                   height: 12,
-                  decoration: BoxDecoration(border: Border.all(color: p.ink, width: 1.6), borderRadius: BorderRadius.circular(3)),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: p.ink, width: 1.6),
+                    borderRadius: BorderRadius.circular(3),
+                  ),
                 ),
                 const SizedBox(width: 5),
                 Text(tr('Best day', 'Beste dag'), style: TextStyle(fontSize: 11, color: p.ink3)),
@@ -429,9 +451,7 @@ class _Energy extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.pal;
-    final days = [
-      for (var d = r.from; !d.isAfter(r.to); d = DateTime(d.year, d.month, d.day + 1)) r.dayKcal[dayKey(d)],
-    ];
+    final days = [for (var d = r.from; !d.isAfter(r.to); d = DateTime(d.year, d.month, d.day + 1)) r.dayKcal[dayKey(d)]];
     final delta = _delta(r.avgKcal, r.previous?.avgKcal, unit: ' kcal');
     return Panel(
       child: Column(
@@ -445,7 +465,9 @@ class _Energy extends StatelessWidget {
             children: [
               Text(fmtInt(r.avgKcal), style: numStyle(36, color: p.ink)),
               const SizedBox(width: 6),
-              Flexible(child: Text(tr('kcal per logged day', 'kcal per gelogde dag'), style: TextStyle(fontSize: 13, color: p.ink2))),
+              Flexible(
+                child: Text(tr('kcal per logged day', 'kcal per gelogde dag'), style: TextStyle(fontSize: 13, color: p.ink2)),
+              ),
             ],
           ),
           Text(
@@ -459,7 +481,9 @@ class _Energy extends StatelessWidget {
             const SizedBox(height: 12),
             SizedBox(
               height: 72,
-              child: CustomPaint(painter: _KcalBars(days, r.kcalGoal.toDouble(), bar: p.brand, over: p.highFill, line: p.ink3, empty: p.track)),
+              child: CustomPaint(
+                painter: _KcalBars(days, r.kcalGoal.toDouble(), bar: p.ink2, over: p.highFill, line: p.ink3, empty: p.track),
+              ),
             ),
             const SizedBox(height: 4),
             Row(
@@ -550,7 +574,10 @@ class _Macros extends StatelessWidget {
                     if (f > 0)
                       Expanded(
                         flex: (f * 1000).round().clamp(1, 1000),
-                        child: Container(color: c, margin: EdgeInsets.only(left: i == 0 ? 0 : 2)),
+                        child: Container(
+                          color: c,
+                          margin: EdgeInsets.only(left: i == 0 ? 0 : 2),
+                        ),
                       ),
                 ],
               ),
@@ -567,9 +594,19 @@ class _Macros extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          Container(width: 8, height: 8, decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(2))),
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(2)),
+                          ),
                           const SizedBox(width: 6),
-                          Flexible(child: Text(name, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: p.ink2))),
+                          Flexible(
+                            child: Text(
+                              name,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 12.5, color: p.ink2),
+                            ),
+                          ),
                         ],
                       ),
                       Text(fmtPct(f), style: numStyle(20, color: p.ink)),
@@ -624,14 +661,22 @@ class _TopFoods extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, color: p.ink)),
+                        Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 14, color: p.ink),
+                        ),
                         const SizedBox(height: 4),
                         FractionallySizedBox(
                           alignment: Alignment.centerLeft,
                           widthFactor: (n / most).clamp(0.04, 1.0),
                           child: Container(
                             height: 6,
-                            decoration: BoxDecoration(color: i == 0 ? p.brand : p.brand.withValues(alpha: 0.35), borderRadius: BorderRadius.circular(3)),
+                            decoration: BoxDecoration(
+                              color: i == 0 ? p.brand : p.ink.withValues(alpha: 0.25),
+                              borderRadius: BorderRadius.circular(3),
+                            ),
                           ),
                         ),
                       ],
@@ -652,7 +697,12 @@ class _TopFoods extends StatelessWidget {
                 const SizedBox(width: 8),
                 Text(tr('Favourite breakfast: ', 'Favoriet ontbijt: '), style: TextStyle(fontSize: 13, color: p.ink3)),
                 Expanded(
-                  child: Text(r.favouriteBreakfast!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: p.ink)),
+                  child: Text(
+                    r.favouriteBreakfast!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: p.ink),
+                  ),
                 ),
               ],
             ),
@@ -672,7 +722,7 @@ class _NutrientHeatmap extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.pal;
     final months = [for (var m = 1; m <= 12; m++) DateFormat('MMMMM', appLocale).format(DateTime(2026, m))];
-    Color cell(double? f) => f == null ? p.track : Color.lerp(p.brandSoft, p.brand, f.clamp(0.08, 1.0))!;
+    Color cell(double? f) => f == null ? p.track : Color.lerp(p.track, p.ink, f.clamp(0.08, 1.0))!;
     return Panel(
       key: const ValueKey('recap-heatmap'),
       child: Column(
@@ -783,7 +833,7 @@ class _Records extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 6),
                   child: Row(
                     children: [
-                      Icon(icon, size: 20, color: p.brand),
+                      Icon(icon, size: 20, color: p.ink2),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -832,7 +882,12 @@ class _Highlights extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, color: p.ink)),
+            Text(
+              name,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, color: p.ink),
+            ),
             const SizedBox(height: 2),
             Text(
               tr('${frac >= 1.5 ? '150%+' : fmtPct(frac)} of your goal', '${frac >= 1.5 ? '150%+' : fmtPct(frac)} van je doel'),
@@ -900,7 +955,7 @@ class RecapCard extends StatelessWidget {
       },
       child: Row(
         children: [
-          Icon(Icons.auto_awesome_rounded, color: p.brand),
+          Icon(Icons.auto_awesome_rounded, color: p.ink2),
           const SizedBox(width: 10),
           Expanded(
             child: Text(

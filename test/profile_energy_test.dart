@@ -10,7 +10,7 @@ import 'package:macromatrix/nutrition/preferences.dart';
 import 'package:macromatrix/nutrition/targets.dart';
 import 'package:macromatrix/state/app_state.dart';
 import 'package:macromatrix/sync/account.dart';
-import 'package:macromatrix/sync/friends.dart';
+import 'package:macromatrix/sync/progress.dart';
 import 'package:macromatrix/ui/screens/profile_screen.dart';
 import 'package:macromatrix/ui/theme.dart';
 
@@ -37,7 +37,7 @@ void main() {
         providers: [
           ChangeNotifierProvider.value(value: s),
           ChangeNotifierProvider.value(value: account),
-          ChangeNotifierProvider(create: (_) => Friends(s, account)),
+          ChangeNotifierProvider(create: (_) => Progress(s, account)),
         ],
         child: MaterialApp(theme: buildTheme(Brightness.light), home: const ProfileScreen()),
       ),

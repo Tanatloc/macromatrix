@@ -1,10 +1,22 @@
 # MacroMatrix
 
-**Know what you eat. Better together.**
+**Know what you eat. Keep it to yourself.**
 
 MacroMatrix is a food diary that tracks all 69 nutrients (energy, macros, vitamins, minerals, fatty acids and
 essential amino acids) against EFSA reference values, with a product scanner that rates additives and flags allergens, and
-friends, levels, badges and weekly battles to keep you going. European data first, privacy first.
+levels, badges and challenges to keep you going. European data first, privacy first: no ads, no trackers, no social
+features.
+
+**Your data, your choice:**
+
+| | This device only | Your own server | MacroMatrix cloud |
+|---|---|---|---|
+| Account | none | on your server (no email sent) | email + password |
+| Sync between devices | no | yes | yes |
+| Talks to | nothing | only your server | api.macromatrix.eu (EU) |
+| Built-in food tables, offline search | yes | yes | yes |
+| Branded products (Open Food Facts) | no | no | optional, off for new users |
+| AI (meal photos, label scan, recipe import, coach) and Supporter | no | no | yes |
 
 <p>
   <img src="site/assets/img/today.webp" width="200" alt="Today">
@@ -25,9 +37,9 @@ friends, levels, badges and weekly battles to keep you going. European data firs
   recipes, saved meals, supplements and "same as yesterday"
 - **Scan:** product score, Nutri-Score, NOVA group, additives with EFSA-based risk levels, your allergens,
   origin (EU, US, other) and better alternatives; works offline for products you scanned before
-- **Friends:** friend codes, weekly leaderboard, battles with rivalry records, levels, tiered badges and titles
+- **Progress:** levels, tiered badges, titles and challenges for yourself
 - **Body:** weight, measurements, fasting, a goal weight calculator and Health Connect import on Android
-- **Android extras:** home screen widget, reminders, battle notifications
+- **Android extras:** home screen widget, reminders
 - English and Dutch, light and dark theme, works offline, export to CSV
 
 ## Data sources
@@ -72,6 +84,31 @@ corrected (see `tool/FOODS_CHANGES.md`); estimated values are marked with ≈ in
 
 Reference values: EFSA Dietary Reference Values; essential amino acids: WHO/FAO/UNU 2007. **Not medical advice.**
 
+## Host it yourself
+
+One container holds the web app and the sync server (Node + SQLite). You need Docker with Compose.
+
+```sh
+git clone https://github.com/Tanatloc/macromatrix.git && cd macromatrix
+cp .env.example .env        # optional: port, closing sign-ups, backups
+docker compose up -d        # the first build takes a few minutes
+```
+
+Open `http://<this machine>:8790` for the web app, or choose **Your own server** in the Android app and fill in the
+same address. Create the accounts for your household, then close sign-ups with `MM_SIGNUP=closed` in `.env` and
+`docker compose up -d` again.
+
+- **From outside your home:** point a domain at your machine, forward ports 80 and 443, set `MM_DOMAIN`,
+  `MM_URL=https://<domain>` and `MM_TRUST_PROXY=1` in `.env`, and run `docker compose --profile https up -d`. Caddy gets
+  and renews the certificate. Without HTTPS, passwords travel unencrypted: only use plain http inside your home network
+  (or over a VPN such as WireGuard).
+- **Your data** lives in the `macromatrix-data` volume (or the folder in `MM_DATA_DIR`): `macromatrix.db`, a
+  `backups/` folder with a copy from every night (03:30 container time, the last 14 kept) and `secret`. Back up that folder.
+- **No email:** the server never sends mail. Forgot a password? `docker compose exec macromatrix node selfhost/admin.mjs
+  reset-password <email>` prints a temporary one. Also: `users`, `delete-user <email>`.
+- **Updating:** `git pull && docker compose up -d --build`. Database changes run by themselves at start.
+- The self-hosted version has no AI features, no Supporter and no online product lookups: nothing leaves your server.
+
 ## Building
 
 You need Flutter (stable), Java 21 and the Android SDK.
@@ -95,7 +132,8 @@ More (in Dutch): [docs/ONTWIKKELEN.md](docs/ONTWIKKELEN.md).
 
 - `lib/nutrition/`: nutrients, reference values, scores, badges, levels, parsing of quick logs
 - `lib/data/`: built-in food database, Open Food Facts and USDA clients, local user database
-- `lib/sync/`: accounts, sync and friends (Supabase)
+- `lib/sync/`: storage choice (`backend.dart`), accounts and sync
+- `server/`: the sync server (Cloudflare Worker; `server/selfhost/` runs the same code in Node for self-hosting)
 - `lib/ui/`: screens and widgets
 - `functions/api/`: Cloudflare Pages Functions (search proxy, USDA lookup, speech to text, photo logging, label scan, recipe import, sharing with Open Food Facts); shared helpers in `functions/_lib/`. Sharing needs the secrets `OFF_USER` and `OFF_PASSWORD`
 - `supabase/migrations/`: database schema with row level security

@@ -39,6 +39,9 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
 
   /// Alleen gewone voedingsmiddelen: geen extracten, specerijen, poeders, gedroogde varianten of verrijkte producten.
   bool _everyday = true;
+
+  /// Alle producten bij 'Waar kwam het vandaan' tonen in plaats van de top 5 en 'Overige'.
+  bool _allSources = false;
   late int _days = _isPeriod && _periodDays <= 7 ? 7 : 30;
 
   /// Aangetikte (of met de muis aangewezen) dag in het verloop van 30 of 90 dagen.
@@ -302,8 +305,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
   }
 
   /// Een product met een onwaarschijnlijk deel van je doel per 100 g (zie [absurdShare]): niet als bron tonen.
-  bool _absurd(AppState s, Food f) =>
-      absurdShare(withDerived(f.per100g)[n.key] ?? 0, s.targets[n.key], wholeFood: isAdviceFood(f));
+  bool _absurd(AppState s, Food f) => absurdShare(withDerived(f.per100g)[n.key] ?? 0, s.targets[n.key], wholeFood: isAdviceFood(f));
 
   Widget _hero(AppState s, Palette p, Target? target, double total, int logged) {
     final ref = target?.goal ?? target?.upper;
@@ -595,13 +597,16 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
                 if (t?.goal != null) (LegendItem.box(p.okFill), tr('on target', 'op doel')),
                 if (t?.goal != null) (LegendItem.box(p.lowFill.withValues(alpha: 0.55)), tr('below target', 'onder doel')),
                 if (t?.upper != null) (LegendItem.box(p.highFill), tr('above max', 'boven max')),
-                (LegendItem.box(p.brand, w: 14, h: 2), tr('7-day average', '7-daags gemiddelde')),
+                (LegendItem.box(p.sky, w: 14, h: 2), tr('7-day average', '7-daags gemiddelde')),
                 if (long && mean != null)
                   (
                     LegendItem.box(p.ink2, w: 14, h: 1),
                     since == null
                         ? tr('$_days-day average', '$_days-daags gemiddelde')
-                        : tr('average since ${DateFormat('d MMM', appLocale).format(since)}', 'gemiddelde sinds ${DateFormat('d MMM', appLocale).format(since)}'),
+                        : tr(
+                            'average since ${DateFormat('d MMM', appLocale).format(since)}',
+                            'gemiddelde sinds ${DateFormat('d MMM', appLocale).format(since)}',
+                          ),
                   ),
                 // Het doel is in de grafiek gestippeld, dus ook in de legende; de donkere staaf is vandaag (N95)
                 if (t != null)
@@ -610,7 +615,12 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         for (var i = 0; i < 3; i++)
-                          Container(width: 3, height: 1, margin: EdgeInsets.only(right: i < 2 ? 2.5 : 0), color: p.ink),
+                          Container(
+                            width: 3,
+                            height: 1,
+                            margin: EdgeInsets.only(right: i < 2 ? 2.5 : 0),
+                            color: p.ink,
+                          ),
                       ],
                     ),
                     t.isLimit ? 'maximum' : tr('goal', 'doel'),
@@ -654,8 +664,8 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
       for (final e in s.entries)
         if ((s.entryValues(e)[n.key] ?? 0) > 0) (e, s.entryValues(e)[n.key]!),
     ]..sort((a, b) => b.$2.compareTo(a.$2));
-    final top = rows.take(5).toList();
-    final rest = rows.skip(5).fold<double>(0, (a, r) => a + r.$2);
+    final top = rows.take(_allSources ? rows.length : 5).toList();
+    final rest = rows.skip(top.length).fold<double>(0, (a, r) => a + r.$2);
     final shares = [for (final r in top) total <= 0 ? 0.0 : r.$2 / total, if (rest > 0) rest / total];
 
     return Panel(
@@ -686,7 +696,16 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
             for (final (i, (e, v)) in top.indexed)
               _contributorRow(p, i, e.name, '${e.meal.label} · ${fmtInt(e.grams)} g', v, total, i == top.length - 1 && rest <= 0),
             if (rest > 0)
-              _contributorRow(p, 99, tr('Other', 'Overige'), tr('${rows.length - 5} products', '${rows.length - 5} producten'), rest, total, true),
+              _contributorRow(
+                p,
+                99,
+                tr('Other', 'Overige'),
+                tr('${rows.length - 5} products · tap to show all', '${rows.length - 5} producten · tik om alles te tonen'),
+                rest,
+                total,
+                true,
+                onTap: () => setState(() => _allSources = true),
+              ),
           ],
         ],
       ),
@@ -705,8 +724,8 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
     }
     final rows = [for (final (name, sum, count) in sums.values) (name, logged == 0 ? 0.0 : sum / logged, count)]
       ..sort((a, b) => b.$2.compareTo(a.$2));
-    final top = rows.take(5).toList();
-    final rest = rows.skip(5).fold<double>(0, (a, r) => a + r.$2);
+    final top = rows.take(_allSources ? rows.length : 5).toList();
+    final rest = rows.skip(top.length).fold<double>(0, (a, r) => a + r.$2);
     final shares = [for (final r in top) total <= 0 ? 0.0 : r.$2 / total, if (rest > 0 && total > 0) rest / total];
 
     return Panel(
@@ -738,53 +757,65 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
             for (final (i, (name, v, count)) in top.indexed)
               _contributorRow(p, i, name, tr('$count× logged', '$count× gelogd'), v, total, i == top.length - 1 && rest <= 0),
             if (rest > 0)
-              _contributorRow(p, 99, tr('Other', 'Overige'), tr('${rows.length - 5} products', '${rows.length - 5} producten'), rest, total, true),
+              _contributorRow(
+                p,
+                99,
+                tr('Other', 'Overige'),
+                tr('${rows.length - 5} products · tap to show all', '${rows.length - 5} producten · tik om alles te tonen'),
+                rest,
+                total,
+                true,
+                onTap: () => setState(() => _allSources = true),
+              ),
           ],
         ],
       ),
     );
   }
 
-  Widget _contributorRow(Palette p, int i, String name, String meta, double v, double total, bool last) => Container(
-    padding: const EdgeInsets.symmetric(vertical: 9),
-    decoration: BoxDecoration(
-      border: last ? null : Border(bottom: BorderSide(color: p.line)),
-    ),
-    child: Row(
-      children: [
-        Container(
-          width: 10,
-          height: 10,
-          decoration: BoxDecoration(color: ContributorBar.colorAt(p, i), borderRadius: BorderRadius.circular(3)),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500, color: p.ink),
-              ),
-              Text(
-                meta,
-                style: numStyle(10.5, weight: FontWeight.w400, color: p.ink3),
-              ),
-            ],
+  Widget _contributorRow(Palette p, int i, String name, String meta, double v, double total, bool last, {VoidCallback? onTap}) => InkWell(
+    onTap: onTap,
+    child: Container(
+      padding: const EdgeInsets.symmetric(vertical: 9),
+      decoration: BoxDecoration(
+        border: last ? null : Border(bottom: BorderSide(color: p.line)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 10,
+            height: 10,
+            decoration: BoxDecoration(color: ContributorBar.colorAt(p, i), borderRadius: BorderRadius.circular(3)),
           ),
-        ),
-        Text(_amount(v), style: numStyle(13)),
-        SizedBox(
-          width: 40,
-          child: Text(
-            total <= 0 ? '' : fmtPct(v / total),
-            textAlign: TextAlign.right,
-            style: numStyle(11.5, weight: FontWeight.w400, color: p.ink3),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500, color: p.ink),
+                ),
+                Text(
+                  meta,
+                  style: numStyle(10.5, weight: FontWeight.w400, color: p.ink3),
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
+          Text(_amount(v), style: numStyle(13)),
+          SizedBox(
+            width: 40,
+            child: Text(
+              total <= 0 ? '' : fmtPct(v / total),
+              textAlign: TextAlign.right,
+              style: numStyle(11.5, weight: FontWeight.w400, color: p.ink3),
+            ),
+          ),
+        ],
+      ),
     ),
   );
 
@@ -849,7 +880,9 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
             key: const ValueKey('sources-rank'),
             height: 28,
             fontSize: 12,
-            items: [for (final r in [OracleRank.perPortion, OracleRank.per100g, OracleRank.per100kcal]) (r, r.label)],
+            items: [
+              for (final r in [OracleRank.perPortion, OracleRank.per100g, OracleRank.per100kcal]) (r, r.label),
+            ],
             selected: _rank,
             onChanged: (v) => setState(() => _rank = v),
           ),
@@ -947,7 +980,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
                     ],
                   ),
                   const SizedBox(height: 5),
-                  Bar(fraction: top <= 0 ? 0 : v / top, color: limit ? p.ink3 : p.brand, height: 4),
+                  Bar(fraction: top <= 0 ? 0 : v / top, color: limit ? p.ink3 : p.ink2, height: 4),
                   if (portionText != null) ...[
                     const SizedBox(height: 4),
                     Text(

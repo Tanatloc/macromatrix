@@ -85,9 +85,7 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
     } else if (widget.initialGrams != null) {
       _portion = widget.initialPortion;
       // Met een portie: het aantal porties dat bij de meegegeven grammen hoort (2 sneetjes, niet altijd 1)
-      _qty = TextEditingController(
-        text: _fmt(_portion == null ? widget.initialGrams! / _density : widget.initialGrams! / _portion!.grams),
-      );
+      _qty = TextEditingController(text: _fmt(_portion == null ? widget.initialGrams! / _density : widget.initialGrams! / _portion!.grams));
     } else {
       // Wat je de vorige keer nam, anders een gewone portie (een kom havermout, een bord spaghetti, 1 appel): wie
       // meteen op Toevoegen tikt, logt zo geen eetlepel havermout of 100 g van een bord pasta (NW-12)
@@ -100,8 +98,7 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
 
   /// Alleen bij het wijzigen van een bestaande regel: is er iets aangepast dat verloren zou gaan?
   bool get _dirty =>
-      widget.entry != null &&
-      (_qty.text != _initial.qty || _portion?.label != _initial.portion || _meal != _initial.meal || _time != _initial.time);
+      widget.entry != null && (_qty.text != _initial.qty || _portion?.label != _initial.portion || _meal != _initial.meal || _time != _initial.time);
 
   Future<void> _confirmDiscard() async {
     final discard = await showDialog<bool>(
@@ -143,8 +140,7 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
 
   /// Een hoeveelheid in gram zoals op het scherm: bij een drank in ml, met het gewicht erbij als dat verschilt
   /// ("200 ml (206 g)").
-  String _amountText(double grams) =>
-      _density == 1 ? '${_fmt(grams)} $_unit' : '${_fmt(grams / _density)} $_unit (${_fmt(grams)} g)';
+  String _amountText(double grams) => _density == 1 ? '${_fmt(grams)} $_unit' : '${_fmt(grams / _density)} $_unit (${_fmt(grams)} g)';
 
   void _setQuantity(double v) => setState(() => _qty.text = _fmt(math.max(0, v)));
 
@@ -232,16 +228,13 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
     final VoidCallback undo;
 
     final same = s.user.mergeTarget(day: s.day, meal: _meal, food: _food, portionLabel: label, time: _time);
-    final other = same == null
-        ? s.user.mergeTarget(day: s.day, meal: _meal, food: _food, portionLabel: label, time: _time, otherUnit: true)
-        : null;
+    final other = same == null ? s.user.mergeTarget(day: s.day, meal: _meal, food: _food, portionLabel: label, time: _time, otherUnit: true) : null;
     final row = other == null ? null : s.entries.where((x) => x.id == other.id).firstOrNull;
     if (row != null) {
       // Zelfde product in een andere eenheid: samen in één regel, in gram
       final total = row.grams + grams;
       s.updateEntry(row, meal: row.meal, grams: total, quantity: total, portionLabel: null, time: row.time);
-      undo = () =>
-          s.updateEntry(row, meal: row.meal, grams: row.grams, quantity: row.quantity, portionLabel: row.portionLabel, time: row.time);
+      undo = () => s.updateEntry(row, meal: row.meal, grams: row.grams, quantity: row.quantity, portionLabel: row.portionLabel, time: row.time);
       message = tr(
         '${_food.name}: $amount added to $meal (now ${_fmt(total)} g in one line)',
         '${_food.name}: $amount bijgeteld bij $meal (nu ${_fmt(total)} g in één regel)',
@@ -317,7 +310,10 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(_portion == null ? _unit : '× ${portionInLang(_portion!.label)}  (= ${_amountText(qty() * unitGrams)})', overflow: TextOverflow.ellipsis),
+                    child: Text(
+                      _portion == null ? _unit : '× ${portionInLang(_portion!.label)}  (= ${_amountText(qty() * unitGrams)})',
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ],
               ),
@@ -491,227 +487,233 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
       },
       child: Scaffold(
         bottomNavigationBar: DecoratedBox(
-        decoration: BoxDecoration(
-          color: p.bg,
-          border: Border(top: BorderSide(color: p.line)),
-        ),
-        child: SafeArea(
-          child: Narrow(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-              child: FilledButton(
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(54),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                ),
-                onPressed: _grams > 0 ? _save : null,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Flexible(
-                      child: Text(ctaLabel, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15.5)),
-                    ),
-                    const SizedBox(width: 10),
-                    Opacity(
-                      opacity: 0.7,
-                      child: Text('${fmtInt(kcal)} kcal', style: numStyle(14, weight: FontWeight.w500)),
-                    ),
-                  ],
+          decoration: BoxDecoration(
+            color: p.bg,
+            border: Border(top: BorderSide(color: p.line)),
+          ),
+          child: SafeArea(
+            child: Narrow(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(54),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  ),
+                  onPressed: _grams > 0 ? _save : null,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Flexible(
+                        child: Text(ctaLabel, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15.5)),
+                      ),
+                      const SizedBox(width: 10),
+                      Opacity(
+                        opacity: 0.7,
+                        child: Text('${fmtInt(kcal)} kcal', style: numStyle(14, weight: FontWeight.w500)),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
         ),
-      ),
-      body: SafeArea(
-        bottom: false,
-        // Terug-knop en acties staan vast boven de lijst, zodat ze niet wegscrollen
-        child: Column(
-          children: [
-            Narrow(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 10, 16, 4),
-                child: Row(
-                  children: [
-                    IconButton(onPressed: () => Navigator.of(context).maybePop(), icon: Icon(Icons.arrow_back_rounded), tooltip: tr('Back', 'Terug')),
-                    // Naam en hoeveelheid zodra de titel weggescrold is, zodat je onderaan weet waar de cijfers over gaan
-                    Expanded(
-                      child: ValueListenableBuilder<bool>(
-                        valueListenable: _scrolled,
-                        builder: (_, scrolled, _) => AnimatedOpacity(
-                          opacity: scrolled ? 1 : 0,
-                          duration: const Duration(milliseconds: 150),
-                          child: Text(
-                            '${_food.name} · ${_fmt(_grams)} g',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: p.ink),
+        body: SafeArea(
+          bottom: false,
+          // Terug-knop en acties staan vast boven de lijst, zodat ze niet wegscrollen
+          child: Column(
+            children: [
+              Narrow(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 10, 16, 4),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        onPressed: () => Navigator.of(context).maybePop(),
+                        icon: Icon(Icons.arrow_back_rounded),
+                        tooltip: tr('Back', 'Terug'),
+                      ),
+                      // Naam en hoeveelheid zodra de titel weggescrold is, zodat je onderaan weet waar de cijfers over gaan
+                      Expanded(
+                        child: ValueListenableBuilder<bool>(
+                          valueListenable: _scrolled,
+                          builder: (_, scrolled, _) => AnimatedOpacity(
+                            opacity: scrolled ? 1 : 0,
+                            duration: const Duration(milliseconds: 150),
+                            child: Text(
+                              '${_food.name} · ${_fmt(_grams)} g',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: p.ink),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    SquareButton(
-                      icon: s.isFavorite(_food.ref) ? Icons.star_rounded : Icons.star_outline_rounded,
-                      tooltip: s.isFavorite(_food.ref)
-                          ? tr('Remove from favourites', 'Uit favorieten')
-                          : tr('Add to favourites', 'Aan favorieten toevoegen'),
-                      onPressed: () => s.toggleFavorite(_food),
-                    ),
-                    const SizedBox(width: 6),
-                    if (_food.source == FoodSource.custom && s.user.food(_food.ref) != null) ...[
-                      SquareButton(icon: Icons.edit_outlined, tooltip: tr('Edit product', 'Product bewerken'), onPressed: _editCustom),
-                      const SizedBox(width: 6),
-                    ],
-                    if (_food.source == FoodSource.recipe) ...[
-                      SquareButton(icon: Icons.edit_outlined, tooltip: tr('Edit recipe', 'Recept bewerken'), onPressed: _editRecipe),
-                      const SizedBox(width: 6),
-                    ],
-                    if (editing) ...[
+                      const SizedBox(width: 8),
                       SquareButton(
-                        // Gevuld (en ander icoon) als dit item al automatisch terugkomt
-                        icon: repeating ? Icons.repeat_on_rounded : Icons.repeat_rounded,
-                        filled: repeating,
-                        tooltip: repeating
-                            ? tr('Already repeats · add another repeat', 'Wordt al herhaald · nog een herhaling toevoegen')
-                            : tr('Repeat automatically', 'Automatisch herhalen'),
-                        onPressed: _repeat,
+                        icon: s.isFavorite(_food.ref) ? Icons.star_rounded : Icons.star_outline_rounded,
+                        tooltip: s.isFavorite(_food.ref)
+                            ? tr('Remove from favourites', 'Uit favorieten')
+                            : tr('Add to favourites', 'Aan favorieten toevoegen'),
+                        onPressed: () => s.toggleFavorite(_food),
                       ),
                       const SizedBox(width: 6),
-                      SquareButton(
-                        icon: Icons.delete_outline_rounded,
-                        tooltip: tr('Remove from diary', 'Verwijderen uit dagboek'),
-                        onPressed: () {
-                          final e = widget.entry!;
-                          final messenger = ScaffoldMessenger.of(context);
-                          Navigator.of(context).pop(true);
-                          // Pas verwijderen als het dagboek weer in beeld staat. In hetzelfde frame als het sluiten
-                          // maakte het laatste item weghalen (lege dag) de toegankelijkheidsboom van het dagboek stuk
-                          // (Flutter-fout: een lijstitem zonder geometrie), met bij elke stap daarna "Null check
-                          // operator used on a null value" en een kapotte schermlezer (N88).
-                          WidgetsBinding.instance.addPostFrameCallback((_) {
-                            s.deleteEntry(e);
-                            showUndo(null, tr('${e.name} removed', '${e.name} verwijderd'), () => s.restoreEntries([e]), messenger: messenger);
-                          });
-                        },
-                      ),
+                      if (_food.source == FoodSource.custom && s.user.food(_food.ref) != null) ...[
+                        SquareButton(icon: Icons.edit_outlined, tooltip: tr('Edit product', 'Product bewerken'), onPressed: _editCustom),
+                        const SizedBox(width: 6),
+                      ],
+                      if (_food.source == FoodSource.recipe) ...[
+                        SquareButton(icon: Icons.edit_outlined, tooltip: tr('Edit recipe', 'Recept bewerken'), onPressed: _editRecipe),
+                        const SizedBox(width: 6),
+                      ],
+                      if (editing) ...[
+                        SquareButton(
+                          // Gevuld (en ander icoon) als dit item al automatisch terugkomt
+                          icon: repeating ? Icons.repeat_on_rounded : Icons.repeat_rounded,
+                          filled: repeating,
+                          tooltip: repeating
+                              ? tr('Already repeats · add another repeat', 'Wordt al herhaald · nog een herhaling toevoegen')
+                              : tr('Repeat automatically', 'Automatisch herhalen'),
+                          onPressed: _repeat,
+                        ),
+                        const SizedBox(width: 6),
+                        SquareButton(
+                          icon: Icons.delete_outline_rounded,
+                          tooltip: tr('Remove from diary', 'Verwijderen uit dagboek'),
+                          onPressed: () {
+                            final e = widget.entry!;
+                            final messenger = ScaffoldMessenger.of(context);
+                            Navigator.of(context).pop(true);
+                            // Pas verwijderen als het dagboek weer in beeld staat. In hetzelfde frame als het sluiten
+                            // maakte het laatste item weghalen (lege dag) de toegankelijkheidsboom van het dagboek stuk
+                            // (Flutter-fout: een lijstitem zonder geometrie), met bij elke stap daarna "Null check
+                            // operator used on a null value" en een kapotte schermlezer (N88).
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              s.deleteEntry(e);
+                              showUndo(null, tr('${e.name} removed', '${e.name} verwijderd'), () => s.restoreEntries([e]), messenger: messenger);
+                            });
+                          },
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
-            ),
-            Expanded(
-              child: NotificationListener<ScrollNotification>(
-                onNotification: (n) {
-                  if (n.depth == 0 && n.metrics.axis == Axis.vertical) _scrolled.value = n.metrics.pixels > 56;
-                  return false;
-                },
-                child: ListView(
-                padding: const EdgeInsets.only(bottom: 24),
-                children: [
-                  Narrow(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(_food.name, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontSize: 22)),
-                                if (_food.brand != null && _food.brand!.isNotEmpty) Text(_food.brand!, style: TextStyle(fontSize: 14, color: p.ink2)),
-                                if (_food.localName != null) Text(_food.localName!, style: TextStyle(fontSize: 13.5, color: p.ink2)),
-                                const SizedBox(height: 8),
-                                Row(
+              Expanded(
+                child: NotificationListener<ScrollNotification>(
+                  onNotification: (n) {
+                    if (n.depth == 0 && n.metrics.axis == Axis.vertical) _scrolled.value = n.metrics.pixels > 56;
+                    return false;
+                  },
+                  child: ListView(
+                    padding: const EdgeInsets.only(bottom: 24),
+                    children: [
+                      Narrow(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    SourceBadge(_food.source),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                      child: Text(sourceLine(_food), style: TextStyle(fontSize: 13, color: p.ink2)),
-                                    ),
-                                    IconButton(
-                                      tooltip: tr('About this data', 'Over deze gegevens'),
-                                      visualDensity: VisualDensity.compact,
-                                      icon: Icon(Icons.info_outline_rounded, size: 20, color: p.ink3),
-                                      onPressed: () => showDialog<void>(
-                                        context: context,
-                                        builder: (ctx) => AlertDialog(
-                                          title: Text(tr('About this data', 'Over deze gegevens')),
-                                          content: Text(
-                                            [
-                                              _food.source.citation,
-                                              '$measured ${fromLabel ? tr('values from the label', 'waarden van het etiket') : tr('measured values', 'gemeten waarden')}',
-                                              if (estimated.isNotEmpty)
-                                                tr(
-                                                  '${estimated.length} values estimated (marked ≈)',
-                                                  '${estimated.length} waarden geschat (met ≈)',
-                                                ),
-                                              if (_food.barcode != null) tr('Barcode ${_food.barcode}', 'Barcode ${_food.barcode}'),
-                                            ].join('\n'),
+                                    Text(_food.name, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontSize: 22)),
+                                    if (_food.brand != null && _food.brand!.isNotEmpty)
+                                      Text(_food.brand!, style: TextStyle(fontSize: 14, color: p.ink2)),
+                                    if (_food.localName != null) Text(_food.localName!, style: TextStyle(fontSize: 13.5, color: p.ink2)),
+                                    const SizedBox(height: 8),
+                                    Row(
+                                      children: [
+                                        SourceBadge(_food.source),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(sourceLine(_food), style: TextStyle(fontSize: 13, color: p.ink2)),
+                                        ),
+                                        IconButton(
+                                          tooltip: tr('About this data', 'Over deze gegevens'),
+                                          visualDensity: VisualDensity.compact,
+                                          icon: Icon(Icons.info_outline_rounded, size: 20, color: p.ink3),
+                                          onPressed: () => showDialog<void>(
+                                            context: context,
+                                            builder: (ctx) => AlertDialog(
+                                              title: Text(tr('About this data', 'Over deze gegevens')),
+                                              content: Text(
+                                                [
+                                                  _food.source.citation,
+                                                  '$measured ${fromLabel ? tr('values from the label', 'waarden van het etiket') : tr('measured values', 'gemeten waarden')}',
+                                                  if (estimated.isNotEmpty)
+                                                    tr(
+                                                      '${estimated.length} values estimated (marked ≈)',
+                                                      '${estimated.length} waarden geschat (met ≈)',
+                                                    ),
+                                                  if (_food.barcode != null) tr('Barcode ${_food.barcode}', 'Barcode ${_food.barcode}'),
+                                                ].join('\n'),
+                                              ),
+                                              actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Close', 'Sluiten')))],
+                                            ),
                                           ),
-                                          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Close', 'Sluiten')))],
+                                        ),
+                                      ],
+                                    ),
+                                    if (s.novaFor(_food.ref, food: _food) case final nova?)
+                                      Padding(
+                                        padding: const EdgeInsets.only(top: 2),
+                                        // Een tik legt de vier groepen uit (N34)
+                                        child: InfoTip(
+                                          title: 'NOVA',
+                                          message: novaInfo(),
+                                          child: Row(
+                                            children: [
+                                              LegendItem.box(novaColor(p, nova), w: 10, h: 10, radius: 3),
+                                              const SizedBox(width: 8),
+                                              Text(
+                                                tr('${nova.label} (NOVA ${nova.group})', '${nova.label} (NOVA ${nova.group})'),
+                                                style: TextStyle(fontSize: 13, color: p.ink2),
+                                              ),
+                                              const SizedBox(width: 4),
+                                              Icon(Icons.info_outline_rounded, size: 14, color: p.ink3),
+                                            ],
+                                          ),
                                         ),
                                       ),
-                                    ),
                                   ],
                                 ),
-                                if (s.novaFor(_food.ref, food: _food) case final nova?)
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 2),
-                                    // Een tik legt de vier groepen uit (N34)
-                                    child: InfoTip(
-                                      title: 'NOVA',
-                                      message: novaInfo(),
-                                      child: Row(
-                                        children: [
-                                          LegendItem.box(novaColor(p, nova), w: 10, h: 10, radius: 3),
-                                          const SizedBox(width: 8),
-                                          Text(
-                                            tr('${nova.label} (NOVA ${nova.group})', '${nova.label} (NOVA ${nova.group})'),
-                                            style: TextStyle(fontSize: 13, color: p.ink2),
-                                          ),
-                                          const SizedBox(width: 4),
-                                          Icon(Icons.info_outline_rounded, size: 14, color: p.ink3),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
+                              ),
+                              const SizedBox(height: 12),
+                              AllergenBanner(food: _food),
+                              const SizedBox(height: 4),
+                              // Eerst hoeveel en bij welke maaltijd, daarna wat het bijdraagt
+                              _amountPanel(p),
+                              const SizedBox(height: 10),
+                              _MacroTiles(amounts: amounts, targets: s.targets),
+                              if (!widget.pickOnly) ...[const SizedBox(height: 10), _ImpactPanel(added: amounts, editing: widget.entry)],
+                              const SizedBox(height: 10),
+                              _ValuesPanel(
+                                amounts: amounts,
+                                per100: per100,
+                                grams: _grams,
+                                targets: s.targets,
+                                estimates: estimates,
+                                sourceLabel: _food.source.label,
+                                fromLabel: fromLabel,
+                                onlyNe: estimated.length == 1 && estimated['b3'] == neFromProtein,
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 12),
-                          AllergenBanner(food: _food),
-                          const SizedBox(height: 4),
-                          // Eerst hoeveel en bij welke maaltijd, daarna wat het bijdraagt
-                          _amountPanel(p),
-                          const SizedBox(height: 10),
-                          _MacroTiles(amounts: amounts, targets: s.targets),
-                          if (!widget.pickOnly) ...[const SizedBox(height: 10), _ImpactPanel(added: amounts, editing: widget.entry)],
-                          const SizedBox(height: 10),
-                          _ValuesPanel(
-                            amounts: amounts,
-                            per100: per100,
-                            grams: _grams,
-                            targets: s.targets,
-                            estimates: estimates,
-                            sourceLabel: _food.source.label,
-                            fromLabel: fromLabel,
-                            onlyNe: estimated.length == 1 && estimated['b3'] == neFromProtein,
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                ],
+                ),
               ),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
-    ));
+    );
   }
 
   Widget _amountPanel(Palette p) {
@@ -719,7 +721,9 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
       (null, _unit == 'ml' ? 'ml' : tr('Grams', 'Gram'), ''),
       // Porties uit de databank, aangevuld met gewone porties (sneetje, glas, kom ...) als geschatting (P19)
       for (final x in portionOptions(_food))
-        x is EverydayPortion ? (x, x.short, '≈${_fmt(x.grams / _density)} $_unit') : (x, portionInLang(x.label), '${_fmt(x.grams / _density)} $_unit'),
+        x is EverydayPortion
+            ? (x, x.short, '≈${_fmt(x.grams / _density)} $_unit')
+            : (x, portionInLang(x.label), '${_fmt(x.grams / _density)} $_unit'),
     ];
     // Op label: geschatte porties worden bij elke opbouw opnieuw gemaakt
     bool selected(Portion? x) => x == null ? _portion == null : _portion?.label == x.label;
@@ -788,12 +792,7 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
               children: [
                 for (final (i, (x, label, sub)) in options.indexed) ...[
                   if (i > 0) const SizedBox(width: 6),
-                  _PortionButton(
-                    label: label,
-                    sub: sub,
-                    selected: selected(x),
-                    onTap: () => _choose(x),
-                  ),
+                  _PortionButton(label: label, sub: sub, selected: selected(x), onTap: () => _choose(x)),
                 ],
               ],
             ),
@@ -1019,7 +1018,7 @@ class _ImpactPanel extends StatelessWidget {
               spacing: 10,
               children: [
                 LegendItem(swatch: LegendItem.box(p.ink3, w: 10, h: 6), label: tr('already eaten', 'al gegeten')),
-                LegendItem(swatch: LegendItem.box(p.brand, w: 10, h: 6), label: tr('this product', 'dit product')),
+                LegendItem(swatch: LegendItem.box(p.sky, w: 10, h: 6), label: tr('this product', 'dit product')),
               ],
             ),
           ),
@@ -1057,11 +1056,7 @@ class _ImpactPanel extends StatelessWidget {
                             style: TextStyle(fontSize: 11, color: p.ink3),
                           ),
                         const SizedBox(height: 6),
-                        _BeforeAfterBar(
-                          before: b,
-                          after: a,
-                          addColor: (limit && a > 1) || overMax.containsKey(n.key) ? p.highFill : p.brand,
-                        ),
+                        _BeforeAfterBar(before: b, after: a, addColor: (limit && a > 1) || overMax.containsKey(n.key) ? p.highFill : p.sky),
                       ],
                     ),
                   ),

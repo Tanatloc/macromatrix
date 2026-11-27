@@ -192,7 +192,10 @@ extension on NutrientRow {
                 style: TextStyle(fontSize: 14, fontWeight: sub ? FontWeight.w400 : FontWeight.w600, color: sub ? p.ink2 : p.ink),
               ),
             ),
-            Text('$amountText $unit', style: numStyle(11.5, weight: FontWeight.w400, color: p.ink3)),
+            Text(
+              '$amountText $unit',
+              style: numStyle(11.5, weight: FontWeight.w400, color: p.ink3),
+            ),
           ],
         ),
       );
@@ -216,7 +219,10 @@ extension on NutrientRow {
                 const SizedBox(width: 8),
                 StatusMark(level),
                 const SizedBox(width: 6),
-                Text(status, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: color)),
+                Text(
+                  status,
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: color),
+                ),
               ],
             ],
           ),
@@ -269,6 +275,7 @@ class NutrientPanel extends StatelessWidget {
     this.onlyWithData = false,
     this.single = false,
     this.groups,
+    this.include,
     this.onTapNutrient,
     this.hidden = const {},
     this.collapseAmino = true,
@@ -294,6 +301,9 @@ class NutrientPanel extends StatelessWidget {
   /// Waarden van één product (zie [NutrientRow.single]).
   final bool single;
   final List<NutrientGroup>? groups;
+
+  /// Alleen deze stoffen tonen (bv. de macro's zonder de losse aminozuren en vetzuren).
+  final bool Function(Nutrient)? include;
 
   /// Tik op een voedingsstof.
   final void Function(Nutrient)? onTapNutrient;
@@ -341,7 +351,14 @@ class NutrientPanel extends StatelessWidget {
       children: [
         for (final g in shown)
           if (nutrients
-                  .where((n) => n.group == g && n.key != 'energy' && !hidden.contains(n.key) && (!onlyWithData || values.containsKey(n.key)))
+                  .where(
+                    (n) =>
+                        n.group == g &&
+                        n.key != 'energy' &&
+                        !hidden.contains(n.key) &&
+                        (include?.call(n) ?? true) &&
+                        (!onlyWithData || values.containsKey(n.key)),
+                  )
                   .toList()
               case final list when list.isNotEmpty)
             Padding(

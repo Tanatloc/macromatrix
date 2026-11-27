@@ -36,7 +36,7 @@ class GapPlanButton extends StatelessWidget {
     return wrap(
       Row(
         children: [
-          Icon(Icons.lightbulb_outline_rounded, color: p.brand),
+          Icon(Icons.lightbulb_outline_rounded, color: p.ink2),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

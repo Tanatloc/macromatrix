@@ -9,7 +9,7 @@ import 'package:macromatrix/i18n.dart';
 import 'package:macromatrix/platform/reminders.dart';
 import 'package:macromatrix/state/app_state.dart';
 import 'package:macromatrix/sync/account.dart';
-import 'package:macromatrix/sync/friends.dart';
+import 'package:macromatrix/sync/progress.dart';
 import 'package:macromatrix/ui/shell.dart';
 import 'package:macromatrix/ui/theme.dart';
 
@@ -35,7 +35,7 @@ void main() {
           ChangeNotifierProvider.value(value: state),
           ChangeNotifierProvider.value(value: account),
           Provider.value(value: Reminders(state)),
-          ChangeNotifierProvider(create: (_) => Friends(state, account)),
+          ChangeNotifierProvider(create: (_) => Progress(state, account)),
         ],
         child: MaterialApp(theme: buildTheme(Brightness.light), home: const Shell()),
       ),
@@ -46,7 +46,7 @@ void main() {
   testWidgets('pc: zijbalk met namen en snelkoppelingen, toevoegen bovenaan', (tester) async {
     await pumpShell(tester, const Size(1440, 900));
     expect(find.text('SNEL NAAR'), findsOneWidget);
-    expect(find.text('Bloedwaarden'), findsOneWidget);
+    expect(find.text('Supplementen'), findsOneWidget);
     expect(find.text('Eten toevoegen'), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
     expect(find.byType(FloatingActionButton), findsNothing);
@@ -107,7 +107,7 @@ void main() {
     await pumpShell(tester, const Size(412, 915));
     expect(find.text('SNEL NAAR'), findsNothing);
     expect(find.byType(FloatingActionButton), findsNothing);
-    expect(find.text('Dashboard'), findsOneWidget);
+    expect(find.text('DASHBOARD'), findsOneWidget);
     await tester.tap(find.byTooltip('Toevoegen'));
     await tester.pumpAndSettle();
     expect(find.text('Eten toevoegen'), findsOneWidget);

@@ -242,9 +242,15 @@ double energyMinimum(Profile p, int year) => math.max(bmr(p, p.ageIn(year)), min
 /// Boven dit overschot per dag waarschuwt de app bij aankomen: meer dan een halve kilo per week is vooral vet.
 const maxSurplusKcal = 0.5 * kcalPerKg / 7;
 
-/// Energiedoel zonder bijsturing (verbruik plus het tekort of overschot van je doel op [day]).
-double _rawEnergy(Profile p, int year, double? tdee, DateTime? day) =>
-    ((tdee ?? formulaTdee(p, year)) + p.goalKcalOn(day ?? logicalNow())).roundToDouble();
+/// Energiedoel zonder bijsturing (verbruik plus het tekort of overschot van je doel op [day]). Afvallen op het
+/// standaardtempo (geen tempo en geen plan gekozen) zakt niet onder [energyMinimum]: anders kreeg een kleine, oudere
+/// vrouw zonder iets te kiezen 683 kcal. Een tempo dat je zelf kiest, volgt het doel wel (met een waarschuwing).
+double _rawEnergy(Profile p, int year, double? tdee, DateTime? day) {
+  final maintain = tdee ?? formulaTdee(p, year);
+  final raw = (maintain + p.goalKcalOn(day ?? logicalNow())).roundToDouble();
+  if (p.goal != Goal.lose || p.rateKgPerWeek != null || p.hasPlan) return raw;
+  return math.max(raw, math.min(maintain.roundToDouble(), energyMinimum(p, year)));
+}
 
 /// Energiebehoefte per dag inclusief activiteit en doel. [tdee] = verbruik uit een andere bron (adaptief). [day] = de
 /// dag waarvoor het doel geldt (standaard vandaag): het tempo van een plan met een datum hangt daarvan af. Het doel

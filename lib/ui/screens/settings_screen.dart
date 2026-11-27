@@ -16,6 +16,7 @@ import '../widgets/allergen_picker.dart';
 import '../widgets/kit.dart';
 import '../widgets/macro_schedule.dart';
 import '../widgets/pro_widgets.dart';
+import '../../sync/backend.dart';
 import 'import_screen.dart';
 import 'roadmap_screen.dart';
 import 'supplements_screen.dart';
@@ -136,7 +137,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (b.count('meals') > 0) tr('${fmtInt(b.count('meals'))} saved meals', '${fmtInt(b.count('meals'))} opgeslagen maaltijden'),
       if (b.count('biometrics') > 0) tr('${fmtInt(b.count('biometrics'))} measurements', '${fmtInt(b.count('biometrics'))} metingen'),
       if (b.count('exercise') > 0) tr('${fmtInt(b.count('exercise'))} workouts', '${fmtInt(b.count('exercise'))} keer beweging'),
-      if (b.count('labs') > 0) tr('${fmtInt(b.count('labs'))} blood values', '${fmtInt(b.count('labs'))} bloedwaarden'),
       if (b.count('settings') > 0) tr('your settings, targets, plan and supplements', 'je instellingen, doelen, planning en supplementen'),
     ];
     final choice = await showDialog<bool>(
@@ -220,10 +220,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   if (dutchAvailable) ...[_language(s, pal), const SizedBox(height: 10)],
                   const AccountCard(),
                   const SizedBox(height: 10),
-                  const ProTile(),
-                  const SizedBox(height: 10),
-                  const RoadmapTile(),
-                  const SizedBox(height: 10),
+                  // Supporter, de roadmap en merkproducten online: alleen in de MacroMatrix-cloud
+                  if (Backend.cloud) ...[
+                    const ProTile(),
+                    const SizedBox(height: 10),
+                    const RoadmapTile(),
+                    const SizedBox(height: 10),
+                    const OnlineProductsCard(),
+                    const SizedBox(height: 10),
+                  ],
                   const MacroScheduleCard(),
                   const SizedBox(height: 10),
                   _settings(s, pal),
@@ -458,9 +463,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SizedBox(height: 6),
           Text(
             tr(
-              'One file with your diary, own foods, recipes, meals, measurements, supplements, blood values, exercise, '
+              'One file with your diary, own foods, recipes, meals, measurements, supplements, exercise, '
                   'plan, shopping list and settings. Keep it somewhere safe.',
-              'Eén bestand met je dagboek, eigen producten, recepten, maaltijden, metingen, supplementen, bloedwaarden, '
+              'Eén bestand met je dagboek, eigen producten, recepten, maaltijden, metingen, supplementen, '
                   'beweging, planning, boodschappenlijst en instellingen. Bewaar het op een veilige plek.',
             ),
             style: TextStyle(fontSize: 12, color: pal.ink3),
@@ -541,6 +546,20 @@ class _HealthConnectTile extends StatefulWidget {
 class _HealthConnectTileState extends State<_HealthConnectTile> {
   bool _busy = false;
 
+  /// Soorten waarvoor Health Connect geen toestemming gaf (bv. vetpercentage na een update)
+  List<String> _missing = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _checkAccess();
+  }
+
+  Future<void> _checkAccess() async {
+    final m = await HealthSync(context.read<AppState>()).missingAccess();
+    if (mounted) setState(() => _missing = m);
+  }
+
   Future<void> _toggle(HealthSync h, bool on) async {
     if (!on) return setState(h.disable);
     setState(() => _busy = true);
@@ -567,6 +586,7 @@ class _HealthConnectTileState extends State<_HealthConnectTile> {
     final n = await h.sync();
     if (!mounted) return;
     setState(() => _busy = false);
+    _checkAccess();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(n == 0 ? tr('Everything is up to date.', 'Alles is al bijgewerkt.') : tr('$n items updated.', '$n items bijgewerkt.'))),
     );
@@ -611,6 +631,23 @@ class _HealthConnectTileState extends State<_HealthConnectTile> {
               TextButton(onPressed: _busy ? null : () => _syncNow(h), child: Text(tr('Import now', 'Nu overnemen'))),
             ],
           ),
+        if (h.enabled && _missing.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Row(
+              children: [
+                Icon(Icons.info_outline_rounded, size: 18, color: pal.ink3),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    tr('No access yet to ${_missing.join(', ')}.', 'Nog geen toegang tot ${_missing.join(', ')}.'),
+                    style: TextStyle(fontSize: 12, color: pal.ink2),
+                  ),
+                ),
+                TextButton(onPressed: _busy ? null : () => _syncNow(h), child: Text(tr('Allow', 'Toestaan'))),
+              ],
+            ),
+          ),
       ],
     );
   }
@@ -643,8 +680,7 @@ class AccentPicker extends StatelessWidget {
                 style: TextStyle(fontSize: 13, color: pal.ink2),
               ),
             ),
-            const SizedBox(width: 8),
-            const ProTag(),
+            if (Backend.cloud) ...[const SizedBox(width: 8), const ProTag()],
           ],
         ),
         const SizedBox(height: 8),
@@ -652,7 +688,8 @@ class AccentPicker extends StatelessWidget {
           spacing: 12,
           runSpacing: 8,
           children: [
-            for (final a in accents)
+            // Buiten de cloud geen Supporter: alleen de gratis kleuren, zonder slotjes
+            for (final a in accents.where((a) => Backend.cloud || !a.pro))
               Builder(
                 builder: (context) {
                   final locked = a.pro && !isPro;
@@ -720,8 +757,7 @@ class BackdropPicker extends StatelessWidget {
         Row(
           children: [
             Text(tr('Background', 'Achtergrond'), style: TextStyle(fontSize: 13, color: pal.ink2)),
-            const SizedBox(width: 8),
-            const ProTag(),
+            if (Backend.cloud) ...[const SizedBox(width: 8), const ProTag()],
           ],
         ),
         const SizedBox(height: 8),
@@ -729,7 +765,7 @@ class BackdropPicker extends StatelessWidget {
           spacing: 12,
           runSpacing: 8,
           children: [
-            for (final d in backdrops)
+            for (final d in backdrops.where((d) => Backend.cloud || !d.pro))
               Builder(
                 builder: (context) {
                   final locked = d.pro && !isPro;
@@ -788,6 +824,45 @@ class BackdropPicker extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+/// Merkproducten online opzoeken (Open Food Facts en de Amerikaanse merkendatabank), alleen in de cloud en alleen als
+/// je het zelf aanzet: je zoekterm of barcode gaat dan naar die diensten.
+class OnlineProductsCard extends StatefulWidget {
+  const OnlineProductsCard({super.key});
+
+  @override
+  State<OnlineProductsCard> createState() => _OnlineProductsCardState();
+}
+
+class _OnlineProductsCardState extends State<OnlineProductsCard> {
+  @override
+  Widget build(BuildContext context) {
+    final pal = context.pal;
+    final db = context.read<AppState>().user;
+    return Panel(
+      key: const ValueKey('online-products'),
+      shadow: false,
+      radius: 16,
+      padding: const EdgeInsets.fromLTRB(14, 4, 6, 4),
+      child: SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        value: Backend.onlineProducts,
+        onChanged: (v) => setState(() => Backend.setOnlineProducts(db, v)),
+        title: Text(
+          tr('Look up branded products online', 'Merkproducten online opzoeken'),
+          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: pal.ink),
+        ),
+        subtitle: Text(
+          tr(
+            'Barcodes and product searches go to Open Food Facts (and the US branded food database). Off: only the built-in tables and products you saved.',
+            'Barcodes en zoektermen gaan naar Open Food Facts (en de Amerikaanse merkendatabank). Uit: alleen de ingebouwde tabellen en je bewaarde producten.',
+          ),
+          style: TextStyle(fontSize: 12.5, height: 1.4, color: pal.ink3),
+        ),
+      ),
     );
   }
 }

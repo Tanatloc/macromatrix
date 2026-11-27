@@ -12,7 +12,7 @@ import 'package:macromatrix/nutrition/processing.dart';
 import 'package:macromatrix/platform/reminders.dart';
 import 'package:macromatrix/state/app_state.dart';
 import 'package:macromatrix/sync/account.dart';
-import 'package:macromatrix/sync/friends.dart';
+import 'package:macromatrix/sync/progress.dart';
 import 'package:macromatrix/ui/screens/diary_screen.dart';
 import 'package:macromatrix/ui/screens/nutrients_screen.dart';
 import 'package:macromatrix/ui/shell.dart';
@@ -117,7 +117,7 @@ void main() {
           ChangeNotifierProvider.value(value: s),
           ChangeNotifierProvider.value(value: account),
           Provider.value(value: Reminders(s)),
-          ChangeNotifierProvider(create: (_) => Friends(s, account)),
+          ChangeNotifierProvider(create: (_) => Progress(s, account)),
         ],
         child: MaterialApp(theme: buildTheme(Brightness.light), home: const Shell()),
       ),

@@ -4,11 +4,12 @@ import 'package:provider/provider.dart';
 import '../../i18n.dart';
 import '../../nutrition/badges.dart';
 import '../../state/app_state.dart';
-import '../../sync/friends.dart';
+import '../../sync/progress.dart';
 import '../theme.dart';
 import 'kit.dart';
 import 'pro_widgets.dart';
 import 'share_actions.dart';
+import '../../sync/backend.dart';
 
 /// Icoon per categorie: blijft hetzelfde over alle niveaus.
 const _icons = <String, IconData>{
@@ -20,15 +21,10 @@ const _icons = <String, IconData>{
   'iron': Icons.fitness_center_rounded,
   'omega': Icons.set_meal_rounded,
   'level': Icons.trending_up_rounded,
-  'battles': Icons.sports_mma_rounded,
-  'wins': Icons.emoji_events_rounded,
-  'winstreak': Icons.shield_rounded,
-  'comeback': Icons.replay_rounded,
   'protein': Icons.egg_alt_rounded,
   'variety': Icons.palette_rounded,
   'perfectweek': Icons.event_available_rounded,
   'scanner': Icons.qr_code_scanner_rounded,
-  'social': Icons.groups_rounded,
   // Supporterbadges (alleen met Pro)
   'labels': Icons.sell_rounded,
   'offshare': Icons.public_rounded,
@@ -136,7 +132,9 @@ void showBadgeCategory(BuildContext context, String id, {int? value, int? tier, 
           child: Semantics(
             image: true,
             label: '${c.name}, ${tierName(t)}',
-            child: ExcludeSemantics(child: BadgeIcon(category: id, tier: t, size: 72)),
+            child: ExcludeSemantics(
+              child: BadgeIcon(category: id, tier: t, size: 72),
+            ),
           ),
         ),
         title: Text(c.name, textAlign: TextAlign.center),
@@ -269,11 +267,7 @@ class TitleIcon extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(shape: BoxShape.circle, color: supporter ? goldSoft : pal.brandSoft),
-      child: Icon(
-        supporter ? Icons.favorite_rounded : Icons.person_rounded,
-        size: size * 0.55,
-        color: supporter ? gold : pal.brand,
-      ),
+      child: Icon(supporter ? Icons.favorite_rounded : Icons.person_rounded, size: size * 0.55, color: supporter ? gold : pal.brand),
     );
   }
 }
@@ -281,7 +275,7 @@ class TitleIcon extends StatelessWidget {
 /// Titel kiezen uit de titels die je vrijspeelde.
 Future<void> pickTitle(BuildContext context) async {
   final s = context.read<AppState>();
-  final available = context.read<Friends>().availableTitlesNow;
+  final available = context.read<Progress>().availableTitlesNow;
   final picked = await showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,
@@ -301,7 +295,7 @@ Future<void> pickTitle(BuildContext context) async {
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
                 child: Text(
-                  tr('Shown with your avatar for friends.', 'Zichtbaar bij je avatar voor vrienden.'),
+                  tr('Shown with your avatar on your profile and share cards.', 'Zichtbaar bij je avatar op je profiel en deelkaarten.'),
                   style: TextStyle(fontSize: 13, color: pal.ink2),
                 ),
               ),
@@ -313,9 +307,7 @@ Future<void> pickTitle(BuildContext context) async {
                     final c = t.category == null ? null : categoryById[t.category];
                     return ListTile(
                       enabled: open,
-                      leading: c == null
-                          ? TitleIcon(supporter: t.pro, size: 34)
-                          : BadgeIcon(category: c.id, tier: open ? t.tier : 0, size: 34),
+                      leading: c == null ? TitleIcon(supporter: t.pro, size: 34) : BadgeIcon(category: c.id, tier: open ? t.tier : 0, size: 34),
                       title: Text(t.name),
                       // Op slot: zeggen hoe je de titel vrijspeelt, met het doel als zin
                       subtitle: open || c == null
@@ -342,10 +334,10 @@ Future<void> pickTitle(BuildContext context) async {
   if (picked != null) s.setTitle(picked);
 }
 
-/// Showcase kiezen: tot 3 verdiende badges die vrienden zien.
+/// Showcase kiezen: tot 3 verdiende badges voor je profiel en deelkaarten.
 Future<void> pickShowcase(BuildContext context) async {
   final s = context.read<AppState>();
-  final f = context.read<Friends>();
+  final f = context.read<Progress>();
   final tiers = f.tiers;
   final chosen = [...f.showcase];
   await showModalBottomSheet<void>(
@@ -365,7 +357,7 @@ Future<void> pickShowcase(BuildContext context) async {
                 Text('Showcase', style: Theme.of(ctx).textTheme.titleLarge),
                 const SizedBox(height: 4),
                 Text(
-                  tr('Choose up to 3 badges your friends see.', 'Kies tot 3 badges die je vrienden zien.'),
+                  tr('Choose up to 3 badges for your profile and share cards.', 'Kies tot 3 badges voor je profiel en deelkaarten.'),
                   style: TextStyle(fontSize: 13, color: pal.ink2),
                 ),
                 const SizedBox(height: 14),
@@ -440,7 +432,7 @@ class _BadgesCardState extends State<BadgesCard> {
   @override
   Widget build(BuildContext context) {
     final pal = context.pal;
-    final f = context.watch<Friends>();
+    final f = context.watch<Progress>();
     context.watch<AppState>();
     proOf(context);
     final values = f.badgeValuesNow;
@@ -450,13 +442,14 @@ class _BadgesCardState extends State<BadgesCard> {
     final total = tiers.values.fold(0, (a, b) => a + b);
     final isPro = f.proActive;
     // Supporterbadges tellen pas mee in het totaal als je Pro hebt of er al een verdiende
-    final counted = badgeCategories.where((c) => !c.pro || isPro || (tiers[c.id] ?? 0) > 0).length;
+    // Buiten de cloud bestaat Supporter niet: die badges tellen en tonen niet mee
+    final shown = badgeCategories.where((c) => !c.pro || Backend.cloud).toList();
+    final counted = shown.where((c) => !c.pro || isPro || (tiers[c.id] ?? 0) > 0).length;
     final groups = [
       (BadgeGroup.logging, tr('Logging', 'Loggen')),
       (BadgeGroup.nutrition, tr('Nutrition', 'Voeding')),
       (BadgeGroup.level, 'Level'),
-      (BadgeGroup.battle, 'Battles'),
-      (BadgeGroup.supporter, tr('Supporter', 'Supporter')),
+      if (Backend.cloud) (BadgeGroup.supporter, tr('Supporter', 'Supporter')),
     ];
     return Panel(
       shadow: false,
@@ -474,7 +467,7 @@ class _BadgesCardState extends State<BadgesCard> {
                 child: showcase.isEmpty
                     ? Text(
                         anyEarned
-                            ? tr('Your showcase is empty: friends see no badges.', 'Je showcase is leeg: vrienden zien geen badges.')
+                            ? tr('Your showcase is empty.', 'Je showcase is leeg.')
                             : tr('Log your food to earn your first badge.', 'Log je eten om je eerste badge te verdienen.'),
                         style: TextStyle(fontSize: 13, color: pal.ink3),
                       )

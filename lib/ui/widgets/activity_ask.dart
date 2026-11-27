@@ -152,7 +152,7 @@ class _ActivityAskCardState extends State<ActivityAskCard> {
       },
       child: Row(
         children: [
-          Icon(Icons.directions_walk_rounded, color: p.brand),
+          Icon(Icons.directions_walk_rounded, color: p.ink2),
           const SizedBox(width: 10),
           Expanded(
             child: Text(

@@ -8,23 +8,21 @@ import 'package:macromatrix/i18n.dart';
 import 'package:macromatrix/platform/reminders.dart';
 import 'package:macromatrix/state/app_state.dart';
 import 'package:macromatrix/sync/account.dart';
-import 'package:macromatrix/sync/friends.dart';
+import 'package:macromatrix/sync/progress.dart';
 import 'package:macromatrix/sync/pro.dart';
-import 'package:macromatrix/ui/screens/friends_screen.dart';
 import 'package:macromatrix/ui/screens/pro_screen.dart';
 import 'package:macromatrix/ui/screens/recap_screen.dart';
 import 'package:macromatrix/ui/screens/settings_screen.dart';
 import 'package:macromatrix/ui/theme.dart';
 import 'package:macromatrix/ui/widgets/ai_quota_note.dart';
 import 'package:macromatrix/ui/widgets/badges_view.dart';
-import 'package:macromatrix/ui/widgets/battles_view.dart';
 import 'package:macromatrix/ui/widgets/level_card.dart';
 import 'package:macromatrix/ui/widgets/pro_widgets.dart';
 
 import 'pro_test.dart' show FakeProRemote, newPro, newState, quota;
 
 /// Zoals pump in pro_test.dart, maar op een smalle telefoon van 360 breed.
-Future<void> pumpPhone(WidgetTester tester, AppState s, Pro? pro, Widget home, {Friends? friends, Account? account}) async {
+Future<void> pumpPhone(WidgetTester tester, AppState s, Pro? pro, Widget home, {Progress? friends, Account? account}) async {
   tester.view.physicalSize = const Size(360, 3400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -33,7 +31,7 @@ Future<void> pumpPhone(WidgetTester tester, AppState s, Pro? pro, Widget home, {
       providers: [
         ChangeNotifierProvider<AppState>.value(value: s),
         if (pro != null) ChangeNotifierProvider<Pro>.value(value: pro),
-        if (friends != null) ChangeNotifierProvider<Friends>.value(value: friends),
+        if (friends != null) ChangeNotifierProvider<Progress>.value(value: friends),
         if (account != null) ChangeNotifierProvider<Account>.value(value: account),
       ],
       child: MaterialApp(theme: buildTheme(Brightness.light), home: home),
@@ -105,7 +103,7 @@ void main() {
       testWidgets('badges op slot: het label past in de badge van 72 breed', (tester) async {
         final s = newState();
         final pro = newPro(s, FakeProRemote());
-        final f = Friends(s, pro.account, pro: pro);
+        final f = Progress(s, pro.account, pro: pro);
         await pumpPhone(
           tester,
           s,
@@ -183,22 +181,6 @@ void main() {
       expect(showSupporterBadge(supporter: false, title: 'founder'), isFalse);
     });
 
-    testWidgets('ranglijst: titel Supporter, dan geen hartje ernaast', (tester) async {
-      final s = newState();
-      Widget tile(String title) => Scaffold(
-        body: RankTile(
-          row: RankRow(name: 'An', avatar: null, level: 3, supporter: true, title: title),
-          place: 1,
-          byLevel: false,
-        ),
-      );
-      await pumpPhone(tester, s, null, tile('founder'));
-      expect(find.byKey(const ValueKey('supporter-badge')), findsOneWidget);
-      await pumpPhone(tester, s, null, tile('supporter'));
-      expect(find.byKey(const ValueKey('supporter-badge')), findsNothing);
-      expect(find.text('Supporter'), findsOneWidget);
-    });
-
     testWidgets('je Profiel (levelkaart): titel Supporter, dan geen badge ernaast', (tester) async {
       final s = newState();
       final server = FakeProRemote()..status = ProStatus(until: DateTime.now().add(const Duration(days: 30)));
@@ -213,39 +195,5 @@ void main() {
       expect(find.text('Supporter'), findsOneWidget);
     });
 
-    testWidgets('profiel van een vriend: chip alleen als de titel niet Supporter is', (tester) async {
-      final s = newState();
-      final account = Account(s.user, onRemoteChanges: s.reloadFromDisk);
-      final f = Friends(s, account);
-      Future<void> open(String title) async {
-        f.list = [Friend(id: 'lotte', name: 'Lotte', state: FriendState.friend, level: 3, title: title, supporter: true)];
-        // Een vers scherm, zonder het blad van daarnet
-        await tester.pumpWidget(const SizedBox());
-        await pumpPhone(
-          tester,
-          s,
-          null,
-          Scaffold(
-            body: Builder(
-              builder: (context) => TextButton(onPressed: () => showFriendSheet(context, f.list.first), child: const Text('open')),
-            ),
-          ),
-          friends: f,
-        );
-        await tester.tap(find.text('open'));
-        await tester.pumpAndSettle();
-      }
-
-      await open('founder');
-      expect(find.byKey(const ValueKey('supporter-badge')), findsOneWidget);
-      expect(find.text('Level 3 · Founder'), findsOneWidget);
-
-      await open('supporter');
-      expect(find.byKey(const ValueKey('supporter-badge')), findsNothing);
-      expect(find.text('Level 3 · Supporter'), findsOneWidget);
-
-      await tester.pumpWidget(const SizedBox());
-      f.dispose();
-    });
   });
 }

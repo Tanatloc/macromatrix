@@ -23,7 +23,6 @@ import 'package:macromatrix/state/app_state.dart';
 import 'package:macromatrix/sync/account.dart';
 import 'package:macromatrix/sync/ai_report.dart';
 import 'package:macromatrix/sync/features.dart';
-import 'package:macromatrix/sync/friends.dart' show mondayOf;
 import 'package:macromatrix/sync/pro.dart';
 import 'package:macromatrix/ui/theme.dart';
 import 'package:macromatrix/ui/widgets/coach_panel.dart';
@@ -386,7 +385,8 @@ void main() {
               titleEn: 'Weekly coach',
               titleNl: 'Wekelijkse coach',
               earlyFrom: now.subtract(const Duration(days: 1)),
-              publicFrom: public ? now.subtract(const Duration(hours: 1)) : DateTime(2026, 11, 14, 12),
+              // Altijd in de toekomst, zodat de test niet verloopt
+              publicFrom: public ? now.subtract(const Duration(hours: 1)) : DateTime(now.year + 1, 3, 14, 12),
             ),
         ];
       final f = Features(p.account, pro: p, remote: () => fs);
@@ -433,7 +433,7 @@ void main() {
       final (s, f) = await setup(pro: false);
       await pump(tester, s, f);
       expect(find.byKey(const ValueKey('coach-locked')), findsOneWidget);
-      expect(find.textContaining('Supporters get this first; for everyone from 14 November'), findsOneWidget);
+      expect(find.textContaining('Supporters get this first; for everyone from 14 March'), findsOneWidget);
       expect(find.byKey(const ValueKey('coach-write')), findsNothing);
       expect(find.byKey(const ValueKey('early-access-chip')), findsNothing);
     });

@@ -1,9 +1,9 @@
 /// Badges en titels. Elke badge is een categorie (bv. "On fire" voor je reeks) met vijf niveaus: brons, zilver,
 /// goud, platina en diamant. Het icoon blijft hetzelfde, de vormgeving groeit mee.
 ///
-/// Alles wordt berekend uit wat je in de app logde (dezelfde regels als XP: op tijd, geen import) en uit je
-/// battles. Badges en titels geven geen XP. Je kiest zelf welke titel vrienden bij je avatar zien en welke 3 badges je
-/// vrienden zien (je showcase).
+/// Alles wordt berekend uit wat je in de app logde (dezelfde regels als XP: op tijd, geen import). Badges en titels
+/// geven geen XP. Je kiest zelf welke titel bij je avatar staat en welke 3 badges op je profiel en deelkaarten staan
+/// (je showcase).
 library;
 
 import '../day_clock.dart';
@@ -39,14 +39,8 @@ class DayStat {
   final Set<String> foods;
 }
 
-/// Samenvatting van je afgelopen battles.
-class BattleRecord {
-  const BattleRecord({this.played = 0, this.wins = 0, this.bestWinStreak = 0, this.comebacks = 0});
-  final int played, wins, bestWinStreak, comebacks;
-}
-
 /// [supporter]: badges die alleen met Pro tellen (zie supporter.dart).
-enum BadgeGroup { logging, nutrition, level, battle, supporter }
+enum BadgeGroup { logging, nutrition, level, supporter }
 
 /// Namen van de niveaus.
 const tierNames = [('Bronze', 'Brons'), ('Silver', 'Zilver'), ('Gold', 'Goud'), ('Platinum', 'Platina'), ('Diamond', 'Diamant')];
@@ -68,7 +62,7 @@ class BadgeCategory {
   /// Doel als zin, met `#` voor het getal.
   final (String, String) _goal;
 
-  /// Het doel in het enkelvoud, voor een drempel van 1 ("Finish 1 battle", niet "1 battles").
+  /// Het doel in het enkelvoud, voor een drempel van 1 ("Scan 1 product", niet "1 products").
   final (String, String)? goalOne;
 
   String get name => tr(_name.$1, _name.$2);
@@ -148,43 +142,7 @@ const badgeCategories = [
     ('Scan # products in the Scan tab.', 'Scan # producten in de Scan-tab.'),
     ('Scan # product in the Scan tab.', 'Scan # product in de Scan-tab.'),
   ),
-  BadgeCategory(
-    'social',
-    BadgeGroup.battle,
-    ('Social', 'Sociaal'),
-    [1, 3, 5, 10, 20],
-    ('Have # friends.', 'Heb # vrienden.'),
-    ('Have # friend.', 'Heb # vriend.'),
-  ),
   BadgeCategory('level', BadgeGroup.level, ('Level up', 'Level up'), [10, 25, 50, 75, 100], ('Reach level #.', 'Haal level #.')),
-  BadgeCategory(
-    'battles',
-    BadgeGroup.battle,
-    ('Challenger', 'Uitdager'),
-    [1, 5, 10, 25, 50],
-    ('Finish # battles.', 'Speel # battles uit.'),
-    ('Finish # battle.', 'Speel # battle uit.'),
-  ),
-  BadgeCategory(
-    'wins',
-    BadgeGroup.battle,
-    ('Victories', 'Overwinningen'),
-    [1, 5, 10, 25, 50],
-    ('Win # battles.', 'Win # battles.'),
-    ('Win # battle.', 'Win # battle.'),
-  ),
-  BadgeCategory('winstreak', BadgeGroup.battle, ('Unbeatable', 'Onverslaanbaar'), [2, 3, 5, 8, 12], (
-    'Win # battles in a row.',
-    'Win # battles op rij.',
-  )),
-  BadgeCategory(
-    'comeback',
-    BadgeGroup.battle,
-    ('Comeback', 'Comeback'),
-    [1, 3, 5, 10, 20],
-    ('Win # battles you were losing after Wednesday.', 'Win # battles waarin je na woensdag achterstond.'),
-    ('Win # battle you were losing after Wednesday.', 'Win # battle waarin je na woensdag achterstond.'),
-  ),
   // Supporterbadges (alleen met Pro). Het badgesysteem heeft vijf niveaus; het vijfde (diamant) is er telkens bij
   // gekomen bovenop de vier afgesproken drempels.
   BadgeCategory('labels', BadgeGroup.supporter, ('Label hunter', 'Etiketjager'), [10, 50, 100, 250, 500], (
@@ -216,7 +174,7 @@ const badgeCategories = [
 
 final categoryById = {for (final c in badgeCategories) c.id: c};
 
-/// Titels bij je avatar (voor vrienden), vrijgespeeld door een niveau in een categorie.
+/// Titels bij je avatar, vrijgespeeld door een niveau in een categorie.
 class ProfileTitle {
   const ProfileTitle(this.id, this._name, [this.category, this.tier = 0, this.need = TitleNeed.none]);
   final String id;
@@ -237,18 +195,12 @@ enum TitleNeed { none, supporter, founder }
 
 const titles = [
   ProfileTitle('rookie', ('Rookie', 'Beginner')),
-  // Een titel die je in de eerste dagen al haalt: je eerste vriend
-  ProfileTitle('team_player', ('Team player', 'Teamspeler'), 'social', 1),
   ProfileTitle('streak_keeper', ('Streak keeper', 'Reekshouder'), 'streak', 2),
   ProfileTitle('perfectionist', ('Perfectionist', 'Perfectionist'), 'perfect', 2),
   ProfileTitle('sun_seeker', ('Sun seeker', 'Zonaanbidder'), 'vitd', 3),
   ProfileTitle('micro_hunter', ('Micro hunter', 'Microjager'), 'level', 2),
   ProfileTitle('nutrition_nerd', ('Nutrition nerd', 'Voedingsfanaat'), 'level', 3),
   ProfileTitle('matrix_master', ('Matrix master', 'Matrixmeester'), 'level', 5),
-  ProfileTitle('challenger', ('Challenger', 'Uitdager'), 'battles', 1),
-  ProfileTitle('champion', ('Champion', 'Kampioen'), 'wins', 3),
-  ProfileTitle('comeback_kid', ('Comeback kid', 'Comebackkoning'), 'comeback', 1),
-  ProfileTitle('unbeatable', ('Unbeatable', 'Onverslaanbaar'), 'winstreak', 3),
   ProfileTitle('explorer', ('Food explorer', 'Ontdekkingsreiziger'), 'variety', 3),
   ProfileTitle('protein_pro', ('Protein pro', 'Eiwitprof'), 'protein', 3),
   ProfileTitle('label_reader', ('Label reader', 'Etiketlezer'), 'scanner', 3),
@@ -276,14 +228,7 @@ int _longestRun(Map<String, DayStat> stats, bool Function(DayStat) ok) {
 }
 
 /// Je waarde per categorie (bv. langste reeks = 34).
-Map<String, int> badgeValues({
-  required Map<String, DayStat> days,
-  required LevelInfo level,
-  required BattleRecord battles,
-  int friends = 0,
-  int scanned = 0,
-  DateTime? today,
-}) {
+Map<String, int> badgeValues({required Map<String, DayStat> days, required LevelInfo level, int scanned = 0, DateTime? today}) {
   int count(bool Function(DayStat) f) => days.values.where(f).length;
   // Perfecte weken: per ISO-week (maandag) minstens 5 gelogde dagen met een gemiddelde van 90+
   final weeks = <String, List<int>>{};
@@ -298,7 +243,6 @@ Map<String, int> badgeValues({
     'variety': {for (final d in days.values) ...d.foods}.length,
     'perfectweek': perfectWeeks,
     'scanner': scanned,
-    'social': friends,
     'days': days.length,
     'streak': loggingStreak(days.keys.toSet(), today ?? logicalNow()).longest,
     'perfect': count((d) => d.micro >= 95),
@@ -307,10 +251,6 @@ Map<String, int> badgeValues({
     'iron': count((d) => d.iron),
     'omega': _longestRun(days, (d) => d.omega),
     'level': level.level,
-    'battles': battles.played,
-    'wins': battles.wins,
-    'winstreak': battles.bestWinStreak,
-    'comeback': battles.comebacks,
   };
 }
 

@@ -4,9 +4,10 @@ import 'package:http/http.dart' as http;
 import 'package:supabase/supabase.dart' show AuthException;
 
 import '../data/user_db.dart';
+import 'backend.dart';
 
-/// Adres van de eigen server (Cloudflare Worker, server/ in deze repo). Leeg: de app gebruikt Supabase.
-const apiUrl = String.fromEnvironment('API_URL');
+/// Adres van de server: je eigen server of de MacroMatrix-cloud (zie [Backend]). Leeg: de app gebruikt Supabase.
+String get apiUrl => Backend.url;
 
 /// Ingelogde gebruiker, los van Supabase of de eigen server.
 class AccountUser {

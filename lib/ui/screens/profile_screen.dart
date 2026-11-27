@@ -11,13 +11,14 @@ import '../../nutrition/values.dart';
 import '../../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/badges_view.dart';
+import '../widgets/challenges_view.dart';
 import '../widgets/kit.dart';
 import '../widgets/level_card.dart';
 import '../widgets/pro_widgets.dart';
+import '../../sync/backend.dart';
 import '../widgets/weight_goal.dart';
 import 'nutrient_detail_screen.dart';
 import 'body_screen.dart';
-import 'labs_screen.dart';
 import 'oracle_screen.dart';
 import 'planner_screen.dart';
 import 'shopping_screen.dart';
@@ -312,7 +313,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       onTap: _editBody,
                       child: Row(
                         children: [
-                          Icon(Icons.person_outline_rounded, color: pal.brand),
+                          Icon(Icons.person_outline_rounded, color: pal.ink2),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(
@@ -343,8 +344,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     const SizedBox(height: 10),
                     const BadgesCard(),
                     const SizedBox(height: 10),
-                    const ProTile(),
+                    const ChallengesPanel(),
                     const SizedBox(height: 10),
+                    if (Backend.cloud) ...[const ProTile(), const SizedBox(height: 10)],
                     Panel(
                       shadow: false,
                       radius: 16,
@@ -372,7 +374,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                           ])
                             ListTile(
-                              leading: Icon(icon, color: pal.brand),
+                              leading: Icon(icon, color: pal.ink2),
                               title: Text(
                                 title,
                                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: pal.ink),
@@ -392,7 +394,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const BodyScreen())),
                       child: Row(
                         children: [
-                          Icon(Icons.monitor_weight_outlined, color: pal.brand),
+                          Icon(Icons.monitor_weight_outlined, color: pal.ink2),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(
@@ -404,40 +406,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 ),
                                 Text(
                                   tr('Weight, fasting, blood pressure and more', 'Gewicht, vasten, bloeddruk en meer'),
-                                  style: TextStyle(fontSize: 12.5, color: pal.ink2),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Icon(Icons.chevron_right_rounded, color: pal.ink3),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Panel(
-                      shadow: false,
-                      radius: 16,
-                      padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
-                      onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LabsScreen())),
-                      child: Row(
-                        children: [
-                          Icon(Icons.bloodtype_outlined, color: pal.brand),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  tr('Blood values', 'Bloedwaarden'),
-                                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: pal.ink),
-                                ),
-                                Text(
-                                  s.labResults.isEmpty
-                                      ? tr('Read your lab report and get advice that fits', 'Lees je labo-verslag in en krijg advies dat erbij past')
-                                      : tr(
-                                          'Last blood test: ${DateFormat('d MMM yyyy', appLocale).format(DateTime.parse(s.labResults.first.day))}',
-                                          'Laatste bloedafname: ${DateFormat('d MMM yyyy', appLocale).format(DateTime.parse(s.labResults.first.day))}',
-                                        ),
                                   style: TextStyle(fontSize: 12.5, color: pal.ink2),
                                 ),
                               ],
@@ -536,7 +504,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         children: [
           Row(
             children: [
-              Icon(Icons.flag_rounded, size: 18, color: pal.brand),
+              Icon(Icons.flag_rounded, size: 18, color: pal.ink2),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -781,10 +749,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ListTile(
               contentPadding: EdgeInsets.zero,
               dense: true,
-              title: Text(
-                tr('Add exercise to your goal', 'Beweging bij je doel optellen'),
-                style: TextStyle(fontSize: 13.5, color: pal.ink),
-              ),
+              title: Text(tr('Add exercise to your goal', 'Beweging bij je doel optellen'), style: TextStyle(fontSize: 13.5, color: pal.ink)),
               subtitle: Text(
                 tr(
                   'Only what you burn above your activity level (${p.activity.label}: about ${fmtInt(exerciseInActivity(p, year))} kcal a day), '
@@ -1031,10 +996,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ],
           ),
           const SizedBox(height: 16),
-          MacroSplitBar(
-            total <= 0 ? (0, 0, 0, 0) : (share('protein') / total, share('carbs') / total, share('fat') / total, 0),
-            height: 10,
-          ),
+          MacroSplitBar(total <= 0 ? (0, 0, 0, 0) : (share('protein') / total, share('carbs') / total, share('fat') / total, 0), height: 10),
           const SizedBox(height: 4),
           for (final (i, (key, label, rule)) in rows.indexed)
             Container(
@@ -1165,7 +1127,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   final before = Set.of(s.preferences);
                   final on = !before.contains(d);
                   s.setPreferences(on ? {...before, d} : ({...before}..remove(d)));
-                  showUndo(context, on ? tr('"${d.label}" on', '"${d.label}" aan') : tr('"${d.label}" off', '"${d.label}" uit'), () => s.setPreferences(before));
+                  showUndo(
+                    context,
+                    on ? tr('"${d.label}" on', '"${d.label}" aan') : tr('"${d.label}" off', '"${d.label}" uit'),
+                    () => s.setPreferences(before),
+                  );
                 },
               ),
           ],
@@ -1230,7 +1196,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 9),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(color: pal.brandSoft, borderRadius: BorderRadius.circular(8)),
-                      child: Text(describe(nutrientByKey[e.key]!, e.value), style: numStyle(13, color: pal.brand)),
+                      child: Text(describe(nutrientByKey[e.key]!, e.value), style: numStyle(13, color: pal.ink)),
                     ),
                   ],
                 ),

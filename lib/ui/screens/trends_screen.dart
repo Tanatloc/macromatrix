@@ -586,7 +586,15 @@ class _PeriodTrendsState extends State<PeriodTrends> {
     // vrije suikers geldt.
     Widget bar(String d) {
       final t = daily[d];
-      if (t == null) return Container(height: 10, decoration: BoxDecoration(border: Border.all(color: p.line), borderRadius: BorderRadius.circular(4)));
+      if (t == null) {
+        return Container(
+          height: 10,
+          decoration: BoxDecoration(
+            border: Border.all(color: p.line),
+            borderRadius: BorderRadius.circular(4),
+          ),
+        );
+      }
       final f = t['free_sugars'], all = math.max(t['sugars'], f), limit = max(d);
       final tooMuch = limit != null && value(t) > limit;
       Widget one(double amount, double height, Color color, bool withLimit) => LayoutBuilder(
@@ -703,7 +711,10 @@ class _PeriodTrendsState extends State<PeriodTrends> {
             children: [
               const SizedBox(width: 56),
               const Spacer(),
-              Text(tr('free / all g', 'vrij / alle g'), style: numStyle(10.5, weight: FontWeight.w400, color: p.ink3)),
+              Text(
+                tr('free / all g', 'vrij / alle g'),
+                style: numStyle(10.5, weight: FontWeight.w400, color: p.ink3),
+              ),
             ],
           ),
           for (final d in keys)
@@ -730,10 +741,7 @@ class _PeriodTrendsState extends State<PeriodTrends> {
                           child: Text(
                             daily[d] == null ? '–' : '${fmtInt(daily[d]!['free_sugars'])} / ${fmtInt(daily[d]!['sugars'])}',
                             textAlign: TextAlign.right,
-                            style: numStyle(
-                              12,
-                              color: max(d) != null && daily[d] != null && value(daily[d]!) > max(d)! ? p.high : p.ink,
-                            ),
+                            style: numStyle(12, color: max(d) != null && daily[d] != null && value(daily[d]!) > max(d)! ? p.high : p.ink),
                           ),
                         ),
                       ],
@@ -741,7 +749,10 @@ class _PeriodTrendsState extends State<PeriodTrends> {
                     if (extra(d).isNotEmpty)
                       Padding(
                         padding: const EdgeInsets.only(left: 56, top: 2),
-                        child: Text(extra(d), style: numStyle(10.5, weight: FontWeight.w400, color: glucose[d] != null ? p.ink2 : p.ink3)),
+                        child: Text(
+                          extra(d),
+                          style: numStyle(10.5, weight: FontWeight.w400, color: glucose[d] != null ? p.ink2 : p.ink3),
+                        ),
                       ),
                   ],
                 ),
@@ -887,8 +898,7 @@ class _PeriodTrendsState extends State<PeriodTrends> {
     // Eén score voor de periode, met dezelfde regel als het weekrapport: het gemiddelde van de volledig gelogde dagen
     final today = dayKey(logicalNow());
     final scores = [
-      for (final k in keys)
-        _full.contains(k) ? dayScore(daily[k]!.values, targets[k]!, closed: k.compareTo(today) < 0).toDouble() : null,
+      for (final k in keys) _full.contains(k) ? dayScore(daily[k]!.values, targets[k]!, closed: k.compareTo(today) < 0).toDouble() : null,
     ];
     final known = scores.whereType<double>().toList();
     final avg = known.isEmpty ? null : known.reduce((a, b) => a + b) / known.length;
@@ -961,7 +971,7 @@ class _PeriodTrendsState extends State<PeriodTrends> {
                             height: size,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: _full.contains(k) ? p.brand : (daily.containsKey(k) ? p.brand.withValues(alpha: 0.3) : Colors.transparent),
+                              color: _full.contains(k) ? p.ink : (daily.containsKey(k) ? p.ink.withValues(alpha: 0.22) : Colors.transparent),
                               border: daily.containsKey(k)
                                   ? (k == today ? Border.all(color: p.ink, width: 1.5) : null)
                                   : Border.all(color: p.lineStrong, width: 1.5),

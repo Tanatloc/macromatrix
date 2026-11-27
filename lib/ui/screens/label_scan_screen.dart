@@ -240,7 +240,7 @@ class _LabelScanScreenState extends State<LabelScanScreen> {
       onTap: _busy ? null : () => _pick(front: front),
       child: Row(
         children: [
-          Icon(has ? Icons.check_circle_rounded : (front ? Icons.image_outlined : Icons.document_scanner_outlined), color: has ? p.ok : p.brand),
+          Icon(has ? Icons.check_circle_rounded : (front ? Icons.image_outlined : Icons.document_scanner_outlined), color: has ? p.ok : p.ink2),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

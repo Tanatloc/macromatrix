@@ -88,15 +88,10 @@ class AvatarFramePicker extends StatelessWidget {
       note = tr('Avatar frames are not available yet.', 'Avatarranden zijn nog niet beschikbaar.');
     } else if (!isPro) {
       note = tr('Avatar frames are for supporters.', 'Avatarranden zijn voor supporters.');
-    } else if (pro?.status.showBadge == false && pro?.debugPro == null) {
-      note = tr(
-        'Your friends see your frame while the Supporter badge is shown.',
-        'Je vrienden zien je rand zolang het Supporter-badge zichtbaar is.',
-      );
     } else {
       note = tr(
-        'Your friends see it in the leaderboard, in battles and on your profile. Your level colour stays the same.',
-        'Je vrienden zien hem in de ranglijst, bij battles en op je profiel. De kleur van je level blijft dezelfde.',
+        'Shown on your profile and share cards. Your level colour stays the same.',
+        'Staat op je profiel en deelkaarten. De kleur van je level blijft dezelfde.',
       );
     }
 

@@ -61,7 +61,8 @@ class ShareProfile {
 const _flame = Color(0xFFFF8A00);
 
 /// Kleur voor een score: van licht (laag) naar de volle merkkleur (hoog), zoals in het maandoverzicht.
-Color _scoreColor(Palette p, int score) => Color.lerp(p.brandSoft, p.brand, (score / 100).clamp(0.08, 1.0))!;
+// Wit op grafiet, hoe hoger hoe feller (de consistentiekaart van PulseMatrix)
+Color _scoreColor(Palette p, int score) => Color.lerp(p.track, p.ink, (score / 100).clamp(0.08, 1.0))!;
 
 /// Raamwerk van elke kaart: logo en naam bovenaan, de inhoud, en onderaan de slogan met het webadres.
 class ShareCardFrame extends StatelessWidget {
@@ -148,7 +149,7 @@ class _Pill extends StatelessWidget {
       decoration: BoxDecoration(color: p.brandSoft, borderRadius: BorderRadius.circular(40)),
       child: Text(
         text.toUpperCase(),
-        style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, letterSpacing: 2.4, color: p.brand),
+        style: TextStyle(fontFamily: kMono, fontSize: 22, fontWeight: FontWeight.w500, letterSpacing: 3.2, color: p.brand),
       ),
     );
   }
@@ -239,18 +240,21 @@ class _Stats extends StatelessWidget {
 
 /// Scorering, zoals in het maand- en weekoverzicht.
 class _ScoreRing extends StatelessWidget {
-  const _ScoreRing({required this.score, required this.size, required this.caption, required this.color, required this.track});
+  const _ScoreRing({required this.score, required this.size, required this.caption, required this.color, required this.track, this.ring});
   final int score;
   final double size;
   final String caption;
   final Color color, track;
+
+  /// Kleur van de ring zelf, als die anders is dan de tekst.
+  final Color? ring;
 
   @override
   Widget build(BuildContext context) => SizedBox(
     width: size,
     height: size,
     child: CustomPaint(
-      painter: _Ring(score / 100, stroke: size * 0.075, track: track, fill: color),
+      painter: _Ring(score / 100, stroke: size * 0.075, track: track, fill: ring ?? color),
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -299,10 +303,13 @@ class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.pal;
-    final on = p.onBrand;
-    return Container(
+    final on = p.ink;
+    // De hero-kaart van het Matrix-thema: grafiet met een koraal gloed en een koraal ring (zoals PulseMatrix)
+    return Panel(
+      hero: true,
+      radius: 48,
+      shadow: false,
       padding: const EdgeInsets.fromLTRB(52, 36, 40, 36),
-      decoration: BoxDecoration(color: p.brand, borderRadius: BorderRadius.circular(48)),
       child: Row(
         children: [
           Expanded(
@@ -312,7 +319,7 @@ class _Hero extends StatelessWidget {
               children: [
                 Text(
                   eyebrow.toUpperCase(),
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600, letterSpacing: 2, color: on.withValues(alpha: 0.8)),
+                  style: TextStyle(fontFamily: kMono, fontSize: 22, fontWeight: FontWeight.w500, letterSpacing: 3, color: on.withValues(alpha: 0.8)),
                 ),
                 const SizedBox(height: 8),
                 FittedBox(
@@ -335,7 +342,7 @@ class _Hero extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 24),
-          _ScoreRing(score: score, size: 224, caption: scoreCaption, color: on, track: on.withValues(alpha: 0.22)),
+          _ScoreRing(score: score, size: 224, caption: scoreCaption, color: on, ring: p.brand, track: on.withValues(alpha: 0.07)),
         ],
       ),
     );
@@ -416,7 +423,7 @@ class RecapShareCard extends StatelessWidget {
             if (show.contains(ShareShow.energy) && r.avgKcal > 0)
               _Stat(fmtInt(r.avgKcal), tr('kcal a day', 'kcal per dag'))
             else
-              _Stat(fmtInt(r.xp), tr('XP earned', 'XP verdiend'), color: p.brand),
+              _Stat(fmtInt(r.xp), tr('XP earned', 'XP verdiend')),
           ]),
         ],
       ),
@@ -650,7 +657,7 @@ class StreakShareCard extends StatelessWidget {
           _Stats([
             _Stat('$longest', tr('Longest streak', 'Langste reeks'), unit: _days(longest)),
             if (totalDays case final t?) _Stat(fmtInt(t), tr('Days logged', 'Dagen gelogd')),
-            if (show.contains(ShareShow.profile) && profile != null) _Stat('${profile!.level}', 'Level', color: p.brand),
+            if (show.contains(ShareShow.profile) && profile != null) _Stat('${profile!.level}', 'Level'),
           ]),
         ],
       ),
@@ -672,12 +679,7 @@ String badgeAchievement(String id, int value) {
     'variety' => ('# different foods logged', '# verschillende producten gelogd'),
     'perfectweek' => ('# weeks with a score of 90+', '# weken met een score van 90+'),
     'scanner' => ('# products scanned', '# producten gescand'),
-    'social' => ('# friends on MacroMatrix', '# vrienden op MacroMatrix'),
     'level' => ('Reached level #', 'Level # gehaald'),
-    'battles' => ('# battles played', '# battles gespeeld'),
-    'wins' => ('# battles won', '# battles gewonnen'),
-    'winstreak' => ('# battles won in a row', '# battles op rij gewonnen'),
-    'comeback' => ('# comeback wins', '# keer gewonnen na een achterstand'),
     _ => ('#', '#'),
   };
   return tr(en, nl).replaceAll('#', fmtInt(value));
@@ -765,7 +767,7 @@ class GoalShareCard extends StatelessWidget {
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: 2.4, color: labelColor ?? p.brand),
+              style: TextStyle(fontFamily: kMono, fontSize: 26, fontWeight: FontWeight.w500, letterSpacing: 3.6, color: labelColor ?? p.brand),
             ),
             const SizedBox(height: 14),
           ],
@@ -949,7 +951,7 @@ class WeekShareCard extends StatelessWidget {
             if (show.contains(ShareShow.energy) && r.kcalAvg != null) _Stat(fmtInt(r.kcalAvg!), tr('kcal a day', 'kcal per dag')),
             if (show.contains(ShareShow.weight) && weight != null)
               _Stat('${weight > 0 ? '+' : (weight < 0 ? '−' : '±')}${fmtGrouped(weight.abs())} kg', tr('Weight this week', 'Gewicht deze week')),
-            if (r.health case final h?) _Stat('${h.score}', tr('Health score', 'Gezondheidsscore'), color: p.brand),
+            if (r.health case final h?) _Stat('${h.score}', tr('Health score', 'Gezondheidsscore')),
           ]),
         ],
       ),

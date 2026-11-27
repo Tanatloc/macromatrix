@@ -12,6 +12,7 @@ import '../../i18n.dart';
 import 'avatar_frame.dart';
 import 'avatar_frame_picker.dart';
 import 'pro_widgets.dart';
+import '../../sync/backend.dart';
 
 /// Standaardavatars: een icoon op een kleur.
 const avatarPresets = <(IconData, Color)>[
@@ -208,7 +209,10 @@ Future<String?> pickAvatar(BuildContext context, String? current) => showModalBo
             Text(tr('Profile photo', 'Profielfoto'), style: Theme.of(ctx).textTheme.titleLarge),
             const SizedBox(height: 4),
             Text(
-              tr('Your friends see this photo next to your score.', 'Je vrienden zien deze foto bij je score.'),
+              tr(
+                'Shown on your profile and share cards. It stays on your device and in your sync.',
+                'Staat op je profiel en deelkaarten. Blijft op je toestel en in je sync.',
+              ),
               style: TextStyle(fontSize: 13, color: pal.ink2),
             ),
             const SizedBox(height: 14),
@@ -283,9 +287,9 @@ Future<String?> pickAvatar(BuildContext context, String? current) => showModalBo
               ],
             ),
             // De rand kies je hier ook, naast je foto (zonder Pro op slot, met een knop naar Pro)
-            const SizedBox(height: 18),
-            const AvatarFramePicker(),
-            if (!isPro)
+            // Randen zijn een Supporter-extra: alleen in de MacroMatrix-cloud
+            if (Backend.cloud) ...[const SizedBox(height: 18), const AvatarFramePicker()],
+            if (!isPro && Backend.cloud)
               Align(
                 alignment: Alignment.centerLeft,
                 child: TextButton(

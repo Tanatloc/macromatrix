@@ -7,7 +7,6 @@ import '../../nutrition/health.dart';
 import '../../nutrition/nutrients.dart';
 import '../../nutrition/report.dart';
 import '../../state/app_state.dart';
-import '../../sync/friends.dart';
 import '../theme.dart';
 import 'profile_screen.dart';
 import '../widgets/avatar.dart';
@@ -17,9 +16,10 @@ import '../widgets/info_tip.dart';
 import '../widgets/kit.dart';
 import '../widgets/share_actions.dart';
 import '../widgets/pro_widgets.dart';
+import '../../sync/backend.dart';
 
 /// Weekrapport: je gemiddelde Voedingsscore tegenover vorige week, een gezondheidsoordeel, beste en zwakste stoffen,
-/// battles en een tip.
+/// en een tip.
 class WeeklyReportScreen extends StatelessWidget {
   const WeeklyReportScreen({super.key, required this.monday});
   final DateTime monday;
@@ -218,10 +218,8 @@ class WeeklyReportScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
-    final f = context.watch<Friends>();
     final p = context.pal;
     final r = s.weeklyReport(monday);
-    final battles = f.battles.where((b) => b.finished && b.week == monday).toList();
     final level = s.level;
 
     Widget nutrientRow((Nutrient, double) x, Color color) {
@@ -373,9 +371,10 @@ class WeeklyReportScreen extends StatelessWidget {
                           ),
                         ),
                         // Wekelijkse coach meteen onder je score, niet onderaan verstopt; verbergt zichzelf als hij er niet is
-                        CoachPanel(report: r),
+                        // De coach is AI in de cloud: lokaal of op je eigen server bestaat hij niet
+                        if (Backend.cloud) CoachPanel(report: r),
                         const SizedBox(height: 10),
-                        HealthPanel(check: r.health, change: r.healthChange, hasLabs: s.labResults.isNotEmpty),
+                        HealthPanel(check: r.health, change: r.healthChange),
                         const SizedBox(height: 10),
                         Panel(
                           shadow: false,
@@ -418,7 +417,7 @@ class WeeklyReportScreen extends StatelessWidget {
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Icon(Icons.lightbulb_rounded, color: p.brand),
+                                Icon(Icons.lightbulb_rounded, color: p.ink2),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Column(
@@ -455,40 +454,6 @@ class WeeklyReportScreen extends StatelessWidget {
                                     ],
                                   ),
                                 ),
-                              ],
-                            ),
-                          ),
-                        ],
-                        if (battles.isNotEmpty) ...[
-                          const SizedBox(height: 10),
-                          Panel(
-                            shadow: false,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                const PanelTitle('Battles'),
-                                for (final b in battles)
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 6),
-                                    child: Row(
-                                      children: [
-                                        Icon(
-                                          b.result == BattleResult.won ? Icons.emoji_events_rounded : Icons.flag_outlined,
-                                          size: 20,
-                                          color: b.result == BattleResult.won ? p.ok : p.ink3,
-                                        ),
-                                        const SizedBox(width: 8),
-                                        Expanded(
-                                          child: Text(switch (b.result) {
-                                            BattleResult.won => tr('You beat ${b.otherName}', 'Je won van ${b.otherName}'),
-                                            BattleResult.lost => tr('${b.otherName} won', '${b.otherName} won'),
-                                            BattleResult.draw => tr('Draw with ${b.otherName}', 'Gelijkspel met ${b.otherName}'),
-                                          }, style: TextStyle(fontSize: 13.5, color: p.ink)),
-                                        ),
-                                        Text('${b.myPoints} – ${b.otherPoints}', style: numStyle(13.5, color: p.ink2)),
-                                      ],
-                                    ),
-                                  ),
                               ],
                             ),
                           ),
@@ -550,7 +515,7 @@ class WeeklyReportCard extends StatelessWidget {
       onTap: open,
       child: Row(
         children: [
-          Icon(Icons.insights_rounded, color: p.brand),
+          Icon(Icons.insights_rounded, color: p.ink2),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

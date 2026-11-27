@@ -400,7 +400,7 @@ class _OracleScreenState extends State<OracleScreen> {
                       value: top <= 0 ? 0 : (v / top).clamp(0, 1),
                       minHeight: 5,
                       // Bij "minst" is een korte balk het goede nieuws; niet in de merkkleur alsof meer beter is
-                      color: least ? p.ink3 : p.brand,
+                      color: least ? p.ink3 : p.ink,
                       backgroundColor: p.track,
                     ),
                   ),

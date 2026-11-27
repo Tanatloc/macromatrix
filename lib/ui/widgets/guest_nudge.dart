@@ -52,7 +52,8 @@ class _GuestNudgeCardState extends State<GuestNudgeCard> {
 
   @override
   Widget build(BuildContext context) {
-    if (_hidden) return const SizedBox.shrink();
+    // Een app zonder account is hier een bewuste privacykeuze: alleen in de browser herinneren (gegevens kunnen weg)
+    if (_hidden || !runsOnWeb) return const SizedBox.shrink();
     final p = context.pal;
     return Panel(
       key: const ValueKey('guest-nudge'),
@@ -67,7 +68,7 @@ class _GuestNudgeCardState extends State<GuestNudgeCard> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.cloud_upload_outlined, color: p.brand),
+              Icon(Icons.cloud_upload_outlined, color: p.ink2),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -92,7 +93,7 @@ class _GuestNudgeCardState extends State<GuestNudgeCard> {
               TextButton(
                 onPressed: () {
                   _markSeen();
-                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AuthScreen(register: true)));
+                  openAccountChoice(context, register: true);
                 },
                 child: Text(tr('Create account', 'Account maken')),
               ),

@@ -16,7 +16,6 @@ import 'package:macromatrix/nutrition/portions.dart';
 import 'package:macromatrix/nutrition/targets.dart';
 import 'package:macromatrix/nutrition/values.dart';
 import 'package:macromatrix/state/app_state.dart';
-import 'package:macromatrix/sync/friends.dart' show mondayOf;
 import 'package:macromatrix/ui/screens/nutrients_screen.dart';
 import 'package:macromatrix/ui/theme.dart';
 import 'package:macromatrix/ui/widgets/macro_schedule.dart';

@@ -6,8 +6,7 @@ import 'package:sqlite3/sqlite3.dart';
 import 'package:macromatrix/data/food_db.dart';
 import 'package:macromatrix/data/user_db.dart';
 import 'package:macromatrix/i18n.dart';
-import 'package:macromatrix/labs/lab_report.dart';
-import 'package:macromatrix/labs/supplement_advice.dart';
+import 'package:macromatrix/nutrition/supplement_advice.dart';
 import 'package:macromatrix/nutrition/supplements.dart';
 import 'package:macromatrix/state/app_state.dart';
 import 'package:macromatrix/ui/screens/body_screen.dart';
@@ -15,14 +14,8 @@ import 'package:macromatrix/ui/screens/supplements_screen.dart';
 import 'package:macromatrix/ui/theme.dart';
 import 'package:macromatrix/ui/widgets/supplement_advice_view.dart';
 
-/// Gebruikerstest ronde 8 en 9: vitamine D in je eigen eenheid (N22), bloedsuiker in mg/dL met meetmoment (N23)
-/// en het aanpassen van een supplement (N71).
+/// Gebruikerstest ronde 8 en 9: bloedsuiker in mg/dL met meetmoment (N23) en het aanpassen van een supplement (N71).
 Supplement sup(String id) => supplementCatalog.firstWhere((s) => s.id == id);
-
-Map<String, LabResult> labs(List<List<String>> rows) => {
-  for (final v in parseLabReport(rows).values)
-    if (v.marker != null) v.marker!.key: LabResult(id: v.name, day: '2026-02-03', value: v),
-};
 
 void main() {
   late FoodDb foods;
@@ -44,58 +37,11 @@ void main() {
     child: MaterialApp(theme: buildTheme(Brightness.light), home: home),
   );
 
-  group('N22 vitamine D', () {
-    test('49 nmol/L: "onvoldoende" in nmol/L, geen "tekort" in ng/mL', () {
-      final a = supplementAdvice(
-        labs: labs([
-          ['Vitamine D', '49', 'nmol/L'],
-        ]),
-        supplements: [],
-      ).single;
-      expect(a.title, 'Vitamine D: laag');
-      expect(a.text, allOf(contains('49 nmol/L'), contains('onder 25 nmol/L geldt als erg laag'), isNot(contains('ng/mL'))));
-      expect(a.catalogId, isNull);
-    });
-
-    test('een tekort pas onder 25 nmol/L; grenzen in ng/mL als je verslag ng/mL gebruikt', () {
-      final a = supplementAdvice(
-        labs: labs([
-          ['VIT D 25(OH)', '8', 'ng/mL'],
-        ]),
-        supplements: [],
-      ).single;
-      expect(a.title, 'Vitamine D: erg laag');
-      expect(a.text, allOf(contains('8 ng/mL'), contains('onder 10 ng/mL'), isNot(contains('nmol'))));
-      final fine = supplementAdvice(
-        labs: labs([
-          ['Vitamine D', '80', 'nmol/L'],
-        ]),
-        supplements: [],
-      ).single;
-      expect(fine.kind, AdviceKind.fine);
-      expect(fine.text, contains('80 nmol/L'));
-    });
-  });
-
   group('N71 supplementen', () {
-    test('lage bloedwaarde en te veel: één kaart "te veel" met de bloedwaarde als uitleg', () {
-      final big = Supplement(id: 'c1', name: 'Vitamine D 1000 µg', dose: '1 tablet', nutrients: const {'vit_d': 1000});
-      final a = supplementAdvice(
-        labs: labs([
-          ['Vitamine D', '49', 'nmol/L'],
-        ]),
-        supplements: [big],
-      );
-      final d = a.where((x) => x.title.startsWith('Vitamine D')).toList();
-      expect(d, hasLength(1));
-      expect(d.single.title, 'Vitamine D: te veel');
-      expect(d.single.text, allOf(contains('vitamine D per dag'), contains('Je bloedwaarde was laag (49 nmol/L). Toch is dit boven de veilige bovengrens')));
-      expect(d.single.labDay, '2026-02-03');
-    });
 
     test('naam midden in een zin: "B6" blijft in hoofdletters', () {
       final b6 = Supplement(id: 'c2', name: 'B6', dose: '1 tablet', nutrients: const {'b6': 50});
-      expect(supplementAdvice(labs: const {}, supplements: [b6]).single.text, contains('50 mg B6 (pyridoxine) per dag'));
+      expect(supplementAdvice(supplements: [b6]).single.text, contains('50 mg B6 (pyridoxine) per dag'));
     });
 
     test('de naam volgt de dosis, ook het aantal IE', () {
@@ -110,12 +56,11 @@ void main() {
       expect(renameForDose('Zink 25 mg', {'zinc': 2.5}, {'zinc': 5}), 'Zink 25 mg');
     });
 
-    testWidgets('kop "Veilig gebruik" zonder bloedwaarden', (tester) async {
+    testWidgets('kop "Veilig gebruik"', (tester) async {
       s.addSupplement(sup('zn25'));
       s.addSupplement(sup('multi'));
       await tester.pumpWidget(app(const Scaffold(body: SupplementAdvicePanel())));
       expect(find.text('Veilig gebruik'), findsOneWidget);
-      expect(find.text('Supplementen en je bloed'), findsNothing);
     });
 
     testWidgets('aanpassen: naam volgt, eenheid rekent om, "Klopt dit?" boven de bovengrens, grote Opslaan-knop', (tester) async {

@@ -8,7 +8,6 @@ import 'package:macromatrix/data/user_db.dart';
 import 'package:macromatrix/i18n.dart';
 import 'package:macromatrix/nutrition/insights.dart';
 import 'package:macromatrix/state/app_state.dart';
-import 'package:macromatrix/sync/friends.dart' show mondayOf;
 import 'package:macromatrix/ui/screens/dashboard_screen.dart';
 import 'package:macromatrix/ui/screens/recap_screen.dart';
 import 'package:macromatrix/ui/screens/trends_screen.dart';

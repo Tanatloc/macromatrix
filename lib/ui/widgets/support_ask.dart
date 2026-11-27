@@ -7,6 +7,7 @@ import '../../data/user_db.dart';
 import '../../i18n.dart';
 import '../../sync/pro.dart';
 import 'pro_widgets.dart';
+import '../../sync/backend.dart';
 
 /// Lokale instelling (niet gesynchroniseerd): {first, last, never}.
 const supportAskKey = '_support_ask';
@@ -65,6 +66,8 @@ Future<void> askSupport(BuildContext context, UserDb db, {required int streak, D
 
 /// Na een mijlpaal in je reeks: vragen als het mag (Pro en de winkel uit de context).
 void maybeAskSupport(BuildContext context, UserDb db, {required int streak, required Pro? pro}) {
+  // Supporter bestaat alleen in de MacroMatrix-cloud
+  if (!Backend.cloud) return;
   // Kopen kan alleen als de winkel en de server klaarstaan (zelfde regel als het Supporter-scherm)
   final canBuy = pro != null && pro.available && pro.purchases.available;
   if (shouldAskSupport(db, streak: streak, isPro: pro?.isPro ?? false, canBuy: canBuy)) {

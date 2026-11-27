@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 
 import '../app_version.dart';
 import '../data/user_db.dart';
+import 'backend.dart';
 
 /// Is deze versie nog goed genoeg? Leest `app-version.json` op de website (statisch, los van de server met de
 /// gegevens). Staat de versie onder `min_version`, dan toont de app alleen nog "update nodig" en stopt de sync
@@ -66,6 +67,8 @@ class UpdateCheck extends ChangeNotifier {
   }
 
   Future<void> check() async {
+    // Alleen in de cloud: wie lokaal werkt of zelf host, neemt nooit contact op met macromatrix.eu
+    if (!Backend.cloud) return;
     try {
       final r = await _client.get(source, headers: {'Cache-Control': 'no-cache'}).timeout(const Duration(seconds: 10));
       if (r.statusCode != 200) return;

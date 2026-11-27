@@ -16,10 +16,9 @@ import 'package:macromatrix/platform/photo_log.dart';
 import 'package:macromatrix/platform/reminders.dart';
 import 'package:macromatrix/state/app_state.dart';
 import 'package:macromatrix/sync/account.dart';
-import 'package:macromatrix/sync/friends.dart';
+import 'package:macromatrix/sync/progress.dart';
 import 'package:macromatrix/sync/pro.dart';
 import 'package:macromatrix/sync/purchase.dart';
-import 'package:macromatrix/ui/screens/friends_screen.dart';
 import 'package:macromatrix/ui/screens/pro_screen.dart';
 import 'package:macromatrix/ui/screens/recap_screen.dart';
 import 'package:macromatrix/ui/screens/settings_screen.dart';
@@ -69,7 +68,7 @@ Pro newPro(AppState s, FakeProRemote server, {PurchaseProvider purchases = const
   purchases: purchases,
 );
 
-Future<void> pump(WidgetTester tester, AppState s, Pro? pro, Widget home, {Friends? friends, Account? account}) async {
+Future<void> pump(WidgetTester tester, AppState s, Pro? pro, Widget home, {Progress? friends, Account? account}) async {
   tester.view.physicalSize = const Size(412, 3400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -78,7 +77,7 @@ Future<void> pump(WidgetTester tester, AppState s, Pro? pro, Widget home, {Frien
       providers: [
         ChangeNotifierProvider<AppState>.value(value: s),
         if (pro != null) ChangeNotifierProvider<Pro>.value(value: pro),
-        if (friends != null) ChangeNotifierProvider<Friends>.value(value: friends),
+        if (friends != null) ChangeNotifierProvider<Progress>.value(value: friends),
         if (account != null) ChangeNotifierProvider<Account>.value(value: account),
       ],
       child: MaterialApp(theme: buildTheme(Brightness.light), home: home),
@@ -378,7 +377,7 @@ void main() {
       expect(find.text('Free plan'), findsOneWidget);
       expect(find.text('Always free'), findsOneWidget);
       expect(find.text('Logging with a photo: 3 photos per day'), findsOneWidget);
-      expect(find.text('Friends, battles and challenges'), findsOneWidget);
+      expect(find.text('Challenges, levels and badges'), findsOneWidget);
       expect(find.text('Quick log by typing or with your voice'), findsOneWidget);
       expect(find.text('What Supporter adds'), findsOneWidget);
       expect(find.text('Logging with a photo: up to 50 photos a day'), findsOneWidget);
@@ -415,11 +414,8 @@ void main() {
       // Wat het kost, blijft zichtbaar; herstellen niet (kopen kan hier niet)
       expect(find.byKey(const ValueKey('pro-prices')), findsOneWidget);
       expect(find.byKey(const ValueKey('pro-restore')), findsNothing);
-      // Badge verbergen voor vrienden
-      await tester.tap(find.byKey(const ValueKey('pro-show-badge')));
-      await tester.pumpAndSettle();
-      expect(server.badge, isFalse);
-      expect(pro.supporter, isFalse);
+      // Geen schakelaar meer om het badge voor vrienden te verbergen
+      expect(find.byKey(const ValueKey('pro-show-badge')), findsNothing);
     });
 
     testWidgets('zonder Pro-dienst of migratie: geen crash, uitleg blijft', (tester) async {
@@ -477,13 +473,15 @@ void main() {
       expect(ocean.ink, Palette.light.ink);
       expect(buildTheme(Brightness.dark, accent: 'plum').extension<Palette>()!.brand, accentById('plum').dark);
       expect(buildTheme(Brightness.light).extension<Palette>()!.brand, Palette.light.brand);
-      expect(accents.where((a) => !a.pro).map((a) => a.id), [defaultAccent]);
+      // Koraal (standaard) en petrol (de kleur van vóór het Matrix-thema) zijn gratis
+      expect(accents.where((a) => !a.pro).map((a) => a.id), [defaultAccent, 'petrol']);
+      expect(effectiveAccent('petrol', pro: false), 'petrol');
     });
 
     testWidgets('zonder Pro: slotje, een tik opent Pro en verandert niets', (tester) async {
       final s = newState();
       await pump(tester, s, newPro(s, FakeProRemote()), const Scaffold(body: AccentPicker()));
-      expect(find.byIcon(Icons.lock_outline_rounded), findsNWidgets(accents.length - 1));
+      expect(find.byIcon(Icons.lock_outline_rounded), findsNWidgets(accents.where((a) => a.pro).length));
       expect(find.byType(ProTag), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('accent-ocean')));
       await tester.pumpAndSettle();
@@ -491,7 +489,7 @@ void main() {
       expect(find.byType(ProScreen), findsOneWidget);
     });
 
-    testWidgets('met Pro: kiezen kan; loopt Pro af, dan terug naar petrol (keuze blijft bewaard)', (tester) async {
+    testWidgets('met Pro: kiezen kan; loopt Pro af, dan terug naar koraal (keuze blijft bewaard)', (tester) async {
       final s = newState();
       final pro = newPro(s, FakeProRemote())..setDebugPro(true);
       await pump(tester, s, pro, const Scaffold(body: AccentPicker()));
@@ -524,13 +522,15 @@ void main() {
       final both = buildTheme(Brightness.dark, accent: 'rose', backdrop: 'mist').extension<Palette>()!;
       expect(both.brand, accentById('rose').dark);
       expect(both.bg, backdropById('mist').dark!.bg);
-      expect(backdrops.where((d) => !d.pro).map((d) => d.id), [defaultBackdrop]);
+      // Klassiek (de vlakken van vóór het Matrix-thema) is ook gratis
+      expect(backdrops.where((d) => !d.pro).map((d) => d.id), [defaultBackdrop, 'classic']);
+      expect(effectiveBackdrop('classic', pro: false), 'classic');
     });
 
     testWidgets('zonder Pro: slotje, een tik opent Pro en verandert niets', (tester) async {
       final s = newState();
       await pump(tester, s, newPro(s, FakeProRemote()), const Scaffold(body: BackdropPicker()));
-      expect(find.byIcon(Icons.lock_outline_rounded), findsNWidgets(backdrops.length - 1));
+      expect(find.byIcon(Icons.lock_outline_rounded), findsNWidgets(backdrops.where((d) => d.pro).length));
       await tester.tap(find.byKey(const ValueKey('backdrop-paper')));
       await tester.pumpAndSettle();
       expect(s.backdrop, defaultBackdrop);
@@ -552,28 +552,8 @@ void main() {
   });
 
   group('Supporter-badge', () {
-    test('uit friend_list_v2; oude friend_list zonder kolom geeft geen badge', () {
-      final row = {'other': 'a', 'name': 'An', 'state': 'friend', 'level': 3};
-      expect(Friend.fromRow(row).supporter, isFalse);
-      expect(Friend.fromRow({...row, 'supporter': true}).supporter, isTrue);
-    });
 
-    testWidgets('in de ranglijst naast de naam', (tester) async {
-      final s = newState();
-      Widget tile(bool supporter) => Scaffold(
-        body: RankTile(
-          row: RankRow(name: 'An', avatar: null, level: 3, supporter: supporter),
-          place: 1,
-          byLevel: false,
-        ),
-      );
-      await pump(tester, s, null, tile(true));
-      expect(find.byKey(const ValueKey('supporter-badge')), findsOneWidget);
-      await pump(tester, s, null, tile(false));
-      expect(find.byKey(const ValueKey('supporter-badge')), findsNothing);
-    });
-
-    testWidgets('op je Profiel (levelkaart) alleen met Pro en badge aan', (tester) async {
+    testWidgets('op je Profiel (levelkaart) alleen met Pro', (tester) async {
       final s = newState();
       final server = FakeProRemote();
       final pro = newPro(s, server);
@@ -583,9 +563,6 @@ void main() {
       await pro.refresh();
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('supporter-badge')), findsOneWidget);
-      await pro.setShowBadge(false);
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('supporter-badge')), findsNothing);
     });
   });
 

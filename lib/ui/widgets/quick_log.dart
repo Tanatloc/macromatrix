@@ -23,6 +23,7 @@ import 'number_input.dart';
 import 'pro_widgets.dart';
 import 'quick_line.dart';
 import 'undo.dart';
+import '../../sync/backend.dart';
 
 /// Spraak werkt in de Android-app en in Chrome/Edge; op Linux typ je de zin.
 bool get speechSupported => kIsWeb || defaultTargetPlatform == TargetPlatform.android;
@@ -248,6 +249,16 @@ class _QuickLogSheetState extends State<_QuickLogSheet> {
   }
 
   Future<void> _startCloud() async {
+    // Spraak via de server (Whisper) bestaat alleen in de MacroMatrix-cloud
+    if (!Backend.cloud) {
+      setState(
+        () => _speechError = tr(
+          'There is no speech recognition on this device. Type what you ate instead.',
+          'Er is geen spraakherkenning op dit toestel. Typ wat je at.',
+        ),
+      );
+      return;
+    }
     final token = context.read<Account>().accessToken;
     if (token == null) {
       setState(
@@ -593,17 +604,20 @@ class _QuickLogSheetState extends State<_QuickLogSheet> {
                       style: IconButton.styleFrom(backgroundColor: _listening ? p.high : p.brand, minimumSize: const Size(52, 52)),
                     ),
                   ],
-                  const SizedBox(width: 8),
-                  IconButton.filledTonal(
-                    tooltip: tr('Photo of your meal', 'Foto van je maaltijd'),
-                    onPressed: _looking ? null : _photo,
-                    icon: const Icon(Icons.photo_camera_outlined),
-                    style: IconButton.styleFrom(minimumSize: const Size(52, 52)),
-                  ),
+                  // Een foto van je bord gaat naar een AI-model in de cloud: lokaal of op je eigen server niet
+                  if (Backend.cloud) ...[
+                    const SizedBox(width: 8),
+                    IconButton.filledTonal(
+                      tooltip: tr('Photo of your meal', 'Foto van je maaltijd'),
+                      onPressed: _looking ? null : _photo,
+                      icon: const Icon(Icons.photo_camera_outlined),
+                      style: IconButton.styleFrom(minimumSize: const Size(52, 52)),
+                    ),
+                  ],
                 ],
               ),
               // Hoeveel gratis foto's je vandaag nog hebt, of de uitleg als ze op zijn
-              if (pro != null) PhotoQuotaNote(quota: pro.quota, pro: pro.isPro),
+              if (pro != null && Backend.cloud) PhotoQuotaNote(quota: pro.quota, pro: pro.isPro),
               if (_looking) ...[
                 const SizedBox(height: 8),
                 Row(

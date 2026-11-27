@@ -118,6 +118,7 @@ class Panel extends StatelessWidget {
     this.borderColor,
     this.radius = 20,
     this.dashed = false,
+    this.hero = false,
   });
 
   final Widget child;
@@ -130,6 +131,10 @@ class Panel extends StatelessWidget {
 
   /// Gestippelde rand zonder vulling, voor iets wat nog leeg is.
   final bool dashed;
+
+  /// De belangrijkste kaart van een scherm: een koraal gloed linksboven en een rand die vanuit die hoek koraal kleurt
+  /// (de "In Focus"-kaart van PulseMatrix). Eén per scherm.
+  final bool hero;
 
   @override
   Widget build(BuildContext context) {
@@ -145,6 +150,73 @@ class Panel extends StatelessWidget {
       return CustomPaint(
         painter: _DashedBorder(color: borderColor ?? p.lineStrong, radius: radius),
         child: body,
+      );
+    }
+    // Matrix-thema in het donker: haarlijnrand die bovenaan oplicht en een vulling die naar onder iets donkerder
+    // wordt (zoals de kaarten van PulseMatrix). Een eigen kleur of rand blijft vlak.
+    if (hero) {
+      final dark = Theme.of(context).brightness == Brightness.dark;
+      final r = BorderRadius.circular(radius);
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              p.brand.withValues(alpha: dark ? 0.55 : 0.45),
+              p.ink.withValues(alpha: 0.08),
+              p.ink.withValues(alpha: dark ? 0.03 : 0.07),
+            ],
+            stops: const [0, 0.35, 1],
+          ),
+          borderRadius: r,
+          boxShadow: shadow ? p.shadow : null,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(1),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: p.fill == null ? p.surface : null,
+              gradient: p.fill == null ? null : LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: p.fill!),
+              borderRadius: BorderRadius.circular(radius - 1),
+            ),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(radius - 1),
+                gradient: RadialGradient(
+                  center: const Alignment(-1.1, -1.2),
+                  radius: 1.1,
+                  colors: [
+                    p.brand.withValues(alpha: dark ? 0.16 : 0.08),
+                    p.brand.withValues(alpha: 0),
+                  ],
+                ),
+              ),
+              child: body,
+            ),
+          ),
+        ),
+      );
+    }
+    final frame = p.frame;
+    if (frame != null && color == null && borderColor == null) {
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: frame, stops: const [0, 0.4, 1]),
+          borderRadius: BorderRadius.circular(radius),
+          boxShadow: shadow ? p.shadow : null,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(1),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: p.fill == null ? p.surface : null,
+              gradient: p.fill == null ? null : LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: p.fill!),
+              borderRadius: BorderRadius.circular(radius - 1),
+            ),
+            child: body,
+          ),
+        ),
       );
     }
     return DecoratedBox(
@@ -202,7 +274,7 @@ class PanelTitle extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, letterSpacing: -0.15, color: p.ink),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, letterSpacing: -0.3, color: p.ink),
               ),
               if (subtitle != null) Text(subtitle!, style: TextStyle(fontSize: 12, color: p.ink3)),
             ],
@@ -239,7 +311,8 @@ class Eyebrow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     text.toUpperCase(),
-    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0.8, color: color ?? context.pal.ink3),
+    // Mono met ruime spatiëring, zoals de microlabels van PulseMatrix
+    style: TextStyle(fontFamily: kMono, fontSize: 10.5, fontWeight: FontWeight.w500, letterSpacing: 1.5, color: color ?? context.pal.ink3),
   );
 }
 
@@ -307,7 +380,7 @@ class _HitArea extends StatelessWidget {
   }
 }
 
-/// Vierkante knop met een icoon en een dunne rand (40 × 40, tikzone minstens 44 × 44).
+/// Ronde knop met een icoon en een dunne rand (40 × 40, tikzone minstens 44 × 44).
 class SquareButton extends StatelessWidget {
   const SquareButton({super.key, required this.icon, required this.onPressed, required this.tooltip, this.filled = false, this.size = 40});
   final IconData icon;
@@ -325,13 +398,11 @@ class SquareButton extends StatelessWidget {
       child: Tooltip(
         message: tooltip,
         child: Material(
-          color: filled ? p.ink : p.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(size >= 46 ? 14 : 12),
-            side: filled ? BorderSide.none : BorderSide(color: p.line),
-          ),
+          // Rond, grafiet met een haarlijn (de icoonknoppen van PulseMatrix)
+          color: filled ? p.ink : p.surface2,
+          shape: CircleBorder(side: filled ? BorderSide.none : BorderSide(color: p.lineStrong)),
           child: InkWell(
-            customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(size >= 46 ? 14 : 12)),
+            customBorder: const CircleBorder(),
             onTap: onPressed,
             child: SizedBox(
               width: size,
@@ -443,7 +514,8 @@ class RangeBar extends StatelessWidget {
     final scale = ref * 1.5;
     final level = levelOf(amount, t);
     final limit = t.upper;
-    final fill = neutral && level != Level.high ? p.brand : p.fillOf(level);
+    // Neutraal is inkt, geen merkkleur: koraal zou als waarschuwing lezen
+    final fill = neutral && level != Level.high ? p.ink2 : p.fillOf(level);
     return SizedBox(
       height: height + 6,
       child: LayoutBuilder(
@@ -587,9 +659,14 @@ class Segmented<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.pal;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(color: p.sunken, borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(
+        color: p.sunken,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: p.line),
+      ),
       child: Row(
         children: [
           for (final (value, label) in items)
@@ -606,16 +683,20 @@ class Segmented<T> extends StatelessWidget {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       // De gekozen optie staat duidelijk af tegen de donkere achtergrond (ook in donkere modus)
-                      color: value == selected ? p.surface2 : Colors.transparent,
+                      // Zoals de tabbladen van PulseMatrix: het gekozen vak een tint lichter, zonder rand
+                      color: value == selected ? (dark ? const Color(0xFF1D1E23) : p.surface) : Colors.transparent,
                       borderRadius: BorderRadius.circular(9),
-                      border: value == selected ? Border.all(color: p.lineStrong) : null,
-                      boxShadow: value == selected ? const [BoxShadow(color: Color(0x14000000), blurRadius: 2, offset: Offset(0, 1))] : null,
+                      boxShadow: value == selected && !dark ? const [BoxShadow(color: Color(0x14000000), blurRadius: 2, offset: Offset(0, 1))] : null,
                     ),
                     child: Text(
                       label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w500, color: value == selected ? p.ink : p.ink3),
+                      style: TextStyle(
+                        fontSize: fontSize,
+                        fontWeight: value == selected ? FontWeight.w600 : FontWeight.w500,
+                        color: value == selected ? p.ink : p.ink3,
+                      ),
                     ),
                   ),
                 ),
@@ -645,11 +726,15 @@ class PillChip extends StatelessWidget {
       selected: selected,
       button: true,
       child: Material(
-        color: selected ? p.ink : p.surface,
+        color: selected ? p.ink : Colors.transparent,
         // In het donker een rand met genoeg contrast, anders is een niet-gekozen chip onzichtbaar (N93)
-        shape: StadiumBorder(side: BorderSide(color: selected ? p.ink : (Theme.of(context).brightness == Brightness.dark ? chipEdgeDark : p.line))),
+        // Hoeken van 10 zoals de keuzeknoppen van PulseMatrix
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+          side: BorderSide(color: selected ? p.ink : (Theme.of(context).brightness == Brightness.dark ? chipEdgeDark : p.lineStrong)),
+        ),
         child: InkWell(
-          customBorder: const StadiumBorder(),
+          borderRadius: BorderRadius.circular(10),
           onTap: onTap,
           child: Container(
             height: height,
@@ -664,7 +749,7 @@ class PillChip extends StatelessWidget {
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: selected ? p.bg : p.ink2),
+                    style: TextStyle(fontSize: 13, fontWeight: selected ? FontWeight.w600 : FontWeight.w500, color: selected ? p.bg : p.ink2),
                   ),
                 ),
               ],
@@ -705,9 +790,15 @@ class SourceBadge extends StatelessWidget {
         constraints: const BoxConstraints(minWidth: 30),
         padding: const EdgeInsets.symmetric(horizontal: 5),
         alignment: Alignment.center,
-        decoration: BoxDecoration(color: p.sunken, borderRadius: BorderRadius.circular(6)),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: p.lineStrong),
+        ),
         child: code != null
-            ? Text(code, style: numStyle(10, color: p.ink2))
+            ? Text(
+                code,
+                style: TextStyle(fontFamily: kMono, fontSize: 10, fontWeight: FontWeight.w500, letterSpacing: 0.8, color: p.ink2),
+              )
             : Icon(
                 switch (source) {
                   FoodSource.recipe => Icons.soup_kitchen_outlined,
@@ -736,12 +827,17 @@ class Tag extends StatelessWidget {
     final (bg, fg) = switch (kind) {
       TagKind.gap => (p.lowSoft, p.low),
       TagKind.warn => (p.highSoft, p.high),
-      TagKind.neutral => (p.sunken, p.ink2),
+      TagKind.neutral => (Colors.transparent, p.ink2),
     };
     return Container(
       height: 22,
       padding: const EdgeInsets.symmetric(horizontal: 8),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(6)),
+      // Zacht vlak met een haarlijn in dezelfde kleur, neutraal alleen omlijnd (de labels van PulseMatrix)
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: kind == TagKind.neutral ? p.lineStrong : fg.withValues(alpha: 0.3)),
+      ),
       child: Center(
         widthFactor: 1,
         child: Text(
@@ -801,14 +897,15 @@ class StatTile extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Twee regels: een smalle tegel breekt het label tussen woorden in plaats van het af te knippen ("7-daags ge…")
+        // Twee regels: een smalle tegel breekt het label tussen woorden in plaats van het af te knippen ("7-daags ge…").
+        // Gewone Geist, zoals de tegellabels van PulseMatrix ("Resting HR")
         Text(
           label,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontSize: 11.5, height: large ? 1.25 : null, color: p.ink3),
+          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, height: large ? 1.25 : null, color: p.ink3),
         ),
-        SizedBox(height: large ? 2 : 1),
+        SizedBox(height: large ? 3 : 2),
         if (large)
           FittedBox(
             fit: BoxFit.scaleDown,
@@ -827,15 +924,7 @@ class StatTile extends StatelessWidget {
       ],
     );
     if (!boxed) return content;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: large ? p.surface : p.surface2,
-        border: Border.all(color: p.line),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: content,
-    );
+    return Panel(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9), radius: 14, shadow: false, child: content);
   }
 }
 
@@ -927,14 +1016,12 @@ class _StepButtonState extends State<StepButton> {
           message: widget.tooltip,
           // Niet bij lang indrukken (dat herhaalt); met de muis verschijnt hij nog
           triggerMode: TooltipTriggerMode.manual,
+          // Rond, zoals alle icoonknoppen (de knoppen van PulseMatrix)
           child: Material(
-            color: Colors.transparent,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(size >= 40 ? 12 : 9),
-              side: BorderSide(color: p.lineStrong),
-            ),
+            color: p.surface2,
+            shape: CircleBorder(side: BorderSide(color: p.lineStrong)),
             child: InkWell(
-              customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(size >= 40 ? 12 : 9)),
+              customBorder: const CircleBorder(),
               onTap: onTap,
               child: SizedBox(
                 width: size,
@@ -967,7 +1054,7 @@ class SectionHeader extends StatelessWidget {
           Expanded(
             child: Text(
               title,
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: p.ink),
+              style: TextStyle(fontSize: 19, fontWeight: FontWeight.w600, letterSpacing: -0.4, color: p.ink),
             ),
           ),
           if (trailing != null)

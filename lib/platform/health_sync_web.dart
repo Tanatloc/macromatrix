@@ -8,6 +8,7 @@ class HealthSync {
   Future<bool> enable() async => false;
   void disable() {}
   Future<void> requestMissing() async {}
+  Future<List<String>> missingAccess() async => const [];
   Future<int> sync() async => 0;
   DateTime? get lastSync => null;
 }

@@ -63,7 +63,7 @@ class ExerciseRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Row(
           children: [
-            Icon(exerciseIcon(e.name), size: 18, color: p.brand),
+            Icon(exerciseIcon(e.name), size: 18, color: p.ink2),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -290,7 +290,7 @@ class _ExerciseSheet extends StatelessWidget {
                 width: 56,
                 height: 56,
                 decoration: BoxDecoration(color: p.brandSoft, shape: BoxShape.circle),
-                child: Icon(exerciseIcon(e.name), size: 28, color: p.brand),
+                child: Icon(exerciseIcon(e.name), size: 28, color: p.ink2),
               ),
             ),
             const SizedBox(height: 10),
@@ -303,7 +303,7 @@ class _ExerciseSheet extends StatelessWidget {
             Text(
               '${fmtInt(e.kcal)} kcal',
               textAlign: TextAlign.center,
-              style: numStyle(30, color: p.brand, height: 1.2),
+              style: numStyle(30, color: p.ink, height: 1.2),
             ),
             Text(
               watch ? tr('from your watch, via Health Connect', 'van je horloge, via Health Connect') : tr('added by yourself', 'zelf toegevoegd'),
@@ -367,7 +367,12 @@ class _ExerciseSheet extends StatelessWidget {
                       final messenger = ScaffoldMessenger.of(context);
                       Navigator.pop(context);
                       s.deleteExercise(e);
-                      showUndo(null, tr('${exerciseNameInLang(e.name)} removed', '${exerciseNameInLang(e.name)} verwijderd'), () => s.restoreExercise(e), messenger: messenger);
+                      showUndo(
+                        null,
+                        tr('${exerciseNameInLang(e.name)} removed', '${exerciseNameInLang(e.name)} verwijderd'),
+                        () => s.restoreExercise(e),
+                        messenger: messenger,
+                      );
                     },
                     icon: const Icon(Icons.delete_outline_rounded, size: 18),
                     label: Text(tr('Remove', 'Verwijderen')),
@@ -403,7 +408,7 @@ class _DaySheet extends StatelessWidget {
               style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: p.ink),
             ),
             const SizedBox(height: 2),
-            Text('${fmtInt(s.burnedKcal)} kcal', style: numStyle(30, color: p.brand, height: 1.2)),
+            Text('${fmtInt(s.burnedKcal)} kcal', style: numStyle(30, color: p.ink, height: 1.2)),
             const SizedBox(height: 10),
             for (final e in s.exercise) ExerciseRow(e),
             const SizedBox(height: 14),
